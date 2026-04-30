@@ -1,0 +1,65 @@
+<?php 
+class MY_Encryption extends CI_Encryption
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_mcrypt_exists = FALSE;
+        /* mcrypt false*/
+    }
+
+    function encode($string, $key="", $url_safe=true)
+    {
+        $ret = parent::encode($string, $key);
+
+        if ($url_safe)
+        {
+            $ret = strtr(
+                    $ret,
+                    array(
+                        '+' => '.',
+                        '=' => '-',
+                        '/' => '~'
+                    )
+                );
+        }
+
+        return $ret;
+    }
+
+
+    function decode($string, $key="")
+    {
+        $string = strtr(
+                $string,
+                array(
+                    '.' => '+',
+                    '-' => '=',
+                    '~' => '/'
+                )
+            );
+
+        return parent::decode($string, $key);
+    }
+
+    function sha1($str)
+	{
+		if ( ! function_exists('sha1'))
+		{
+			if ( ! function_exists('mhash'))
+			{
+				require_once(BASEPATH.'libraries/Sha1.php');
+				$SH = new CI_SHA;
+				return $SH->generate($str);
+			}
+			else
+			{
+				return bin2hex(mhash(MHASH_SHA1, $str));
+			}
+		}
+		else
+		{
+			return sha1($str);
+		}
+	}
+}

@@ -1,0 +1,553 @@
+<?php
+
+if (!defined('BASEPATH'))
+	exit('No direct script access allowed');
+
+class Trans_reg_donor extends MY_Controller {
+
+	public function __construct() {
+		parent::__construct();
+		$this->load->helper(array('all_registrasi'));
+		$model = array('uptd/trans_reg_donor_model');
+		$this->load->model($model);
+		$this->menu['top_menu'] = true;
+	}
+
+	public function index() {
+		$start_time = microtime(true);
+		log_message('debug', '[TRANS_REG_DONOR] Index START');
+
+		$data['username'] = $this->session->userdata('username');
+		$data['login_as_super_admin'] = $this->session->userdata('isadmin') ? '1' : '0';
+
+		$this->render('uptd/view_trans_reg_donor', $data, $this->menu, false);
+
+		$end_time = microtime(true);
+		$duration = ($end_time - $start_time) * 1000;
+		log_message('debug', '[TRANS_REG_DONOR] Index END - Duration: ' . number_format($duration, 2) . 'ms');
+	}
+
+	public function set_kota_kab_by_propinsi() {
+		session_write_close();
+		$post = $this->input->post();
+
+		$response = array();
+		if (!empty($post['id'])) {
+
+			$id = $post['id'];
+			$data = $this->trans_reg_donor_model->dbGetKotaKabByPropinsi($id);
+
+			if ($data->num_rows() > 0) {
+				$response = $data->result_array();
+			}
+		}
+
+		echo json_encode($response);
+	}
+
+	public function set_kecamatan_by_kota() {
+		session_write_close();
+		$post = $this->input->post();
+
+		$response = array();
+		if (!empty($post['id'])) {
+
+			$id = $post['id'];
+			$data = $this->trans_reg_donor_model->dbGetKecamatanByKota($id);
+
+			if ($data->num_rows() > 0) {
+				$response = $data->result_array();
+			}
+		}
+
+		echo json_encode($response);
+	}
+
+	public function set_kelurahan_by_kecamatan() {
+		session_write_close();
+		$post = $this->input->post();
+
+		$response = array();
+		if (!empty($post['id'])) {
+
+			$id = $post['id'];
+			$data = $this->trans_reg_donor_model->dbGetKelurahanByKecamatan($id);
+
+			if ($data->num_rows() > 0) {
+				$response = $data->result_array();
+			}
+		}
+
+		echo json_encode($response);
+	}
+
+	public function get_nama_pegawai_select2() {
+		session_write_close(); // CRITICAL
+		// set json header
+		header('content-type: application/json');
+		
+		$get = $this->input->get();
+		$response = array(
+			'results' => array(),
+		);
+		try {
+			// get data
+			$data = $this->trans_reg_donor_model->dbGetNamaPegawaiForSelect2($get);
+
+			if ($data->num_rows() > 0) {
+				$response['results'] = $data->result_array();
+			}
+		} catch (exception $e) {
+			// log error if needed
+			$response['error'] = 'terjadi kesalahan saat mengambil data pegawai: ' . $e->get_message();
+		}
+
+		echo json_encode($response);
+	}
+
+	public function load_data_pendonor_by_id() {
+		session_write_close(); // CRITICAL
+		$response = array(
+			'status' => false,
+			'kunjungan_ulang' => false,
+			'data' => array(),
+			'msg' => "parameter yang dikirim tidak valid!",
+		);
+		$post = $this->input->post();
+
+		if (!empty($post['no_kartu']) or !empty($post['nik'])) {
+
+			if(!empty($post['nik'])) {
+				$nik = $post['nik'];
+				$data = $this->trans_reg_donor_model->dbGetDataDonorByNik($nik)->row_array();
+				
+			} else {
+				$no_kartu = $post['no_kartu'];
+				$data = $this->trans_reg_donor_model->dbGetDataDonorById($no_kartu)->row_array();
+
+			}
+
+			//pr($data);
+			# n_n
+			# 01/12/2024
+			# valdiasi pencekalan saat registrasi donor 
+			$no_kartu = $data['no_kartu']?? '';
+			if($no_kartu) {
+				$validate_cekal = $this->trans_reg_donor_model->validateCekalPendonor( $no_kartu );
+				if(!$validate_cekal['status']) {
+					
+					echo json_encode($validate_cekal);
+					return;
+				}
+				# n_n
+
+				$data_penangguhan = $this->trans_reg_donor_model->dbGetDataPenangguhanById($no_kartu)->row_array();
+				if (!empty($data_penangguhan)) {
+					$data = array_merge($data, $data_penangguhan);
+				}
+			}
+
+			if (!empty($data)) {
+				$response['status'] = true;
+				$response['kunjungan_ulang'] = true;
+				$response['data'] = $data;
+				$response['msg'] = '';
+			} else {
+				$response['status'] = true;
+				$response['kunjungan_ulang'] = false;
+				$response['msg'] = "data pendonor tidak ditemukan. apakah akan meregistrasikan data baru?";
+			}
+		}
+
+		echo json_encode($response);
+	}
+
+	public function simpan() {
+		$response = array(
+			'status' => FALSE,
+			'data' => array(),
+			'msg' => 'Parameter yang dikirim tidak valid!',
+		);
+
+		$post = $this->input->post();
+
+		// Validasi field selectpegawai (Nama Petugas)
+		if (empty($post['selectpegawai']) || $post['selectpegawai'] === '') {
+			$response['msg'] = 'Nama Petugas harus dipilih!';
+			echo json_encode($response);
+			return;
+		}
+
+		$validateCekal = $this->trans_reg_donor_model->validateCekalPendonor( $post['noKartuDonor'] );
+		if(!$validateCekal['status']) {
+
+			echo json_encode($validateCekal);
+			return;
+		}
+
+		if ($post['aksi'] == 'create') {
+			/*
+			 *  kunjungan ulang (donor lama)
+			 */
+			if (!empty($post['noKartuDonor'])) {
+				$noKartuDonor = $post['noKartuDonor'];
+				$idRegisterOnline = $post['idRegisterOnline'];
+				$lokasiAgendaUPTD = $post['lokasiAgendaUPTD'];
+				$idKelDonorDarah = $post['idKelDonorDarah'];
+				$idAgendaDonor = $post['idAgendaDonor'];
+				$dataDonor = $this->trans_reg_donor_model->dbGetDataDonorById($noKartuDonor);
+				if ($dataDonor->num_rows() > 0) {
+					$arrDataDonor = $dataDonor->row_array();
+					if ($this->allowRegister($noKartuDonor)) {
+						$arrDataDonor = array_merge($arrDataDonor, array('tglDaftar' => $post['tglDaftar']));
+						$arrDataDonor = array_merge($arrDataDonor, array('idRegisterOnline' => $idRegisterOnline, 'lokasiAgendaUPTD' => $lokasiAgendaUPTD, 'idAgendaDonor'=> $idAgendaDonor, 'idKelDonorDarah'=>$idKelDonorDarah));
+						$reg = $this->trans_reg_donor_model->dbInsertTransMedCheckPendonor($arrDataDonor);
+						if ($reg) {
+							$response['status'] = TRUE;
+							$response['msg'] = 'Registrasi pendonor berhasil disimpan.';
+						} else {
+							$response['msg'] = 'Terjadi kesalahan saat proses simpan. Data registrasi donor belum disimpan.';
+						}
+					} else {
+						$response['msg'] = 'Satu pendonor tidak boleh diregistrasikan berulang pada hari yang sama.';
+					}
+				}
+			} else {
+				/*
+				 *  pendonor baru
+				 */
+				$tglLahir = $post['tanggalLahir'];
+				$exp = explode("-", $tglLahir);
+				if (!empty($exp[0]) && !empty($exp[1]) && !empty($exp[2])) {
+					$tglLahir = mktime(0, 0, 0, $exp[1], $exp[0], $exp[2] + 17); // <- tambah 17 pada tahun: minimal umur yang diijinkan 17 tahun
+					$today = mktime(0, 0, 0, date('m'), date('d'), date('Y'));
+					if ($today - $tglLahir >= 0) {
+						$insertDonorBaru = $this->trans_reg_donor_model->dbInsertDonor($post);
+						if ($insertDonorBaru) {
+							$noKartuDonor = $insertDonorBaru['noKartu'];
+							$data = $this->trans_reg_donor_model->dbGetDataDonorById($noKartuDonor);
+							if ($data->num_rows() > 0) {
+								$response['data'] = $data->row_array();
+							}
+							$response['status'] = TRUE;
+							$response['msg'] = 'Data registrasi pendonor baru berhasil disimpan.';
+						} else {
+							$response['msg'] = 'Terjadi kesalahan saat proses simpan. Data registrasi donor belum disimpan.';
+						}
+					} else {
+						$response['msg'] = 'Pendonor belum berumur 17 tahun. Registrasi tidak dapat dilanjutkan.';
+					}
+				} else {
+					$response['msg'] = 'Tanggal lahir tidak valid. Mohon diisi dengan benar.';
+				}
+			}
+		} else if ($post['aksi'] == 'update') {
+			// update 2025-03-10 wendy
+			// if (!empty($post['noKartuDonor']) && !empty($post['tmcpId'])) {
+			if (!empty($post['noKartuDonor'])) {
+				$noKartuDonor = $post['noKartuDonor'];
+				$update = $this->trans_reg_donor_model->dbUpdateDonor($post);
+				if ($update) {
+					$data = $this->trans_reg_donor_model->dbGetDataDonorById($noKartuDonor);
+					if ($data->num_rows() > 0) {
+						$response['data'] = $data->row_array();
+					}
+					$response['status'] = TRUE;
+					$response['msg'] = 'Perubahan data pendonor berhasil disimpan.';
+				} else {
+					$response['msg'] = 'Terjadi kesalahan saat proses simpan. Perubahan data registrasi donor belum disimpan.';
+				}
+			}
+		}
+		echo json_encode($response);
+	}
+
+	public function load_data_reg_today() {
+		$req_start = microtime(true);
+		// CRITICAL: Close session ASAP to prevent file lock!
+		$before_close = microtime(true);
+		session_write_close();
+		$after_close = microtime(true);
+		header('X-Session-Close-Time: ' . round(($after_close - $before_close) * 1000, 2) . 'ms');
+		header('X-Request-Start: ' . round(($req_start - $_SERVER['REQUEST_TIME_FLOAT']) * 1000, 2) . 'ms');
+
+		// PROFILING START
+		$start_time = microtime(true);
+
+		// Log to file untuk debug
+		$log_file = APPPATH . 'logs/trans_reg_donor_' . date('Y-m-d') . '.log';
+		$log_start = date('H:i:s') . " - REQUEST START\n";
+		@file_put_contents($log_file, $log_start, FILE_APPEND);
+
+		$response = array(
+			'data' => array()
+		);
+
+		$tgl_akhir = $tgl_awal = date("d-m-Y");
+
+		// LIMIT 200 untuk performance - dengan 15 index baru, query sudah sangat cepat!
+		$params = array(
+			'cb_cari_tgl_reg_donor' => 'on',
+			'tgl_awal' => $tgl_awal,
+			'tgl_akhir' => $tgl_akhir,
+			'limit' => 200,
+			'offset' => 0
+		);
+
+		$log_before_query = date('H:i:s.u') . " - BEFORE QUERY\n";
+		@file_put_contents($log_file, $log_before_query, FILE_APPEND);
+
+		$query_start = microtime(true);
+		$data = $this->trans_reg_donor_model->dbGetDataDonorByParams($params);
+		$query_time = microtime(true) - $query_start;
+
+		$log_after_query = date('H:i:s.u') . " - AFTER QUERY (" . round($query_time * 1000, 2) . "ms)\n";
+		@file_put_contents($log_file, $log_after_query, FILE_APPEND);
+
+		if ($data) {
+			if ($data->num_rows() > 0) {
+				$response['data'] = $data->result_array();
+			}
+		}
+
+		// PROFILING END
+		$total_time = microtime(true) - $start_time;
+
+		$log_end = date('H:i:s.u') . " - REQUEST END (" . round($total_time * 1000, 2) . "ms)\n\n";
+		@file_put_contents($log_file, $log_end, FILE_APPEND);
+
+		// Add profiling info in development
+		if (ENVIRONMENT == 'development') {
+			$response['_profiling'] = array(
+				'query_time' => round($query_time * 1000, 2) . 'ms',
+				'total_time' => round($total_time * 1000, 2) . 'ms',
+				'rows' => $data ? $data->num_rows() : 0
+			);
+		}
+
+		// Set cache headers untuk browser caching (30 detik)
+		// Data tetap real-time, tapi prevent duplicate request dalam 30 detik
+		header('Cache-Control: max-age=30, must-revalidate');
+		header('Content-Type: application/json');
+
+		echo json_encode($response);
+		session_write_close(); // CRITICAL: Release session lock!
+	}
+
+	public function cari_data_donor() {
+		session_write_close();
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => "silakan klik centang pada kolom yang akan digunakan untuk kunci pencarian"
+		);
+
+		$post = $this->input->post();
+
+		if (!empty($post['cb_cari_tgl_reg_donor']) or ! empty($post['cb_cari_no_kartu_donor']) or ! empty($post['cb_cari_nama_donor']) or ! empty($post['cb_cari_alamat_donor']) or ! empty($post['cb_cari_tgl_lahir_donor']) or ! empty($post['cb_cari_no_kantong']) or ! empty($post['cb_cari_barcode_kantong']) or ! empty($post['cb_cari_rhesus'])) {
+
+			if (!empty($post['cari_no_kartu_donor']) or ! empty($post['cari_nama_donor']) or ! empty($post['cari_alamat_donor']) or ! empty($post['cari_tgl_lahir_donor']) or ! empty($post['cari_no_kantong']) or ! empty($post['cari_barcode_kantong']) or ! empty($post['cari_rhesus'])) {
+
+				$data = $this->trans_reg_donor_model->dbGetDataDonorByParams($post);
+				if ($data) {
+					$response['data'] = $data->result_array();
+					$response['status'] = true;
+					$response['msg'] = '';
+				} else {
+					$response['msg'] = 'tidak ditemukan data yang cocok dengan kriteria pencarian.';
+				}
+			} else {
+				$response['msg'] = 'silakan masukkan kata kunci pencarian.';
+			}
+		}
+		session_write_close(); // CRITICAL
+
+		echo json_encode($response);
+	}
+	public function cari_data_reg_online_donor() {
+		session_write_close();
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => "silakan klik centang pada kolom yang akan digunakan untuk kunci pencarian"
+		);
+
+		$post = $this->input->post();
+
+		if (!empty($post['cb_cari_tgl_rencana_donor']) or !empty($post['cb_cari_tgl_req_donor']) or ! empty($post['cb_cari_no_kartu_donor_reg_online']) or ! empty($post['cb_cari_nama_donor_reg_online']) or ! empty($post['cb_cari_alamat_donor_reg_online']) or ! empty($post['cb_cari_tgl_lahir_donor_reg_online']) or !empty($post['tr_id_pendonor_online']) or !empty($post['cb_cari_kegiatan_online_donor']) ) {
+
+			if (!empty($post['cari_no_kartu_donor']) or ! empty($post['cari_nama_donor']) or ! empty($post['cari_alamat_donor']) or ! empty($post['cari_tgl_lahir_donor']) or ! empty($post['tr_id_pendonor_online'])) {
+
+				$data = $this->trans_reg_donor_model->dbGetDataRegOnlineDonorByParams($post);
+				if ($data) {
+					if ($data->num_rows() > 0) {
+						$response['data'] = $data->result_array();
+						$response['status'] = true;
+						$response['msg'] = '';
+					} else {
+						$response['msg'] = 'tidak ditemukan data yang cocok dengan kriteria pencarian.';
+					}
+				}
+			} else {
+				$response['msg'] = 'silakan masukkan kata kunci pencarian.';
+			}
+		}
+
+		echo json_encode($response);
+	}
+	public function get_kegiatan_donor() {
+		// CRITICAL: Close session ASAP to prevent file lock blocking other requests!
+		session_write_close();
+
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => null,
+		);
+		$data_kegiatan = $this->trans_reg_donor_model->dbGetDataKegiatanDonor();
+		if ($data_kegiatan->num_rows() > 0) {
+			$response['data'] = $data_kegiatan->result_array();
+			$response['status'] = true;
+		} else {
+			$response['msg'] = "data kegiaan donor tidak ditemukan (belum ada).";
+		}
+		echo json_encode($response);
+	}
+
+	public function allow_register($no_kartu_donor) {
+		$data_donor = $this->trans_reg_donor_model->db_get_donor_by_id_today($no_kartu_donor);
+
+		if ($data_donor->num_rows() > 0) {
+			return false;
+		} else {
+			return true;
+		}
+	}
+
+	public function check_exist_before_reg() {
+		session_write_close();
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => 'parameter yang dikirim tidak valid!'
+		);
+		$post = $this->input->post();
+
+		if (!empty($post['nama_donor']) && !empty($post['tanggal_lahir'])) {
+
+			$data = $this->trans_reg_donor_model->db_get_data_exist_before_reg($post);
+
+			if ($data->num_rows() > 0) {
+				$response['status'] = true;
+				$response['data'] = $data->result_array();
+				$response['msg'] = 'ditemukan data dengan nama dan tanggal lahir yang (mungkin) sama.';
+			} else {
+				$response['msg'] = '';
+			}
+		}
+
+		echo json_encode($response);
+	}
+
+    public function uploadfoto() {
+		if (!empty($_files['photo']['tmp_name'])) {
+			$data_server = get_setting_file_sharing_server('upload_foto_pendonor');
+			// $data_server['sfsserv_lokasi_server'] = '10.100.254.70';
+			// $data_server['sfsserv_username'] = 'uptd';
+			// $data_server['sfsserv_password'] = 'uptd123';
+			// $data_server['sfsserv_port'] = '21';
+			// $data_server['sfsserv_folder'] = '';
+
+			$file = $_files['photo'];
+			$tmp_file = $file['tmp_name'];
+
+			$no_kartu = $_post['text_no_kartu_upload'];
+			$no_time = round(microtime(true));
+			$file_type = $this->get_file_type($file['name']);
+
+			$file_name = $no_kartu . ' - ' . $no_time . '.' . $file_type;
+			$put_file = send_to_ftp($data_server['sfsserv_lokasi_server'], $data_server['sfsserv_username'], $data_server['sfsserv_password'], $data_server['sfsserv_port'], $data_server['sfsserv_folder'], $file_name, $tmp_file, false, false, false);
+            if ($put_file['status']) {
+                $status_simpan_file = true;
+                $response['msg'] = 'simpan ok';
+                $response['file_name'] = $file_name;
+            } else {
+                $response['msg'] = $put_file['message'];
+                echo json_encode($response);
+                return false;
+            }
+            echo json_encode($response);
+		}
+    }
+
+    public function db_update_foto () {
+    	$no_kartu = $_post['no_kartu'];
+    	$file_name = $_post['file_name'];
+    	$update = $this->trans_reg_donor_model->update_foto($no_kartu,$file_name);
+    	echo json_encode($update);
+    }
+
+    public function get_file_type($nama_file) {
+        $file_type = strtolower(substr(strrchr($nama_file, "."), 1));
+        return $file_type;
+    }
+
+    public function loadfoto () {
+		session_write_close(); // CRITICAL: Release session lock for concurrent requests
+		$data_server = get_setting_file_sharing_server('upload_foto_pendonor');
+		$alamat = 'ftp://' . $data_server['sfsserv_username'] . ':' . $data_server['sfsserv_password'] . '@' . $data_server['sfsserv_lokasi_server'] . '/' . $data_server['sfsserv_folder'] . '/';
+    	// $alamat = 'ftp://uptd:uptd123@10.100.254.70/';
+    	$nama = 'default.png';
+    	$foto = $alamat;
+    	$foto .= $nama;
+    	$file = file_get_contents($foto);
+    	$base64 = base64_encode($file);
+		//header('content-type: image/png');
+		echo $file;
+    }
+
+    public function loadfoto2 () {
+		$data_server = get_setting_file_sharing_server('upload_foto_pendonor');
+		$alamat = 'ftp://' . $data_server['sfsserv_username'] . ':' . $data_server['sfsserv_password'] . '@' . $data_server['sfsserv_lokasi_server'] . '/' . $data_server['sfsserv_folder'] . '/';
+    	// $alamat = 'ftp://uptd:uptd123@10.100.254.70/';
+    	$nama = $_post['namafoto'];
+    	if ($nama == null) {
+    		$nama = 'default.png';
+    	}
+    	$foto = $alamat;
+    	$foto .= $nama;
+    	$file = file_get_contents($foto);
+    	$base64 = base64_encode($file);
+		session_write_close(); // CRITICAL
+		//header('content-type: image/png');
+		echo $base64;
+    }
+
+	public function load_data_history_pendonor_by_id() {
+		session_write_close();
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => "parameter yang dikirim tidak valid!",
+		);
+		$post = $this->input->post();
+		// echo '<pre>';var_dump($post);echo '</pre>';die();
+		if (!empty($post['noKartuDonor'])) {
+			$no_kartu = $post['noKartuDonor'];
+			$data_history = $this->trans_reg_donor_model->dbGetDataHistoryDonorById($no_kartu);
+			if ($data_history->num_rows() > 0) {
+				$response['data'] = $data_history->result_array();
+			} else {
+				$response['msg'] = "data riwayat donor tidak ditemukan (belum ada).";
+			}
+			$response['status'] = true;
+		}
+		echo json_encode($response);
+	}
+
+}
+
+/*
+ * end of file trans_reg_donor.php
+ * location: /application/modules/uptd/controllers
+ */
