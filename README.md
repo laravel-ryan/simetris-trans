@@ -1,4 +1,4 @@
-# Uptd Kemenkes
+# SIMETRISS TRANS 
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.simetris.net:8443/devs-simetris-trans-uptd/uptd-kemenkes.git
+git remote add origin https://gitlab.simetris.net:8443/devs-simetriss-trans-sardjito-x-rscm/simetriss-trans.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.simetris.net:8443/devs-simetris-trans-uptd/uptd-kemenkes/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.simetris.net:8443/devs-simetriss-trans-sardjito-x-rscm/simetriss-trans/-/settings/integrations)
 
 ## Collaborate with your team
 

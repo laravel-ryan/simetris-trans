@@ -1,0 +1,13 @@
+/tmp_mount
+/tmp
+/logs
+/ci_sessions7
+/application/sessions/*
+/application/logs/*
+/application/config/config.php
+!/application/config/config.example.php
+/application/config/database.php
+!/application/config/database.example.php
+adminer-temp.php
+/application/.DS_Store
+.DS_Store
