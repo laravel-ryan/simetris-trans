@@ -1,0 +1,41 @@
+.blinkHeader {
+    -webkit-animation: toggleColor 1.25s infinite;
+    -moz-animation: toggleColor 1.25s infinite;
+    -o-animation: toggleColor 1.25s infinite;
+    animation: toggleColor 1.25s infinite;
+}
+
+@-webkit-keyframes toggleColor {
+    0%{opacity:0.25;}
+    50%{opacity:1;}
+    100%{opacity:0.25;}
+}
+@-moz-keyframes toggleColor {
+    0%{opacity:0.25;}
+    50%{opacity:1;}
+    100%{opacity:0.25;}
+}
+@-o-keyframes toggleColor {
+    0%{opacity:0.25;}
+    50%{opacity:1;}
+    100%{opacity:0.25;}
+}
+@keyframes toggleColor {
+    0%{opacity:0.25;}
+    50%{opacity:1;}
+    100%{opacity:0.25;}
+}
+
+/*manual select2 style */
+.select2-container .select2-choice {
+    height: 20px;
+    line-height: 20px;
+}
+/*manual select2 style */
+[class^="input-"] .select2-container {
+    font-size: 12px;
+}
+/*manual select2 style */
+[class^="input-"] .select2-offscreen {
+    position: absolute;
+}

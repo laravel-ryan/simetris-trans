@@ -1,0 +1,534 @@
+/*
+  Global CSS file untuk Transaksi Akuntansi
+*/
+
+
+body {
+    margin: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 11px;
+/*    color: #333333;
+    background-color: #fbf5f5;*/
+}
+
+
+.bs-docs-example {
+    position: relative;
+    background: rgba(255, 255, 255, 0.50);
+    margin: 10px 0;
+    padding: 14px 19px 14px;
+    /*background-color: #fff;*/
+    border: 1px solid #ddd;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    border-radius: 4px;
+}
+
+.tanggal{
+    width:60px;
+    margin-top: 0px;
+}
+
+.jam{
+    width:43px;
+    margin-top: 0px;
+}
+
+.tanggaljam{
+    width:104px;
+    margin-top: 0px;
+}
+
+.col-left_pad {
+    padding-left:15px !important;
+}
+
+.paragraph-text{
+    font-family: Helvetica,Arial,sans-serif !important;
+    font-size: 1.1em !important;
+}
+ 
+
+
+
+/* MODAL WIDTH. */
+.modal-custom-width{
+    width: 100px;
+    margin-left: -100px;
+} 
+.modal-custom-width1{
+    width: 300px;
+    margin-left: -100px;
+} 
+.modal-custom-width2{
+    width: 40%;
+	margin-left: -20%;
+} 
+.modal-custom-width3{
+    width: 800px;
+    margin-left: -500px;
+} 
+.modal-custom-width4{
+    width: 1000px;
+    margin-left: -500px;
+} 
+.modal-custom-width5{
+    width: 96%;
+    margin-left: -48%;
+} 
+
+
+/* FIELD WIDTH. */
+.input-mini {
+    width: 40px;
+}
+.input-tiny {
+    width: 25px;
+}
+
+.input-xxlarge {
+    width: 330px;
+}
+
+.input-xxxlarge {
+    width: 390px;
+}
+
+.input-currency {
+    text-align: right;
+}
+
+.input-readonly {
+    background-color: #f3ecec !important;
+}
+
+.icon-set-center{
+    vertical-align: middle;
+}
+
+.input-append .add-on, .input-prepend .add-on{
+	text-align: left;      
+	margin-top: 0px;
+	width:95px !important;
+}
+.date .add-on{
+	text-align: left;      
+	margin-top: 0px;
+	width:15px !important;
+}
+.input-append.date .add-on i, .input-prepend.date .add-on i {
+	margin-top: -2px;
+}
+
+.input-append .active, .input-prepend .active{
+	background-color: #eeeeee;
+	border-color: #ccc;
+}
+
+.input-append, .input-prepend{
+    margin-bottom: 3px;
+}
+
+
+/* BUTTON INPUT */
+.button-small {
+    width: 40px;
+}
+.button-medium {
+    width: 70px;
+}
+
+    
+/* TABLE INPUT */
+.table-input{
+    padding: 3px 0px 3px 4px;
+}
+
+/* HANDSONTABLE. */
+.handsontable .hot-current-row{
+    background-color: #CCEBCC !important;
+    font-weight: bold;
+}
+
+.handsontable .current{
+    background-color: #CCEBCC !important;
+    font-weight: bold;
+}
+
+.column-header{
+    background: #c3f1db;
+    text-align: center !important;
+    font-size: x-small;
+    white-space: nowrap;
+}
+
+.minusValue:after{
+    content:")"
+}
+
+.minusValue:before{
+    content:"("
+}
+
+legend {
+    display: block;
+    width: 100%;
+    margin-bottom: 11px;
+    padding: 0px 0px 0px 4px;
+    font-size: 16.5px;
+    line-height: 22px;
+    color: #009900;
+    border: 0px;
+    border-bottom: 1px solid #ddd;
+}
+
+div.wrapper-title {
+    background-color: #009900;
+    color: #FFF;
+    margin: 0px;
+    text-align: left;
+    border-radius: 5px 5px 0px 0px !important;
+    /* padding: 10px; */
+}
+
+div.wrapper-title > button
+,div.wrapper-title > input{
+    margin: 5px;
+}
+
+h4.title {
+    display: inline-block;
+    margin: 10px;
+    padding: 0px;
+}
+
+.transparent-white{
+    background: rgba(255, 255, 255, 0.50);
+}
+
+.ui-corner-all, .ui-corner-bottom, .ui-corner-right, .ui-corner-br {
+    border-bottom-right-radius: 2px;
+    background: rgba(255, 255, 255, 0.50);
+}
+
+.bg-accounting {
+    color: #ffffff;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+    background-color: #5bb75b;
+    background-image: -moz-linear-gradient(top, #62c462, #51a351);
+    background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#62c462), to(#51a351));
+    background-image: -webkit-linear-gradient(top, #62c462, #51a351);
+    background-image: -o-linear-gradient(top, #62c462, #51a351);
+    background-image: linear-gradient(to bottom, #009900, #009900);
+    background-repeat: repeat-x;
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ff62c462', endColorstr='#ff51a351', GradientType=0);
+    border-color: #51a351 #51a351 #387038;
+    border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.25);
+    filter: progid:DXImageTransform.Microsoft.gradient(enabled = false);
+}
+
+/*Label Warna untuk Keterangan Status*/
+.labelDefault{
+    background-color: #FFFFFF; 
+    border: 1px solid #CCC; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelJurnal{
+    background-color: #EEFFE6; 
+    border: 1px solid #CCC; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelPosting{
+    background-color: #eeeeee; 
+    border: 1px solid #CCC; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelDisable{
+    background-color: #e9e9e5; 
+    border: 1px solid #CCC; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelReadOnly{
+    background-color: #fbfaf3; 
+    border: 1px solid #CCC; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelDraft{
+    background-color: #fff3e2; 
+    border: 1px solid #CCC; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelBatal{
+    background-color: #f8c6c6; 
+    border: 1px solid #CCC; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+
+
+
+/** Row warna untuk tabel. */
+.rowStatusDefault > td{
+    background-color: #FFFFFF;
+}
+.rowStatusJurnal > td{
+    background-color: #EEFFE6;
+}
+.rowStatusPosting > td{
+    background-color: #eeeeee; 
+}
+.rowStatusDisable > td{
+    background-color: #e9e9e5;
+}
+.rowStatusReadOnly > td{
+    background-color: #fbfaf3;
+}
+.rowStatusDraft > td{
+    background-color: #fff3e2;
+}
+.rowStatusBatal > td{
+    background-color: #f8c6c6;
+}
+
+
+
+
+/* UNTUK SELECT2 */
+
+/*.input-prepend .select2-container .select2-choice{
+    font-size:14px;
+    line-height:20px;
+    height:20px;
+    padding-top:4px;
+    padding-bottom:4px;
+}*/
+
+/*.input-prepend .select2-container .select2-choice{
+    border-radius: 0 4px 4px 0;
+}*/
+
+.select2-container .select2-choice span {
+    margin-right: 26px;
+    font-size: x-small;
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    -ms-text-overflow: ellipsis;
+    -o-text-overflow: ellipsis;
+    text-overflow: ellipsis;
+}
+
+.select2-container .select2-choice {
+    display: block;
+    height: 11px;
+    padding: 0 0 0 8px;
+    overflow: hidden;
+    position: relative;
+    padding-top:4px;
+    padding-bottom:4px;
+    border: 1px solid #ccc;
+    white-space: nowrap;
+    line-height: 11px;
+    color: #444;
+    text-decoration: none;
+
+    -webkit-border-radius: 4px;
+       -moz-border-radius: 4px;
+            border-radius: 4px;
+
+    -webkit-background-clip: padding-box;
+       -moz-background-clip: padding;
+            background-clip: padding-box;
+
+    -webkit-touch-callout: none;
+      -webkit-user-select: none;
+       -khtml-user-select: none;
+         -moz-user-select: none;
+          -ms-user-select: none;
+              user-select: none;
+
+    background-color: #fff;
+    background-image: -webkit-gradient(linear, left bottom, left top, color-stop(0, #ffffff), color-stop(0.5, white));
+    background-image: -webkit-linear-gradient(center bottom, #ffffff 0%, white 50%);
+    background-image: -moz-linear-gradient(center bottom, #ffffff 0%, white 50%);
+    background-image: -o-linear-gradient(bottom, #ffffff 0%, #ffffff 50%);
+    background-image: -ms-linear-gradient(top, #ffffff 0%, #ffffff 50%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr = '#ffffff', endColorstr = '#ffffff', GradientType = 0);
+    background-image: linear-gradient(top, #ffffff 0%, #ffffff 50%);
+}
+
+.select2-container .select2-choice div {
+    display: inline-block;
+    width: 18px;
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 0;
+
+    border-left: 1px solid #bfa5a5;
+    -webkit-border-radius: 0 4px 4px 0;
+       -moz-border-radius: 0 4px 4px 0;
+            border-radius: 0 4px 4px 0;
+
+    -webkit-background-clip: padding-box;
+       -moz-background-clip: padding;
+            background-clip: padding-box;
+
+    background: #fffcfc;
+    background-image: -webkit-gradient(linear, left bottom, left top, color-stop(0, #f3f3f3), color-stop(0.6, #f3f3f3));
+    background-image: -webkit-linear-gradient(center bottom, #f9f5f5 0%, #eee 60%);
+    background-image: -moz-linear-gradient(center bottom, #f5efef 0%, #eee 60%);
+    background-image: -o-linear-gradient(bottom, #f3eded 0%, #eee 60%);
+    background-image: -ms-linear-gradient(top, #fdfdfd 0%, #eeeeee 60%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr = '#eeeeee', endColorstr = '#cccccc', GradientType = 0);
+    background-image: linear-gradient(top, #f5f0f0 0%, #eeeeee 60%);
+}
+
+
+.select2-results {
+    max-height: 200px;
+    padding: 0 0 0 4px;
+    margin: 4px 4px 4px 0;
+    position: relative;
+    font-style: inherit;
+    font-size: x-small;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+}
+
+
+
+.btn {
+    -moz-box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+    background-image: none !important;
+}
+
+
+.btn-warning {
+    color: #ffffff;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+    background-color: #a0bf18;
+    background-image: -moz-linear-gradient(top, #fbb450, #f89406);
+    background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#fbb450), to(#f89406));
+    background-image: -webkit-linear-gradient(top, #fbb450, #f89406);
+    background-image: -o-linear-gradient(top, #fbb450, #f89406);
+    background-image: linear-gradient(to bottom, #fbb450, #f89406);
+    background-repeat: repeat-x;
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#fffbb450', endColorstr='#fff89406', GradientType=0);
+    border-color: #f89406 #f89406 #ad6704;
+    border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.25);
+    filter: progid:DXImageTransform.Microsoft.gradient(enabled = false);
+}
+
+
+/*
+    BOOTSTRAP PANEL
+*/
+
+.panel {
+  padding: 15px;
+  margin-bottom: 20px;
+  background-color: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  -webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.panel-heading {
+  padding: 10px 15px;
+  margin: -15px -15px 15px;
+  font-size: 13px;
+  font-weight: 500;      
+  background-color: #f5f5f5;
+  border-bottom: 1px solid #dddddd;
+  border-top-right-radius: 3px;
+  border-top-left-radius: 3px;
+}
+
+.panel-footer {
+  padding: 10px 15px;
+  margin: 15px -15px -15px;
+  background-color: #f5f5f5;
+  border-top: 1px solid #dddddd;
+  border-bottom-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+
+.panel-primary {
+  border-color: #428bca;
+}
+
+.panel-primary .panel-heading {
+  color: #ffffff;
+  background-color: #428bca;
+  border-color: #428bca;
+}
+
+.panel-success {
+  border-color: #469408;
+}
+
+.panel-success .panel-heading {
+  color: #ffffff;
+  background-color: #469408;
+  border-color: #469408;
+}
+
+.panel-warning {
+  border-color: #fbeed5;
+}
+
+.panel-warning .panel-heading {
+  color: #c09853;
+  background-color: #fcf8e3;
+  border-color: #fbeed5;
+}
+
+.panel-danger {
+  border-color: #eed3d7;
+}
+
+.panel-danger .panel-heading {
+  color: #b94a48;
+  background-color: #f2dede;
+  border-color: #eed3d7;
+}
+
+.panel-info {
+  border-color: #bce8f1;
+}
+
+.panel-info .panel-heading {
+  color: #3a87ad;
+  background-color: #d9edf7;
+  border-color: #bce8f1;
+}
+
+.panel>.table, .panel>.table-responsive>.table {
+      margin-bottom: 0;
+}

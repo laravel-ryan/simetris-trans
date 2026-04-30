@@ -1,0 +1,6 @@
+
+.panel-default-simrs {border-color: #adce6c;}
+.panel-default-simrs>.panel-heading {color: #000;background-color: #adce6c;border-color: #adce6c;}
+.panel-default-simrs>.panel-heading+.panel-collapse>.panel-body { border-top-color: #81C784 }
+.panel-default-simrs>.panel-heading .badge { color: #f8f5f0; background-color: #3e3f3a }
+.panel-default-simrs>.panel-footer+.panel-collapse>.panel-body { border-bottom-color: #81C784 }

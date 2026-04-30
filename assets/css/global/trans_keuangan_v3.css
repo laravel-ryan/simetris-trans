@@ -1,0 +1,75 @@
+.bs-callout {
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #eee;
+    border-left-width: 5px;
+    border-radius: 3px;
+    color: #ffffff;
+}
+.bs-callout h4 {
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+.bs-callout p:last-child {
+    margin-bottom: 0;
+}
+.bs-callout code {
+    border-radius: 3px;
+}
+.bs-callout+.bs-callout {
+    margin-top: -5px;
+}
+.bs-callout-default {
+    border-left-color: #777;
+}
+.bs-callout-default h4 {
+    color: #ffffff;
+}
+.bs-callout-primary {
+    border-left-color: #246caa;
+    background-color: #3c8dbc !important;
+}
+.bs-callout-primary h4 {
+    color: #ffffff;
+}
+.bs-callout-success {
+    border-left-color: #00733e;
+    background-color: #00a65a !important;
+}
+.bs-callout-success h4 {
+    color: #ffffff;
+}
+.bs-callout-danger {
+    background-color: #dd4b39 !important;
+    border-left-color: #c23321;
+}
+.bs-callout-danger h4 {
+    color: #ffffff;
+}
+.bs-callout-warning {
+    background-color: #f39c12 !important;
+    border-left-color: #c87f0a;
+}
+.bs-callout-warning h4 {
+    color: #ffffff;
+}
+.bs-callout-info {
+    background-color: #00c0ef !important;
+    border-left-color: #0097bc;
+}
+.bs-callout-info h4 {
+    color: #ffffff;
+}
+
+
+.btn-reset {
+    color: #777777;
+    background-color: #dddddd;
+    border-color: transparent;
+} 
+
+.panel-default-simrs {border-color: #26A69A;}
+.panel-default-simrs>.panel-heading {color: #ffffff;background-color: #26A69A;border-color: #26A69A;}
+.panel-default-simrs>.panel-heading+.panel-collapse>.panel-body { border-top-color: #81C784 }
+.panel-default-simrs>.panel-heading .badge { color: #f8f5f0; background-color: #3e3f3a }
+.panel-default-simrs>.panel-footer+.panel-collapse>.panel-body { border-bottom-color: #81C784 }

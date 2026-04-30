@@ -1,0 +1,238 @@
+/*
+  Global CSS file untuk Transaksi Reservasi.
+*/
+
+.bs-docs-example {
+    position: relative;
+    background: rgba(255, 255, 255, 0.50);
+    margin: 10px 0;
+    padding: 14px 19px 14px;
+    /*background-color: #fff;*/
+    border: 1px solid #ddd;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    border-radius: 4px;
+}
+
+.tanggal{
+    width:60px;
+    margin-top: 0px;
+}
+.periode{
+    width:40px;
+    margin-top: 0px;
+}
+
+
+.col-info{
+    width:35%;
+}
+
+.col-left_pad {
+    padding-left:10px !important;
+}
+
+
+
+legend {
+    display: block;
+    width: 100%;
+    margin-bottom: 11px;
+    padding: 0px 0px 0px 4px;
+    font-size: 16.5px;
+    line-height: 22px;
+    color: #009900;
+    border: 0px;
+    border-bottom: 1px solid #ddd;
+}
+
+
+
+.labelRowReservasi > td{
+    background-color: #FFFFFF;
+}
+.labelRowVerifikasi > td{
+    background-color: #c5fbc5;
+}
+.labelRowRegistrasi > td{
+    background-color: #EEE;
+}
+.labelRowRegistrasiTanpaReservasi > td{
+    background-color: #fffdd9;
+}
+.labelRowBatal > td{
+    background-color: #FBB7B7;
+}
+.labelRowNonAktifReservasi > td{
+    background-color: #fbdddd;
+}
+
+.labelReservasi{
+    background-color: #FFFFFF !important; 
+    border: 1px solid green; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelVerifikasi{
+    background-color: #c5fbc5 !important;  
+    border: 1px solid green; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelRegistrasi{
+    background-color: #EEE !important;  
+    border: 1px solid green; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelRegistrasiTanpaReservasi{
+    background-color: #fffdd9; 
+    border: 1px solid green; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelDataBatal{
+    background-color: #FBB7B7 !important; 
+    border: 1px solid green; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+.labelNonAktifReservasi{
+    background-color: #fbdddd; 
+    border: 1px solid green; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+
+
+.input-append .add-on, .input-prepend .add-on{
+    text-align: left;
+    margin-top: 0px;
+    width:95px !important;
+}
+
+
+.modal-custom-width3{
+    width: 800px;
+    margin-left: -500px;
+} 
+
+.modal-custom-width4{
+    width: 1000px;
+    margin-left: -500px;
+} 
+
+.modal-custom-width5{
+    width: 1200px;
+    margin-left: -500px;
+} 
+
+
+.date .add-on{
+    text-align: left;      
+    margin-top: 5px;
+    width:15px !important;
+}
+
+
+
+.select2-container .select2-choice {
+    display: block;
+    height: 20px;
+    padding: 0 0 0 8px;
+    overflow: hidden;
+    position: relative;
+
+    border: 1px solid #aaa;
+    white-space: nowrap;
+    line-height: 20px;
+    color: #444;
+    text-decoration: none;
+
+    -webkit-border-radius: 4px;
+       -moz-border-radius: 4px;
+            border-radius: 4px;
+
+    -webkit-background-clip: padding-box;
+       -moz-background-clip: padding;
+            background-clip: padding-box;
+
+    -webkit-touch-callout: none;
+      -webkit-user-select: none;
+       -khtml-user-select: none;
+         -moz-user-select: none;
+          -ms-user-select: none;
+              user-select: none;
+
+    background-color: #fff;
+    background-image: -webkit-gradient(linear, left bottom, left top, color-stop(0, #ffffff), color-stop(0.5, white));
+    background-image: -webkit-linear-gradient(center bottom, #ffffff 0%, white 50%);
+    background-image: -moz-linear-gradient(center bottom, #ffffff 0%, white 50%);
+    background-image: -o-linear-gradient(bottom, #ffffff 0%, #ffffff 50%);
+    background-image: -ms-linear-gradient(top, #ffffff 0%, #ffffff 50%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr = '#ffffff', endColorstr = '#ffffff', GradientType = 0);
+    background-image: linear-gradient(top, #ffffff 0%, #ffffff 50%);
+}
+
+.select2-container .select2-choice div {
+    display: inline-block;
+    width: 18px;
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 0;
+
+    border-left: 1px solid #bfa5a5;
+    -webkit-border-radius: 0 4px 4px 0;
+       -moz-border-radius: 0 4px 4px 0;
+            border-radius: 0 4px 4px 0;
+
+    -webkit-background-clip: padding-box;
+       -moz-background-clip: padding;
+            background-clip: padding-box;
+
+    background: #fffcfc;
+    background-image: -webkit-gradient(linear, left bottom, left top, color-stop(0, #f3f3f3), color-stop(0.6, #f3f3f3));
+    background-image: -webkit-linear-gradient(center bottom, #f9f5f5 0%, #eee 60%);
+    background-image: -moz-linear-gradient(center bottom, #f5efef 0%, #eee 60%);
+    background-image: -o-linear-gradient(bottom, #f3eded 0%, #eee 60%);
+    background-image: -ms-linear-gradient(top, #fdfdfd 0%, #eeeeee 60%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr = '#eeeeee', endColorstr = '#cccccc', GradientType = 0);
+    background-image: linear-gradient(top, #f5f0f0 0%, #eeeeee 60%);
+}
+
+.select2-container .select2-choice span {
+    margin-right: 26px;
+    font-size: x-small;
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    -ms-text-overflow: ellipsis;
+    -o-text-overflow: ellipsis;
+    text-overflow: ellipsis;
+}
+
+.select2-results {
+    max-height: 200px;
+    padding: 0 0 0 4px;
+    margin: 4px 4px 4px 0;
+    position: relative;
+    font-style: inherit;
+    font-size: x-small;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+}
+

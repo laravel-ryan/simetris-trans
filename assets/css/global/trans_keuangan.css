@@ -1,0 +1,45 @@
+/*
+  Global CSS file untuk Transaksi Keuangan
+*/
+
+
+/* Label Untuk Keterangan Klaim Jaminan */
+.labelBelumVerifikasiPraKlaim{
+    background-color: #ffffff !important;
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+
+.labelVerifikasiPraKlaim{
+    background-color: #ffd6cc !important; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+
+.labelKlaimJaminan{
+    background-color: #ffffcc !important; 
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+
+.labelCicilan{
+    background-color: #ccffff !important;
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}
+
+.labelPelunasan{
+    background-color: #fbfaf3 !important;
+    color: black;
+    font-family: inherit;
+    font-weight: inherit;
+    text-shadow: 0 0px 0 rgba(0, 0, 0, 0.0); 
+}

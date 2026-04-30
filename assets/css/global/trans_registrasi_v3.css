@@ -1,0 +1,12 @@
+ 
+.btn-reset {
+    color: #777777;
+    background-color: #dddddd;
+    border-color: transparent;
+} 
+
+.panel-default-simrs {border-color: #57c3ef;}
+.panel-default-simrs>.panel-heading {color: #ffffff;background-color: #57c3ef;border-color: #57c3ef;}
+.panel-default-simrs>.panel-heading+.panel-collapse>.panel-body { border-top-color: #81C784 }
+.panel-default-simrs>.panel-heading .badge { color: #f8f5f0; background-color: #3e3f3a }
+.panel-default-simrs>.panel-footer+.panel-collapse>.panel-body { border-bottom-color: #81C784 }

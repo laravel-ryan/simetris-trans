@@ -1,0 +1,109 @@
+/*
+ * @author Esa Dwi Suryanta <dsuryanta.blogspot.com>
+ */
+.global_date{
+    width:60px;
+    margin-top: 5px;
+}
+
+.title{
+    width:40%;
+}
+
+.active-row-handsontable{
+    background-color: #DB7093 !important ;
+    font-style: initial !important;
+    font-size: 11px !important;
+    color:  #000000 !important;
+}
+
+div.wrapper-judul{
+    background-color: #333;
+    color:#FFFFFF;
+    margin: 0px;
+    text-align: justify;
+    width: 100%;
+}
+h4.judul{
+    display: inline-block;
+    margin: 10px;
+    padding: 0px;
+    color: #FFFFFF;
+}
+
+.add-on{
+    margin-top: 0px !important;
+}
+
+.status-rujuk-balik{
+    background: rgb(224, 224, 224) !important;
+}
+
+/* BEGIN HUGE DATATABLE*/
+
+.content-datatable table.dataTable{
+    width: 100% !important;
+    border-collapse:collapse;
+}
+
+.content-datatable table.dataTable tr:hover td{
+    background-color: #cfffe0; 
+    color: green;
+}
+
+.content-datatable table.dataTable thead{
+    background-color: #EEE; 
+}
+
+.content-datatable table.dataTable thead tr th{
+    border-bottom: none;
+    border-left: 1px solid #ccc;
+    border-right: 1px solid #ccc;
+    border-top: 1px solid #ccc;
+}
+
+.content-datatable table.dataTable td{
+    padding: 3px 10px;
+    border: 1px solid #CCC;
+}
+/*
+.content-datatable table.dataTable input { 
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.content-datatable table.dataTable input:focus { 
+    border: 2px solid #5292F7;
+}
+
+.content-datatable table.dataTable textarea { 
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.content-datatable table.dataTable textarea:focus { 
+    border: 2px solid #5292F7;
+}*/
+
+.no{
+    background-color: #EEE; 
+}
+
+.content-datatable table.dataTable tr.odd{
+    background-color: #FCFAF0 ;
+} 
+
+.content-datatable .dataTables_wrapper .dataTables_filter {
+    float:none;
+    text-align:left;
+    padding:10px 0px;
+}
+
+.content-datatable .dataTables_wrapper .dataTables_filter input[type="search"] {
+    border-radius: none;
+    -moz-border-radius: none;
+    -webkit-border-radius: none;
+}
+
