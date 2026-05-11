@@ -103,7 +103,7 @@ class Ajax extends MY_Controller {
 		$kode_pegawai = '';
 		$user = $this->main_model->get_by('mst_user', "mu_userid = '$userid'", true);
 		if (!empty($user)) {
-			$kode_pegawai = $user->MST_PEG_MPG_KODE;
+			$kode_pegawai = $user->mst_peg_mpg_kode;
 		}
 		$params = array(
 			'user_id' => $userid,
