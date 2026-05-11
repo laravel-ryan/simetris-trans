@@ -5,482 +5,9 @@
 -- HeidiSQL Version:             12.1.0.6537
 -- --------------------------------------------------------
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET NAMES  */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
--- Dumping structure for function public.add_months
-DELIMITER //
-CREATE FUNCTION "add_months"(p_date TIMESTAMP, p_months INTEGER) RETURNS TIMESTAMP AS $$ 
-BEGIN
-  RETURN p_date + (p_months || ' months')::interval;
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.add_months
-DELIMITER //
-CREATE FUNCTION "add_months"(p_date DATE, p_months INTEGER) RETURNS DATE AS $$ 
-BEGIN
-  RETURN p_date + (p_months || ' months')::interval;
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.f_cek_hak_akses_unit
-DELIMITER //
-CREATE FUNCTION "f_cek_hak_akses_unit"(p_msu_kode VARCHAR, p_user_id INTEGER) RETURNS INTEGER AS $$ 
-DECLARE
-    v_cnt_msu INTEGER;
-BEGIN
-    SELECT COUNT(COALESCE(u.mst_unit_msu_kode, ''))
-    INTO v_cnt_msu
-    FROM mst_user u
-    WHERE u.mu_userid = p_user_id
-      AND ('#' || u.mst_unit_msu_kode || '#') LIKE ('%#' || p_msu_kode || '#%');
-
-    IF v_cnt_msu > 0 THEN
-        RETURN 1;
-    END IF;
-
-    RETURN 0;
-
-EXCEPTION
-    WHEN OTHERS THEN
-        RAISE NOTICE '%', SQLERRM;
-        RETURN 0;
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.f_get_noreg_dist_eks_uptd
-DELIMITER //
-CREATE FUNCTION "f_get_noreg_dist_eks_uptd"() RETURNS TEXT AS $$ SELECT
-	to_char(CURRENT_TIMESTAMP, 'YYMMDD') ||
-	lpad((
-		SELECT COUNT(tklde.tklde_id) + 1
-		FROM trans_kirim_labu_darah_ekst tklde
-		WHERE tklde.tklde_tanggal >= date_trunc('day', CURRENT_TIMESTAMP)
-			AND tklde.tklde_tanggal <  date_trunc('day', CURRENT_TIMESTAMP) + INTERVAL '1 day'
-	)::text, 4, '0'); $$//
-DELIMITER ;
-
--- Dumping structure for function public.f_get_noreg_pencatatan_uptd
-DELIMITER //
-CREATE FUNCTION "f_get_noreg_pencatatan_uptd"() RETURNS TEXT AS $$ SELECT
-	to_char(CURRENT_TIMESTAMP, 'YYMMDD') ||
-	lpad((
-		SELECT COUNT(tdlde.tdlde_id) + 1
-		FROM trans_dist_labu_darah_ekst tdlde
-		WHERE tdlde.tdlde_tanggal >= date_trunc('day', CURRENT_TIMESTAMP)
-			AND tdlde.tdlde_tanggal <  date_trunc('day', CURRENT_TIMESTAMP) + INTERVAL '1 day'
-	)::text, 4, '0'); $$//
-DELIMITER ;
-
--- Dumping structure for function public.f_get_no_box_barcode_uptd
-DELIMITER //
-CREATE FUNCTION "f_get_no_box_barcode_uptd"() RETURNS TEXT AS $$ SELECT
-	'THJ' ||
-	to_char(CURRENT_TIMESTAMP, 'YYMMDD') ||
-	lpad((
-		SELECT COUNT(tklde.tklde_id) + 1
-		FROM trans_kirim_labu_darah_ekst tklde
-		WHERE tklde.tklde_tanggal >= date_trunc('day', CURRENT_TIMESTAMP)
-			AND tklde.tklde_tanggal <  date_trunc('day', CURRENT_TIMESTAMP) + INTERVAL '1 day'
-	)::text, 5, '0'); $$//
-DELIMITER ;
-
--- Dumping structure for function public.f_get_no_kartu_donor
-DELIMITER //
-CREATE FUNCTION "f_get_no_kartu_donor"() RETURNS TEXT AS $$ 
-DECLARE
-    sec INTEGER;
-    tahun TEXT;
-BEGIN
-    tahun := TO_CHAR(CURRENT_DATE, 'YYYY');
-
-    SELECT
-        COALESCE(
-            SUBSTRING(MAX(mpd_no_kartu) FROM 5 FOR 5)::INTEGER,
-            0
-        ) + 1
-    INTO sec
-    FROM mst_pendonor_darah
-    WHERE TO_CHAR(mpd_tgldaftar, 'YYYY') = tahun;
-
-    RETURN tahun || LPAD(sec::TEXT, 5, '0');
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.f_get_no_labu_darah
-DELIMITER //
-CREATE FUNCTION "f_get_no_labu_darah"(prefjenisdarahkode VARCHAR, pparentbarcode VARCHAR, pparentistambahkantong VARCHAR) RETURNS VARCHAR AS $$ 
-DECLARE
-    noKunj INTEGER;
-    refJenisDarahKode VARCHAR(2);
-    noBarcodeFinal VARCHAR(10);
-BEGIN
-    -- MENENTUKAN 2 DIGIT TERAKHIR BARCODE (TANPA COUNTER parentIsTambahKantong)
-    IF pRefJenisDarahKode IS NOT NULL THEN
-        refJenisDarahKode := RPAD(pRefJenisDarahKode, 2, '0');
-    ELSE
-        refJenisDarahKode := '00';
-    END IF;
-
-    IF pParentBarcode IS NOT NULL THEN
-
-        -- MENENTUKAN DIGIT COUNTER JIKA pParentIsTambahKantong = 1
-        IF pParentIsTambahKantong = '1' THEN
-
-            -- NOMOR 8 DIGIT TERDEPAN + 1 DIGIT JENIS DARAH + 1 DIGIT COUNTER = 10 DIGIT
-            SELECT
-                SUBSTR(barcodeHead, 1, 9) ||
-                (CAST(SUBSTR(barcodeHead, 10, 1) AS INTEGER) + 1)::TEXT
-            INTO noBarcodeFinal
-            FROM (
-                SELECT MAX(tpld.tpld_kode_labu) AS barcodeHead
-                FROM trans_penerimaan_labu_darah tpld
-                WHERE tpld.tpld_status_labu IN ('1','7')
-                  AND tpld.tpld_kode_labu LIKE '%' || SUBSTR(pParentBarcode, 1, 9) || '%'
-            ) q;
-
-        ELSE
-            -- NOMOR 8 DIGIT TERDEPAN DIAMBIL DARI PARAMETER SBG NOMOR GROUP BARCODE
-            SELECT SUBSTR(pParentBarcode, 1, 8) || refJenisDarahKode
-            INTO noBarcodeFinal;
-        END IF;
-
-    ELSE
-        -- GENERATE BARCODE BARU 10 DIGIT:
-        -- YYMMIIIIXT
-        SELECT
-            CAST(
-                SUBSTR(
-                    COALESCE(barcodeHead, TO_CHAR(CURRENT_DATE, 'YYMM') || '0000'),
-                    1, 8
-                ) AS INTEGER
-            ) + 1
-        INTO noKunj
-        FROM (
-            SELECT MAX(tpld.tpld_kode_labu) AS barcodeHead
-            FROM trans_penerimaan_labu_darah tpld
-            WHERE tpld.tpld_kode_labu LIKE TO_CHAR(CURRENT_DATE, 'YYMM') || '%'
-        ) q;
-
-        SELECT noKunj::TEXT || refJenisDarahKode
-        INTO noBarcodeFinal;
-    END IF;
-
-    RETURN noBarcodeFinal;
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.f_get_no_wo_labu
-DELIMITER //
-CREATE FUNCTION "f_get_no_wo_labu"() RETURNS VARCHAR AS $$ 
-DECLARE
-    max_wo VARCHAR(20);
-BEGIN
-    SELECT TO_CHAR(NOW(), 'YYYYMM') || LPAD(NEXTVAL('sc_no_wo_labu')::TEXT, 5, '0')
-    INTO max_wo;
-
-    RETURN max_wo;
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.lap_b1_donor
-DELIMITER //
-CREATE FUNCTION "lap_b1_donor"(tglreg1 TEXT, tglreg2 TEXT, USIA , TOTALDONOR , LAKI , PEREMPUAN , LAIN , SUKARELA , PENGGANTI , SUKARELACEKALPERMANEN , PENGGANTICEKALPERMANEN , SUKARELACEKALSEMENTARA , PENGGANTICEKALSEMENTARA ) RETURNS UNKNOWN AS $$ 
-    SELECT
-        xxx."USIA",
-        COUNT(xxx.mpd_no_kartu)              AS "TOTALDONOR",
-        SUM(xxx."LAKI")                      AS "LAKI",
-        SUM(xxx."PEREMPUAN")                 AS "PEREMPUAN",
-        SUM(xxx."LAIN")                      AS "LAIN",
-        SUM(xxx."SUKARELA")                  AS "SUKARELA",
-        SUM(xxx."PENGGANTI")                 AS "PENGGANTI",
-        SUM(xxx."SUKARELACEKALPERMANEN")     AS "SUKARELACEKALPERMANEN",
-        SUM(xxx."PENGGANTICEKALPERMANEN")    AS "PENGGANTICEKALPERMANEN",
-        SUM(xxx."SUKARELACEKALSEMENTARA")    AS "SUKARELACEKALSEMENTARA",
-        SUM(xxx."PENGGANTICEKALSEMENTARA")   AS "PENGGANTICEKALSEMENTARA"
-    FROM
-    (
-        SELECT
-            mpd.mpd_no_kartu,
-            CASE 
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) < 18 THEN '18THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 18 AND 24 THEN '18_24THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 25 AND 44 THEN '25_44THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 45 AND 59 THEN '45_59THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) >= 60 THEN '60THN'
-            END AS "USIA",
-            CASE WHEN mpd.mpd_gender = 'L' THEN 1 ELSE 0 END AS "LAKI",
-            CASE WHEN mpd.mpd_gender = 'P' THEN 1 ELSE 0 END AS "PEREMPUAN",
-            CASE WHEN mpd.mpd_gender NOT IN ('L', 'P') THEN 1 ELSE 0 END AS "LAIN",
-            ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) AS jenis_donor_agg,
-            CASE 
-                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) LIKE '%1%' THEN 1
-                ELSE 0
-            END AS "SUKARELA",
-            CASE 
-                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) NOT LIKE '%1%' THEN 1
-                ELSE 0
-            END AS "PENGGANTI",
-            CASE 
-                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) LIKE '%1%'
-                     AND SUM(COALESCE(tsld.tsld_hasil::integer, 0)) > 0 THEN 1
-                ELSE 0
-            END AS "SUKARELACEKALPERMANEN",
-            CASE 
-                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) NOT LIKE '%1%'
-                     AND SUM(COALESCE(tsld.tsld_hasil::integer, 0)) > 0 THEN 1
-                ELSE 0
-            END AS "PENGGANTICEKALPERMANEN",
-            CASE 
-                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) LIKE '%1%'
-                     AND tmcp.tmcp_status_diterima = '0' THEN 1
-                ELSE 0
-            END AS "SUKARELACEKALSEMENTARA",
-            CASE 
-                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) NOT LIKE '%1%'
-                     AND tmcp.tmcp_status_diterima = '0' THEN 1
-                ELSE 0
-            END AS "PENGGANTICEKALSEMENTARA",
-            ROW_NUMBER() OVER (
-                PARTITION BY mpd.mpd_no_kartu
-                ORDER BY tmcp.tmcp_tgl_registrasi DESC
-            ) AS ordernumber
-        FROM mst_pendonor_darah mpd
-        JOIN trans_med_check_pendonor tmcp 
-          ON tmcp.mst_pend_drh_mpd_no_kartu = mpd.mpd_no_kartu
-         AND COALESCE(tmcp.tmcp_isbatal, '0') = '0'
-        LEFT JOIN trans_penerimaan_labu_darah tpld 
-          ON tpld.trans_med_checkup_tmcp_id = tmcp.tmcp_id
-         AND COALESCE(tpld.tpld_is_batal, '0') = '0'
-        LEFT JOIN trans_skrining_labu_darah tsld 
-          ON tsld.tsld_kode_labu = tpld.tpld_kode_labu
-        LEFT JOIN ref_jenis_darah rjd 
-          ON rjd.rjdrh_kode = tpld.ref_jenis_darah_rjdrh_kode
-        WHERE
-            tmcp.tmcp_tgl_registrasi BETWEEN 
-                to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
-            AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-        GROUP BY
-            mpd.mpd_no_kartu,
-            mpd.mpd_tgl_lhr,
-            mpd.mpd_gender,
-            tmcp.tmcp_jenis_donor,
-            tmcp.tmcp_status_diterima,
-            tmcp.tmcp_tgl_registrasi
-    ) AS xxx
-    WHERE xxx.ordernumber = 1
-    GROUP BY xxx."USIA"
-    ORDER BY xxx."USIA";
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.lap_b2_donor
-DELIMITER //
-CREATE FUNCTION "lap_b2_donor"(tglreg1 TEXT, tglreg2 TEXT, USIA , TOTALDONOR , OPOSBARU , ONEGBARU , APOSBARU , ANEGBARU , BPOSBARU , BNEGBARU , ABPOSBARU , ABNEGBARU , TDKTAHUPOSBARU , TDKTAHUNEGBARU , OPOS , ONEG , APOS , ANEG , BPOS , BNEG , ABPOS , ABNEG , TDKTAHUPOS , TDKTAHUNEG ) RETURNS UNKNOWN AS $$ 
-    SELECT 
-        xxx."USIA",
-        COUNT(xxx.mpd_no_kartu)     AS "TOTALDONOR",
-        SUM(xxx."OPOSBARU")         AS "OPOSBARU",
-        SUM(xxx."ONEGBARU")         AS "ONEGBARU",
-        SUM(xxx."APOSBARU")         AS "APOSBARU",
-        SUM(xxx."ANEGBARU")         AS "ANEGBARU",
-        SUM(xxx."BPOSBARU")         AS "BPOSBARU",
-        SUM(xxx."BNEGBARU")         AS "BNEGBARU",
-        SUM(xxx."ABPOSBARU")        AS "ABPOSBARU",
-        SUM(xxx."ABNEGBARU")        AS "ABNEGBARU",
-        SUM(xxx."TDKTAHUPOSBARU")   AS "TDKTAHUPOSBARU",
-        SUM(xxx."TDKTAHUNEGBARU")   AS "TDKTAHUNEGBARU",
-        SUM(xxx."OPOS")             AS "OPOS",
-        SUM(xxx."ONEG")             AS "ONEG",
-        SUM(xxx."APOS")             AS "APOS",
-        SUM(xxx."ANEG")             AS "ANEG",
-        SUM(xxx."BPOS")             AS "BPOS",
-        SUM(xxx."BNEG")             AS "BNEG",
-        SUM(xxx."ABPOS")            AS "ABPOS",
-        SUM(xxx."ABNEG")            AS "ABNEG",
-        SUM(xxx."TDKTAHUPOS")       AS "TDKTAHUPOS",
-        SUM(xxx."TDKTAHUNEG")       AS "TDKTAHUNEG"
-    FROM
-    (
-        SELECT DISTINCT 
-            mpd.mpd_no_kartu,
-            date_trunc('day', tmcp.tmcp_tgl_registrasi) AS tgl_reg,
-            CASE 
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) < 18 THEN '18THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 18 AND 24 THEN '18_24THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 25 AND 44 THEN '25_44THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 45 AND 59 THEN '45_59THN'
-                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) >= 60 THEN '60THN'
-            END AS "USIA",
-
-            -- BARU (dalam periode)
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "OPOSBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "ONEGBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "APOSBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "ANEGBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BPOSBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BNEGBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABPOSBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABNEGBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUPOSBARU",
-            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUNEGBARU",
-
-            -- ULANG (di luar periode) – sesuai PL/SQL asli
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "OPOS",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "ONEG",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "APOS",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "ANEG",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BPOS",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BNEG",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABPOS",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABNEG",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1' 
-                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUPOS",
-            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI') 
-                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2' 
-                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUNEG",
-
-            ROW_NUMBER () OVER (
-                PARTITION BY mpd.mpd_no_kartu
-                ORDER BY tmcp.tmcp_tgl_registrasi ASC
-            ) AS ordernumber
-        FROM mst_pendonor_darah mpd
-        JOIN trans_med_check_pendonor tmcp 
-          ON tmcp.mst_pend_drh_mpd_no_kartu = mpd.mpd_no_kartu 
-        WHERE
-            tmcp.tmcp_tgl_registrasi BETWEEN 
-                to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
-            AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
-            AND COALESCE(tmcp.tmcp_isbatal, '0') = '0'
-        GROUP BY
-            mpd.mpd_no_kartu,
-            mpd.mpd_tgl_lhr,
-            tmcp.tmcp_tgl_registrasi,
-            tmcp.tmcp_rhesus,
-            tmcp.ref_goldar_rgd_kode,
-            tmcp.tmcp_tgl_registrasi
-    ) AS xxx
-    WHERE xxx.ordernumber = 1
-    GROUP BY xxx."USIA"
-    ORDER BY xxx."USIA";
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.months_between
-DELIMITER //
-CREATE FUNCTION "months_between"(date1 TIMESTAMP, date2 TIMESTAMP) RETURNS NUMERIC AS $$ 
-DECLARE
-    years_diff INT;
-    months_diff INT;
-    days_diff INT;
-BEGIN
-    years_diff := EXTRACT(YEAR FROM age(date1, date2));
-    months_diff := EXTRACT(MONTH FROM age(date1, date2));
-    days_diff := EXTRACT(DAY FROM age(date1, date2));
-
-    RETURN (years_diff * 12 + months_diff) + (days_diff / 30.0);
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.months_between
-DELIMITER //
-CREATE FUNCTION "months_between"(date1 DATE, date2 DATE) RETURNS NUMERIC AS $$ 
-DECLARE
-    years_diff INT;
-    months_diff INT;
-    days_diff INT;
-BEGIN
-    -- Hitung selisih tahun, bulan, dan hari
-    years_diff := EXTRACT(YEAR FROM age(date1, date2));
-    months_diff := EXTRACT(MONTH FROM age(date1, date2));
-    days_diff := EXTRACT(DAY FROM age(date1, date2));
-
-    -- Hasil dalam bentuk total bulan (dengan desimal)
-    RETURN (years_diff * 12 + months_diff) + (days_diff / 30.0);
-END;
- $$//
-DELIMITER ;
-
--- Dumping structure for function public.nvl
-DELIMITER //
-CREATE FUNCTION "nvl"() RETURNS UNKNOWN AS $$ 
-BEGIN
-  RETURN COALESCE($1, $2);
-END;
- $$//
-DELIMITER ;
 
 -- Dumping structure for table public.cache
+
 CREATE TABLE IF NOT EXISTS "cache" (
 	"key" INTEGER NOT NULL,
 	"value" TEXT NULL DEFAULT NULL,
@@ -498,10 +25,10 @@ CREATE TABLE IF NOT EXISTS "ci_sessions7" (
 	"data" TEXT NOT NULL,
 	"uname" VARCHAR(100) NULL DEFAULT NULL,
 	"user_agent" VARCHAR(255) NULL DEFAULT NULL,
-	INDEX "ci_sessions_timestamp" ("timestamp"),
-	PRIMARY KEY ("id"),
-	UNIQUE INDEX "uk_ci_sessions7_id" ("id")
+	PRIMARY KEY ("id")
 );
+CREATE INDEX IF NOT EXISTS "ci_sessions_timestamp" ON "ci_sessions7" ("timestamp");
+CREATE UNIQUE INDEX IF NOT EXISTS "uk_ci_sessions7_id" ON "ci_sessions7" ("id");
 
 -- Data exporting was unselected.
 
@@ -520,8 +47,7 @@ CREATE TABLE IF NOT EXISTS "det_mst_kantong_labu_darah" (
 	"dmkld_ket_batal" VARCHAR(1000) NULL DEFAULT NULL,
 	"dmkld_bataldate" TIMESTAMP NULL DEFAULT NULL,
 	"dmkld_userbatal" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("dmkld_kode"),
-	CONSTRAINT "DET_MST_KANTONG_LABU_DARAH_R01" FOREIGN KEY ("mst_kant_labu_darah_mkld_kd") REFERENCES "mst_kantong_labu_darah" ("mkld_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dmkld_kode")
 );
 
 -- Data exporting was unselected.
@@ -545,9 +71,7 @@ CREATE TABLE IF NOT EXISTS "det_trans_dist_labu_darah_ekst" (
 	"dtdlde_is_verif" CHAR(1) NOT NULL,
 	"dtdlde_tgl_verif" TIMESTAMP NULL DEFAULT NULL,
 	"dtdlde_user_verif" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("dtdlde_id"),
-	CONSTRAINT "DET_TRANS_DIST_LABU_DARAH__R01" FOREIGN KEY ("tr_dist_labu_drh_ekst_tdlde_id") REFERENCES "trans_dist_labu_darah_ekst" ("tdlde_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TRANS_DIST_LABU_DARAH__R03" FOREIGN KEY ("tr_krm_labu_drh_ekst_tklde_id") REFERENCES "trans_kirim_labu_darah_ekst" ("tklde_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dtdlde_id")
 );
 
 -- Data exporting was unselected.
@@ -602,14 +126,11 @@ CREATE TABLE IF NOT EXISTS "det_trans_labu_darah" (
 	"dtlabudrh_bataldate" TIMESTAMP NULL DEFAULT NULL,
 	"dtlabudrh_userbatal" BIGINT NULL DEFAULT NULL,
 	"dtlabudrh_tgl_pakai" TIMESTAMP NULL DEFAULT NULL,
-	PRIMARY KEY ("dtlabudrh_id"),
-	INDEX "DTLABDRH_TLABUDRH_ID" ("trans_labu_darah_tlabudrh_id"),
-	INDEX "DTLABUDRH_TDLD_ID" ("tr_dist_labu_drh_tdld_id"),
-	INDEX "DTLABUDRH_TPPAS_ID" ("trans_ply_pasien_tppas_id"),
-	CONSTRAINT "DET_TRANS_LABU_DARAH_R01" FOREIGN KEY ("trans_labu_darah_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TRANS_LABU_DARAH_R02" FOREIGN KEY ("tr_dist_labu_drh_tdld_id") REFERENCES "trans_distribusi_labu_darah" ("tdld_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TRANS_LABU_DARAH_R03" FOREIGN KEY ("trans_ply_pasien_tppas_id") REFERENCES "trans_pelayanan_pasien" ("tppas_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dtlabudrh_id")
 );
+CREATE INDEX IF NOT EXISTS "DTLABDRH_TLABUDRH_ID" ON "det_trans_labu_darah" ("trans_labu_darah_tlabudrh_id");
+CREATE INDEX IF NOT EXISTS "DTLABUDRH_TDLD_ID" ON "det_trans_labu_darah" ("tr_dist_labu_drh_tdld_id");
+CREATE INDEX IF NOT EXISTS "DTLABUDRH_TPPAS_ID" ON "det_trans_labu_darah" ("trans_ply_pasien_tppas_id");
 
 -- Data exporting was unselected.
 
@@ -641,13 +162,12 @@ CREATE TABLE IF NOT EXISTS "det_trans_transfusi_uptd" (
 	"dttu_tgl_batal" TIMESTAMP NULL DEFAULT NULL,
 	"dttu_userbatal" BIGINT NULL DEFAULT NULL,
 	"dttu_alasan_batal" VARCHAR(1000) NULL DEFAULT NULL,
-	PRIMARY KEY ("dttu_id"),
-	INDEX "DTTU_TTU_ID" ("trans_transfusi_uptd_ttu_id"),
-	INDEX "DTTU_DTLABUDRH_ID" ("det_tr_labu_drh_dtlabudrh_id"),
-	INDEX "DTTU_MPG_KODE_1" ("mst_pegawai_mpg_kode_1"),
-	INDEX "DTTU_MPG_KODE_2" ("mst_pegawai_mpg_kode_2"),
-	CONSTRAINT "DET_TRANS_TRANSFUSI_UPTD_R01" FOREIGN KEY ("trans_transfusi_uptd_ttu_id") REFERENCES "trans_transfusi_uptd" ("ttu_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dttu_id")
 );
+CREATE INDEX IF NOT EXISTS "DTTU_TTU_ID" ON "det_trans_transfusi_uptd" ("trans_transfusi_uptd_ttu_id");
+CREATE INDEX IF NOT EXISTS "DTTU_DTLABUDRH_ID" ON "det_trans_transfusi_uptd" ("det_tr_labu_drh_dtlabudrh_id");
+CREATE INDEX IF NOT EXISTS "DTTU_MPG_KODE_1" ON "det_trans_transfusi_uptd" ("mst_pegawai_mpg_kode_1");
+CREATE INDEX IF NOT EXISTS "DTTU_MPG_KODE_2" ON "det_trans_transfusi_uptd" ("mst_pegawai_mpg_kode_2");
 
 -- Data exporting was unselected.
 
@@ -666,14 +186,11 @@ CREATE TABLE IF NOT EXISTS "det_trans_uji_gol_darah_uptd" (
 	"dtugdu_kode_labu" VARCHAR(30) NULL DEFAULT NULL,
 	"dtugdu_urutan" BIGINT NOT NULL,
 	"dtugdu_id_sample" VARCHAR(20) NULL DEFAULT NULL,
-	PRIMARY KEY ("dtugdu_id"),
-	INDEX "DTUGDU_TUGDU_ID" ("tr_uji_gol_darah_uptd_tugdu_id"),
-	INDEX "DTUGDU_ID_SAMPLE" ("dtugdu_id_sample"),
-	INDEX "DTUGDU_KODE_LABU" ("dtugdu_kode_labu"),
-	CONSTRAINT "DET_TRANS_UJI_GOL_DARAH_UP_R01" FOREIGN KEY ("tr_uji_gol_darah_uptd_tugdu_id") REFERENCES "trans_uji_golongan_darah_uptd" ("tugdu_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TRANS_UJI_GOL_DARAH_UP_R02" FOREIGN KEY ("ref_grade_uji_goldar_rgugd_kd") REFERENCES "ref_grade_uji_golongan_darah" ("rgugd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TRANS_UJI_GOL_DARAH_UP_R03" FOREIGN KEY ("ref_uji_gol_dar_rugdu_kode") REFERENCES "ref_uji_golongan_darah_uptd" ("rugdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dtugdu_id")
 );
+CREATE INDEX IF NOT EXISTS "DTUGDU_TUGDU_ID" ON "det_trans_uji_gol_darah_uptd" ("tr_uji_gol_darah_uptd_tugdu_id");
+CREATE INDEX IF NOT EXISTS "DTUGDU_ID_SAMPLE" ON "det_trans_uji_gol_darah_uptd" ("dtugdu_id_sample");
+CREATE INDEX IF NOT EXISTS "DTUGDU_KODE_LABU" ON "det_trans_uji_gol_darah_uptd" ("dtugdu_kode_labu");
 
 -- Data exporting was unselected.
 
@@ -722,15 +239,9 @@ CREATE TABLE IF NOT EXISTS "det_tr_kirim_labu_darah_uptd" (
 	"ref_alasan_rals_kode_release" VARCHAR(5) NULL DEFAULT NULL,
 	"dtkldu_user_dokter" BIGINT NULL DEFAULT NULL,
 	"mst_pegawai_mpg_kode_dkt" VARCHAR(5) NULL DEFAULT NULL,
-	INDEX "DTKLDU_TKLDU_ID" ("tr_krm_labu_drh_uptd_tkldu_id"),
-	PRIMARY KEY ("dtkldu_id"),
-	CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R01" FOREIGN KEY ("tr_krm_labu_drh_uptd_tkldu_id") REFERENCES "trans_kirim_labu_darah_uptd" ("tkldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R02" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R04" FOREIGN KEY ("ref_volume_labu_drh_rvlb_kd") REFERENCES "ref_volume_labu_darah" ("rvlb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R05" FOREIGN KEY ("ref_jns_kant_uptd_rjku_kode") REFERENCES "ref_jenis_kantong_uptd" ("rjku_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R07" FOREIGN KEY ("tr_trm_labu_drh_uptd_ttldu_id") REFERENCES "trans_terima_labu_darah_uptd" ("ttldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R08" FOREIGN KEY ("ref_lok_proses_uptd_rlpu_kode") REFERENCES "ref_lokasi_proses_uptd" ("rlpu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dtkldu_id")
 );
+CREATE INDEX IF NOT EXISTS "DTKLDU_TKLDU_ID" ON "det_tr_kirim_labu_darah_uptd" ("tr_krm_labu_drh_uptd_tkldu_id");
 
 -- Data exporting was unselected.
 
@@ -758,12 +269,9 @@ CREATE TABLE IF NOT EXISTS "det_tr_kirim_sample_uptd" (
 	"ref_lok_proses_uptd_rlpu_kode" VARCHAR(2) NULL DEFAULT NULL,
 	"dtksu_kondisi_sample_terima" CHAR(1) NULL DEFAULT NULL,
 	"dtksu_ket_sample_terima" VARCHAR(100) NULL DEFAULT NULL,
-	PRIMARY KEY ("dtksu_id"),
-	INDEX "DTKSU_TKLDU_ID" ("tr_krm_labu_drh_uptd_tkldu_id"),
-	CONSTRAINT "DET_TR_KIRIM_SAMPLE_UPTD_R01" FOREIGN KEY ("tr_krm_labu_drh_uptd_tkldu_id") REFERENCES "trans_kirim_labu_darah_uptd" ("tkldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_KIRIM_SAMPLE_UPTD_R03" FOREIGN KEY ("tr_trm_labu_drh_uptd_ttldu_id") REFERENCES "trans_terima_labu_darah_uptd" ("ttldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_KIRIM_SAMPLE_UPTD_R04" FOREIGN KEY ("ref_lok_proses_uptd_rlpu_kode") REFERENCES "ref_lokasi_proses_uptd" ("rlpu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dtksu_id")
 );
+CREATE INDEX IF NOT EXISTS "DTKSU_TKLDU_ID" ON "det_tr_kirim_sample_uptd" ("tr_krm_labu_drh_uptd_tkldu_id");
 
 -- Data exporting was unselected.
 
@@ -783,14 +291,11 @@ CREATE TABLE IF NOT EXISTS "det_tr_uji_cocok_serasi_uptd" (
 	"dtucru_userupdate" BIGINT NOT NULL,
 	"dtucru_id_sample" VARCHAR(20) NULL DEFAULT NULL,
 	"dtucru_id_reagen" VARCHAR(20) NULL DEFAULT NULL,
-	PRIMARY KEY ("dtucru_id"),
-	INDEX "DTUCRU_TUCRU_ID" ("tr_uji_cocok_serasi_tucru_id"),
-	INDEX "DTUCRU_ID_SAMPLE" ("dtucru_id_sample"),
-	INDEX "DTUCRU_KODE_LABU" ("dtucru_kode_labu"),
-	CONSTRAINT "DET_TR_UJI_COCOK_SERASI_UP_R01" FOREIGN KEY ("tr_uji_cocok_serasi_tucru_id") REFERENCES "trans_uji_cocok_serasi_uptd" ("tucru_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_UJI_COCOK_SERASI_UP_R02" FOREIGN KEY ("ref_uji_gol_dar_rugdu_kode") REFERENCES "ref_uji_golongan_darah_uptd" ("rugdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "DET_TR_UJI_COCOK_SERASI_UP_R03" FOREIGN KEY ("ref_grade_uji_serasi_rgus_kd") REFERENCES "ref_grade_uji_serasi" ("rgus_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("dtucru_id")
 );
+CREATE INDEX IF NOT EXISTS "DTUCRU_TUCRU_ID" ON "det_tr_uji_cocok_serasi_uptd" ("tr_uji_cocok_serasi_tucru_id");
+CREATE INDEX IF NOT EXISTS "DTUCRU_ID_SAMPLE" ON "det_tr_uji_cocok_serasi_uptd" ("dtucru_id_sample");
+CREATE INDEX IF NOT EXISTS "DTUCRU_KODE_LABU" ON "det_tr_uji_cocok_serasi_uptd" ("dtucru_kode_labu");
 
 -- Data exporting was unselected.
 
@@ -815,16 +320,13 @@ CREATE TABLE IF NOT EXISTS "hist_trans_mutasi_labu_darah" (
 	"htmld_volume_lain" NUMERIC(17,2) NULL DEFAULT NULL,
 	"mst_tmp_cool_brg_rs_mtcbrs_kd" VARCHAR(5) NULL DEFAULT NULL,
 	"htmld_no_baris" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("htmld_id"),
-	INDEX "HTMLD_TPLD_ID" ("tr_pen_labu_drh_tpld_id"),
-	INDEX "HTMLD_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "HTMLD_KODE_LABU" ("htmld_kode_labu"),
-	INDEX "HTMLD_MSRRS_KODE" ("mst_ruang_rs_msrrs_kode"),
-	INDEX "HTMLD_NOMR" ("htmld_nomr"),
-	CONSTRAINT "HIST_TRANS_MUTASI_LABU_DAR_R02" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "HIST_TRANS_MUTASI_LABU_DAR_R03" FOREIGN KEY ("mst_ruang_rs_msrrs_kode") REFERENCES "mst_ruang_rs" ("msrrs_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "HIST_TRANS_MUTASI_LABU_DAR_R04" FOREIGN KEY ("ref_volume_labu_drh_rvlb_kd") REFERENCES "ref_volume_labu_darah" ("rvlb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("htmld_id")
 );
+CREATE INDEX IF NOT EXISTS "HTMLD_TPLD_ID" ON "hist_trans_mutasi_labu_darah" ("tr_pen_labu_drh_tpld_id");
+CREATE INDEX IF NOT EXISTS "HTMLD_TKPAS_ID" ON "hist_trans_mutasi_labu_darah" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "HTMLD_KODE_LABU" ON "hist_trans_mutasi_labu_darah" ("htmld_kode_labu");
+CREATE INDEX IF NOT EXISTS "HTMLD_MSRRS_KODE" ON "hist_trans_mutasi_labu_darah" ("mst_ruang_rs_msrrs_kode");
+CREATE INDEX IF NOT EXISTS "HTMLD_NOMR" ON "hist_trans_mutasi_labu_darah" ("htmld_nomr");
 
 -- Data exporting was unselected.
 
@@ -837,9 +339,7 @@ CREATE TABLE IF NOT EXISTS "hist_ubah_mst_unit" (
 	"humu_keterangan" VARCHAR(1000) NOT NULL,
 	"humu_lastupdate" TIMESTAMP NOT NULL,
 	"humu_userupdate" BIGINT NOT NULL,
-	PRIMARY KEY ("humu_id"),
-	CONSTRAINT "HIST_UBAH_MST_UNIT_R01" FOREIGN KEY ("mst_unit_msu_kode_lama") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "HIST_UBAH_MST_UNIT_R02" FOREIGN KEY ("mst_unit_msu_kode_baru") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("humu_id")
 );
 
 -- Data exporting was unselected.
@@ -866,8 +366,7 @@ CREATE TABLE IF NOT EXISTS "map_dokter_unit_instalasi" (
 	"mdui_jenis" CHAR(1) NULL DEFAULT NULL,
 	"mdui_tgl_awal" TIMESTAMP NULL DEFAULT NULL,
 	"mdui_tgl_akhir" TIMESTAMP NULL DEFAULT NULL,
-	PRIMARY KEY ("mdui_id"),
-	CONSTRAINT "MAP_DOKTER_UNIT_INSTALASI_FK1" FOREIGN KEY ("mst_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mdui_id")
 );
 
 -- Data exporting was unselected.
@@ -986,22 +485,22 @@ CREATE TABLE IF NOT EXISTS "mst_barang" (
 	"mb_is_barang_range_farmasi" CHAR(1) NOT NULL,
 	"mb_kode_sakti" VARCHAR(20) NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
-	INDEX "MB_KODE_OBAT" ("mb_kode_obat"),
-	UNIQUE INDEX "MB_KODE_RS" ("mb_kode_rs"),
-	INDEX "MB_KODE_SIMAK" ("mb_kode_simak"),
-	UNIQUE INDEX "MB_KODE_SIMAK_GABUNG" ("mb_kode_simak_gabung"),
-	INDEX "MB_MBB_KODE" ("mst_bid_brg_mbb_kode"),
-	INDEX "MB_MGA_KODE" ("mst_grup_aset_mga_kode"),
-	INDEX "MB_MGB_KODE" ("mst_gol_brg_mgb_kode"),
-	INDEX "MB_MGP_KODE" ("mst_grup_sedia_mgp_kode"),
-	INDEX "MB_MKB_KODE" ("mst_kel_brg_mkb_kode"),
-	INDEX "MB_MSKB_KODE" ("mst_sub_kel_brg_msskb_kode"),
-	INDEX "MB_MSSKB_KODE" ("mst_sub2_kel_brg_msskb_kode"),
-	INDEX "MB_RJPDS_KOD" ("ref_jns_perk_det_smk_rjpds_kod"),
-	INDEX "MB_RKB_KODE" ("ref_klas_brg_rkb_kode"),
-	INDEX "MB_RSBRG_KODE" ("ref_satuan_brg_rsbrg_kode"),
 	PRIMARY KEY ("mb_kode")
 );
+CREATE INDEX IF NOT EXISTS "MB_KODE_OBAT" ON "mst_barang" ("mb_kode_obat");
+CREATE UNIQUE INDEX IF NOT EXISTS "MB_KODE_RS" ON "mst_barang" ("mb_kode_rs");
+CREATE INDEX IF NOT EXISTS "MB_KODE_SIMAK" ON "mst_barang" ("mb_kode_simak");
+CREATE UNIQUE INDEX IF NOT EXISTS "MB_KODE_SIMAK_GABUNG" ON "mst_barang" ("mb_kode_simak_gabung");
+CREATE INDEX IF NOT EXISTS "MB_MBB_KODE" ON "mst_barang" ("mst_bid_brg_mbb_kode");
+CREATE INDEX IF NOT EXISTS "MB_MGA_KODE" ON "mst_barang" ("mst_grup_aset_mga_kode");
+CREATE INDEX IF NOT EXISTS "MB_MGB_KODE" ON "mst_barang" ("mst_gol_brg_mgb_kode");
+CREATE INDEX IF NOT EXISTS "MB_MGP_KODE" ON "mst_barang" ("mst_grup_sedia_mgp_kode");
+CREATE INDEX IF NOT EXISTS "MB_MKB_KODE" ON "mst_barang" ("mst_kel_brg_mkb_kode");
+CREATE INDEX IF NOT EXISTS "MB_MSKB_KODE" ON "mst_barang" ("mst_sub_kel_brg_msskb_kode");
+CREATE INDEX IF NOT EXISTS "MB_MSSKB_KODE" ON "mst_barang" ("mst_sub2_kel_brg_msskb_kode");
+CREATE INDEX IF NOT EXISTS "MB_RJPDS_KOD" ON "mst_barang" ("ref_jns_perk_det_smk_rjpds_kod");
+CREATE INDEX IF NOT EXISTS "MB_RKB_KODE" ON "mst_barang" ("ref_klas_brg_rkb_kode");
+CREATE INDEX IF NOT EXISTS "MB_RSBRG_KODE" ON "mst_barang" ("ref_satuan_brg_rsbrg_kode");
 
 -- Data exporting was unselected.
 
@@ -1020,9 +519,9 @@ CREATE TABLE IF NOT EXISTS "mst_group" (
 	"mst_unit_msu_kode_def" VARCHAR(4000) NULL DEFAULT NULL,
 	"mst_modul_mm_id_default" BIGINT NULL DEFAULT NULL,
 	"mg_is_allow_register" CHAR(1) NOT NULL,
-	PRIMARY KEY ("mg_id"),
-	INDEX "MG_MM_ID_DEFAULT" ("mst_modul_mm_id_default")
+	PRIMARY KEY ("mg_id")
 );
+CREATE INDEX IF NOT EXISTS "MG_MM_ID_DEFAULT" ON "mst_group" ("mst_modul_mm_id_default");
 
 -- Data exporting was unselected.
 
@@ -1060,14 +559,11 @@ CREATE TABLE IF NOT EXISTS "mst_instansi_luar" (
 	"mil_kode_intraco" VARCHAR(20) NULL DEFAULT NULL,
 	"mil_nama_e1" VARCHAR(100) NULL DEFAULT NULL,
 	"ref_negara_rne_kode" VARCHAR(5) NULL DEFAULT NULL,
-	INDEX "MIL_MA_ID" ("mst_application_ma_id"),
-	INDEX "MIL_RKO_KODE" ("ref_kotakab_rko_kode"),
-	INDEX "MIL_RPR_KODE" ("ref_propinsi_rpr_kode"),
-	PRIMARY KEY ("mil_kode"),
-	CONSTRAINT "MST_INSTANSI_LUAR_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_INSTANSI_LUAR_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_INSTANSI_LUAR_R03" FOREIGN KEY ("ref_negara_rne_kode") REFERENCES "ref_negara" ("rne_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mil_kode")
 );
+CREATE INDEX IF NOT EXISTS "MIL_MA_ID" ON "mst_instansi_luar" ("mst_application_ma_id");
+CREATE INDEX IF NOT EXISTS "MIL_RKO_KODE" ON "mst_instansi_luar" ("ref_kotakab_rko_kode");
+CREATE INDEX IF NOT EXISTS "MIL_RPR_KODE" ON "mst_instansi_luar" ("ref_propinsi_rpr_kode");
 
 -- Data exporting was unselected.
 
@@ -1128,13 +624,11 @@ CREATE TABLE IF NOT EXISTS "mst_kamar_rawat" (
 	"mkrwt_id_ihs" VARCHAR(100) NULL DEFAULT NULL,
 	"mkrwt_is_bedah_jantung" CHAR(1) NOT NULL,
 	"mkrwt_is_endoskopi" CHAR(1) NULL DEFAULT NULL,
-	INDEX "MKRWT_MSMF_KODE" ("mst_smf_msmf_kode"),
-	INDEX "MST_KAMAR_RAWAT_IDX1" ("ref_kelas_rlks_kode"),
-	INDEX "MST_KAMAR_RAWAT_IDX2" ("ref_status_inaktif_rsin_kode"),
-	PRIMARY KEY ("mkrwt_kode"),
-	CONSTRAINT "MST_KAMAR_RAWAT_REF_KELAS_FK" FOREIGN KEY ("ref_kelas_rlks_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_RUANG_MRS_KODE_FK" FOREIGN KEY ("mst_ruang_msr_kode") REFERENCES "mst_ruang" ("msr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mkrwt_kode")
 );
+CREATE INDEX IF NOT EXISTS "MKRWT_MSMF_KODE" ON "mst_kamar_rawat" ("mst_smf_msmf_kode");
+CREATE INDEX IF NOT EXISTS "MST_KAMAR_RAWAT_IDX1" ON "mst_kamar_rawat" ("ref_kelas_rlks_kode");
+CREATE INDEX IF NOT EXISTS "MST_KAMAR_RAWAT_IDX2" ON "mst_kamar_rawat" ("ref_status_inaktif_rsin_kode");
 
 -- Data exporting was unselected.
 
@@ -1161,12 +655,9 @@ CREATE TABLE IF NOT EXISTS "mst_kantong_labu_darah" (
 	"mkld_ket_batal" VARCHAR(1000) NULL DEFAULT NULL,
 	"mkld_bataldate" TIMESTAMP NULL DEFAULT NULL,
 	"mkld_userbatal" BIGINT NULL DEFAULT NULL,
-	INDEX "MKLD_MB_KODE" ("mst_barang_mb_kode"),
-	PRIMARY KEY ("mkld_kode"),
-	CONSTRAINT "MST_KANTONG_LABU_DARAH_R01" FOREIGN KEY ("mst_barang_mb_kode") REFERENCES "mst_barang" ("mb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_KANTONG_LABU_DARAH_R03" FOREIGN KEY ("ref_antikog_labu_darah_rald_kd") REFERENCES "ref_antikogulan_labu_darah" ("rald_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_KANTONG_LABU_DARAH_R04" FOREIGN KEY ("ref_jns_kant_uptd_rjku_kode") REFERENCES "ref_jenis_kantong_uptd" ("rjku_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mkld_kode")
 );
+CREATE INDEX IF NOT EXISTS "MKLD_MB_KODE" ON "mst_kantong_labu_darah" ("mst_barang_mb_kode");
 
 -- Data exporting was unselected.
 
@@ -1206,11 +697,9 @@ CREATE TABLE IF NOT EXISTS "mst_kelompok_donor_darah" (
 	"mkdd_lastupdate" TIMESTAMP NOT NULL,
 	"mkdd_userupdate" BIGINT NOT NULL,
 	"mkdd_is_internal_rs" CHAR(1) NOT NULL,
-	INDEX "MKDD_RKO_KODE" ("ref_kotakab_rko_kode"),
-	PRIMARY KEY ("mkdd_kode"),
-	CONSTRAINT "MST_KELOMPOK_DONOR_DARAH_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_KELOMPOK_DONOR_DARAH_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mkdd_kode")
 );
+CREATE INDEX IF NOT EXISTS "MKDD_RKO_KODE" ON "mst_kelompok_donor_darah" ("ref_kotakab_rko_kode");
 
 -- Data exporting was unselected.
 
@@ -1281,10 +770,10 @@ CREATE TABLE IF NOT EXISTS "mst_pabrik" (
 	"ref_kotakab_rko_kode" VARCHAR(15) NULL DEFAULT NULL,
 	"ref_propinsi_rpr_kode" VARCHAR(15) NULL DEFAULT NULL,
 	"mpbrk_ma_id" BIGINT NULL DEFAULT NULL,
-	INDEX "MST_PABRIK_IDX1" ("ref_kotakab_rko_kode"),
-	INDEX "MST_PABRIK_IDX2" ("ref_propinsi_rpr_kode"),
 	PRIMARY KEY ("mpbrk_kode")
 );
+CREATE INDEX IF NOT EXISTS "MST_PABRIK_IDX1" ON "mst_pabrik" ("ref_kotakab_rko_kode");
+CREATE INDEX IF NOT EXISTS "MST_PABRIK_IDX2" ON "mst_pabrik" ("ref_propinsi_rpr_kode");
 
 -- Data exporting was unselected.
 
@@ -1359,36 +848,23 @@ CREATE TABLE IF NOT EXISTS "mst_pasien" (
 	"mpas_noident_2" VARCHAR(30) NULL DEFAULT NULL,
 	"mpas_pasphrase" VARCHAR(100) NULL DEFAULT NULL,
 	"mpas_finger_2" VARCHAR(4000) NULL DEFAULT NULL,
-	INDEX "MPAS_NOIDENT_IDX" ("mpas_noident"),
-	INDEX "MPAS_NORM_IBU" ("mpas_norm_ibu"),
-	INDEX "MPAS_RAG_KODE" ("ref_agama_rag_kode"),
-	INDEX "MPAS_RGD_KODE" ("ref_goldar_rgd_kode"),
-	INDEX "MPAS_RKC_KODE" ("ref_kecamatan_rkc_kode"),
-	INDEX "MPAS_RKL_KODE" ("ref_kelurahan_rkl_kode"),
-	INDEX "MPAS_RKO_KODE" ("ref_kotakab_rko_kode"),
-	INDEX "MPAS_RMA_KODE" ("ref_marital_rma_kode"),
-	INDEX "MPAS_RNE_KODE" ("ref_negara_rne_kode"),
-	INDEX "MPAS_RPE_KODE1" ("ref_pendidikan_rpe_kode"),
-	INDEX "MPAS_RPK_KODE1" ("ref_pekerjaan_rpk_kode"),
-	INDEX "MPAS_RPR_KODE" ("ref_propinsi_rpr_kode"),
-	INDEX "MPAS_RSUKU_KODE" ("ref_suku_rsuku_kode"),
-	INDEX "NAMA_PAS_IDX" ("mpas_nama"),
-	INDEX "TGL_LHR_IDX" ("mpas_tgl_lhr"),
-	PRIMARY KEY ("mpas_norm"),
-	CONSTRAINT "MST_PASIEN_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_R04" FOREIGN KEY ("ref_kelurahan_rkl_kode") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_R05" FOREIGN KEY ("ref_propinsi_rpr_kode_ktp") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_R06" FOREIGN KEY ("ref_kotakab_rko_kode_ktp") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_R08" FOREIGN KEY ("ref_kelurahan_rkl_kode_ktp") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_REF_AGAMA_FK" FOREIGN KEY ("ref_agama_rag_kode") REFERENCES "ref_agama" ("rag_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_REF_GOLDAR_FK" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_REF_NEGARA_FK" FOREIGN KEY ("ref_negara_rne_kode") REFERENCES "ref_negara" ("rne_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FK" FOREIGN KEY ("ref_pekerjaan_rpk_kode") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FKV1" FOREIGN KEY ("ref_pekerjaan_rpk_kode_sutri") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FKV2" FOREIGN KEY ("ref_pekerjaan_rpk_kode_ayah") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FKV3" FOREIGN KEY ("ref_pekerjaan_rpk_kode_ibu") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mpas_norm")
 );
+CREATE INDEX IF NOT EXISTS "MPAS_NOIDENT_IDX" ON "mst_pasien" ("mpas_noident");
+CREATE INDEX IF NOT EXISTS "MPAS_NORM_IBU" ON "mst_pasien" ("mpas_norm_ibu");
+CREATE INDEX IF NOT EXISTS "MPAS_RAG_KODE" ON "mst_pasien" ("ref_agama_rag_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RGD_KODE" ON "mst_pasien" ("ref_goldar_rgd_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RKC_KODE" ON "mst_pasien" ("ref_kecamatan_rkc_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RKL_KODE" ON "mst_pasien" ("ref_kelurahan_rkl_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RKO_KODE" ON "mst_pasien" ("ref_kotakab_rko_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RMA_KODE" ON "mst_pasien" ("ref_marital_rma_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RNE_KODE" ON "mst_pasien" ("ref_negara_rne_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RPE_KODE1" ON "mst_pasien" ("ref_pendidikan_rpe_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RPK_KODE1" ON "mst_pasien" ("ref_pekerjaan_rpk_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RPR_KODE" ON "mst_pasien" ("ref_propinsi_rpr_kode");
+CREATE INDEX IF NOT EXISTS "MPAS_RSUKU_KODE" ON "mst_pasien" ("ref_suku_rsuku_kode");
+CREATE INDEX IF NOT EXISTS "NAMA_PAS_IDX" ON "mst_pasien" ("mpas_nama");
+CREATE INDEX IF NOT EXISTS "TGL_LHR_IDX" ON "mst_pasien" ("mpas_tgl_lhr");
 
 -- Data exporting was unselected.
 
@@ -1519,17 +995,9 @@ CREATE TABLE IF NOT EXISTS "mst_pendonor_darah" (
 	"mpd_is_cekal_permanen" CHAR(1) NULL DEFAULT NULL,
 	"mpd_alasan_cekal_permanen" VARCHAR(1000) NULL DEFAULT NULL,
 	"ref_als_cekal_dnr_drh_racdd_kd" VARCHAR(3) NULL DEFAULT NULL,
-	INDEX "mst_pendonor_darah_mpd_noident_idx" ("mpd_noident"),
-	PRIMARY KEY ("mpd_no_kartu"),
-	CONSTRAINT "MST_PENDONOR_DARAH_R01" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PENDONOR_DARAH_R02" FOREIGN KEY ("ref_negara_rne_kode") REFERENCES "ref_negara" ("rne_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PENDONOR_DARAH_R03" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PENDONOR_DARAH_R04" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PENDONOR_DARAH_R06" FOREIGN KEY ("ref_kelurahan_rkl_kode") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PENDONOR_DARAH_R07" FOREIGN KEY ("ref_pekerjaan_rpk_kode") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PENDONOR_DARAH_R08" FOREIGN KEY ("ref_agama_rag_kode") REFERENCES "ref_agama" ("rag_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_PENDONOR_DARAH_R10" FOREIGN KEY ("ref_als_cekal_dnr_drh_racdd_kd") REFERENCES "ref_alasan_cekal_donor_darah" ("racdd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mpd_no_kartu")
 );
+CREATE INDEX IF NOT EXISTS "mst_pendonor_darah_mpd_noident_idx" ON "mst_pendonor_darah" ("mpd_noident");
 
 -- Data exporting was unselected.
 
@@ -1575,13 +1043,13 @@ CREATE TABLE IF NOT EXISTS "mst_ppkrs" (
 	"ref_kecamatan_rkc_kode" VARCHAR(15) NULL DEFAULT NULL,
 	"ref_kelurahan_rkl_kode" VARCHAR(15) NULL DEFAULT NULL,
 	"ref_negara_rne_kode" VARCHAR(5) NULL DEFAULT NULL,
-	INDEX "MPPKRS_KODE_KEMENKES" ("mppkrs_kode_kemenkes"),
-	INDEX "MPPKRS_RJPPK_KODE" ("ref_jenis_ppk_rjppk_kode"),
-	INDEX "MPPKRS_RKO_KODE" ("ref_kotakab_rko_kode"),
-	INDEX "MPPKRS_RPR_KODE" ("ref_propinsi_rpr_kode"),
-	INDEX "NAMA_PPK_IDX" ("mppkrs_nama"),
 	PRIMARY KEY ("mppkrs_kode")
 );
+CREATE INDEX IF NOT EXISTS "MPPKRS_KODE_KEMENKES" ON "mst_ppkrs" ("mppkrs_kode_kemenkes");
+CREATE INDEX IF NOT EXISTS "MPPKRS_RJPPK_KODE" ON "mst_ppkrs" ("ref_jenis_ppk_rjppk_kode");
+CREATE INDEX IF NOT EXISTS "MPPKRS_RKO_KODE" ON "mst_ppkrs" ("ref_kotakab_rko_kode");
+CREATE INDEX IF NOT EXISTS "MPPKRS_RPR_KODE" ON "mst_ppkrs" ("ref_propinsi_rpr_kode");
+CREATE INDEX IF NOT EXISTS "NAMA_PPK_IDX" ON "mst_ppkrs" ("mppkrs_nama");
 
 -- Data exporting was unselected.
 
@@ -1590,9 +1058,9 @@ CREATE TABLE IF NOT EXISTS "mst_privileges" (
 	"mp_id" INTEGER NOT NULL,
 	"mp_nama" VARCHAR(100) NOT NULL,
 	"mst_modul_mm_id" INTEGER NOT NULL,
-	INDEX "MST_MODUL_MM_ID" ("mst_modul_mm_id"),
 	PRIMARY KEY ("mp_id")
 );
+CREATE INDEX IF NOT EXISTS "MST_MODUL_MM_ID" ON "mst_privileges" ("mst_modul_mm_id");
 
 -- Data exporting was unselected.
 
@@ -1630,14 +1098,14 @@ CREATE TABLE IF NOT EXISTS "mst_produk" (
 	"mpro_label" VARCHAR(5) NULL DEFAULT NULL,
 	"mpro_nama_bridging_kemkes" VARCHAR(300) NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
-	INDEX "MPRO_MKL_KODE" ("mst_keg_logb_mkl_kode"),
-	INDEX "MPRO_PARENT" ("mpro_parent"),
-	INDEX "MPRO_RFTIND_KODE" ("ref_frm_tnd_rftind_kd"),
-	INDEX "MPRO_RKPL_KODE" ("ref_kategori_ply_rkpl_kode"),
-	INDEX "MPRO_RKTIND_KODE" ("ref_klas_tind_rktind_kode"),
-	INDEX "MPRO_TIPE_TIND" ("mpro_tipe_tind"),
 	PRIMARY KEY ("mpro_kode")
 );
+CREATE INDEX IF NOT EXISTS "MPRO_MKL_KODE" ON "mst_produk" ("mst_keg_logb_mkl_kode");
+CREATE INDEX IF NOT EXISTS "MPRO_PARENT" ON "mst_produk" ("mpro_parent");
+CREATE INDEX IF NOT EXISTS "MPRO_RFTIND_KODE" ON "mst_produk" ("ref_frm_tnd_rftind_kd");
+CREATE INDEX IF NOT EXISTS "MPRO_RKPL_KODE" ON "mst_produk" ("ref_kategori_ply_rkpl_kode");
+CREATE INDEX IF NOT EXISTS "MPRO_RKTIND_KODE" ON "mst_produk" ("ref_klas_tind_rktind_kode");
+CREATE INDEX IF NOT EXISTS "MPRO_TIPE_TIND" ON "mst_produk" ("mpro_tipe_tind");
 
 -- Data exporting was unselected.
 
@@ -1650,8 +1118,7 @@ CREATE TABLE IF NOT EXISTS "mst_produk_labu_darah" (
 	"mplabu_userupdate" BIGINT NULL DEFAULT NULL,
 	"mplabu_nourut" BIGINT NULL DEFAULT NULL,
 	"ref_jenis_darah_rjdrh_kode" VARCHAR(1000) NULL DEFAULT NULL,
-	PRIMARY KEY ("mplabu_mpro_kode"),
-	CONSTRAINT "MST_PRODUK_LABU_DARAH_FK2" FOREIGN KEY ("mplabu_mpro_kode") REFERENCES "mst_produk" ("mpro_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mplabu_mpro_kode")
 );
 
 -- Data exporting was unselected.
@@ -1717,12 +1184,12 @@ CREATE TABLE IF NOT EXISTS "mst_rs" (
 	"mrs_jmlbed_igd_cov" BIGINT NULL DEFAULT NULL,
 	"mrs_id_induk" BIGINT NULL DEFAULT NULL,
 	"mrs_is_id_rs_default" CHAR(1) NULL DEFAULT NULL,
-	PRIMARY KEY ("mrs_id"),
-	INDEX "MRS_MPG_KODE" ("mst_pegawai_mpg_kode"),
-	INDEX "MRS_RJRS_KODE" ("ref_jenis_rs_rjrs_kode"),
-	INDEX "MRS_RKL_KODE" ("ref_kelurahan_rkl_kode"),
-	INDEX "MRS_RKRS_KODE" ("ref_kelas_rs_rkrs_kode")
+	PRIMARY KEY ("mrs_id")
 );
+CREATE INDEX IF NOT EXISTS "MRS_MPG_KODE" ON "mst_rs" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "MRS_RJRS_KODE" ON "mst_rs" ("ref_jenis_rs_rjrs_kode");
+CREATE INDEX IF NOT EXISTS "MRS_RKL_KODE" ON "mst_rs" ("ref_kelurahan_rkl_kode");
+CREATE INDEX IF NOT EXISTS "MRS_RKRS_KODE" ON "mst_rs" ("ref_kelas_rs_rkrs_kode");
 
 -- Data exporting was unselected.
 
@@ -1755,18 +1222,15 @@ CREATE TABLE IF NOT EXISTS "mst_ruang" (
 	"msr_ip_komputer_eprens" VARCHAR(1000) NULL DEFAULT NULL,
 	"msr_id_ihs" VARCHAR(100) NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
-	INDEX "MSR_MINS_KD_REF" ("mst_unit_inst_mins_kd_ref"),
-	INDEX "MSR_MINS_KODE" ("mst_unit_instalasi_mins_kode"),
-	INDEX "MSR_MPGE_KODE" ("mst_ply_gedung_mpge_kode"),
-	INDEX "MSR_MPG_KODE" ("mst_pegawai_mpg_kode"),
-	INDEX "MSR_MSMF_KODE" ("mst_smf_msmf_kode"),
-	INDEX "MSR_MSU_KODE" ("mst_unit_msu_kode"),
-	INDEX "MSR_RFR_KODE" ("ref_fungsi_ruang_rfr_kode"),
-	PRIMARY KEY ("msr_kode"),
-	CONSTRAINT "MST_RUANG_MST_SMF_FK" FOREIGN KEY ("mst_smf_msmf_kode") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_RUANG_R01" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_RUANG_R02" FOREIGN KEY ("mst_unit_inst_mins_kd_ref") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("msr_kode")
 );
+CREATE INDEX IF NOT EXISTS "MSR_MINS_KD_REF" ON "mst_ruang" ("mst_unit_inst_mins_kd_ref");
+CREATE INDEX IF NOT EXISTS "MSR_MINS_KODE" ON "mst_ruang" ("mst_unit_instalasi_mins_kode");
+CREATE INDEX IF NOT EXISTS "MSR_MPGE_KODE" ON "mst_ruang" ("mst_ply_gedung_mpge_kode");
+CREATE INDEX IF NOT EXISTS "MSR_MPG_KODE" ON "mst_ruang" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "MSR_MSMF_KODE" ON "mst_ruang" ("mst_smf_msmf_kode");
+CREATE INDEX IF NOT EXISTS "MSR_MSU_KODE" ON "mst_ruang" ("mst_unit_msu_kode");
+CREATE INDEX IF NOT EXISTS "MSR_RFR_KODE" ON "mst_ruang" ("ref_fungsi_ruang_rfr_kode");
 
 -- Data exporting was unselected.
 
@@ -1796,14 +1260,13 @@ CREATE TABLE IF NOT EXISTS "mst_ruang_rs" (
 	"msrrs_luas" NUMERIC(17,2) NULL DEFAULT NULL,
 	"msrrs_kode_bagian" VARCHAR(20) NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
-	INDEX "MSRRS_KODE_INVENT" ("msrrs_kode_invent"),
-	INDEX "MSRRS_MPGE_KODE" ("mst_gedung_mpge_kode"),
-	INDEX "MSRRS_MPG_KODE_KEPALA" ("mst_peg_mpg_kode_kepala"),
-	INDEX "MSRRS_MPG_KODE_PJ" ("mst_peg_mpg_kode_pj"),
-	INDEX "MSRRS_MSU_KODE" ("mst_unit_msu_kode"),
-	PRIMARY KEY ("msrrs_kode"),
-	CONSTRAINT "MST_RUANG_RS_R03" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("msrrs_kode")
 );
+CREATE INDEX IF NOT EXISTS "MSRRS_KODE_INVENT" ON "mst_ruang_rs" ("msrrs_kode_invent");
+CREATE INDEX IF NOT EXISTS "MSRRS_MPGE_KODE" ON "mst_ruang_rs" ("mst_gedung_mpge_kode");
+CREATE INDEX IF NOT EXISTS "MSRRS_MPG_KODE_KEPALA" ON "mst_ruang_rs" ("mst_peg_mpg_kode_kepala");
+CREATE INDEX IF NOT EXISTS "MSRRS_MPG_KODE_PJ" ON "mst_ruang_rs" ("mst_peg_mpg_kode_pj");
+CREATE INDEX IF NOT EXISTS "MSRRS_MSU_KODE" ON "mst_ruang_rs" ("mst_unit_msu_kode");
 
 -- Data exporting was unselected.
 
@@ -1839,8 +1302,7 @@ CREATE TABLE IF NOT EXISTS "mst_smf" (
 	"msmf_id_telegram" BIGINT NULL DEFAULT NULL,
 	"msmf_parent" VARCHAR(5) NULL DEFAULT NULL,
 	"msmf_status_remun" CHAR(1) NULL DEFAULT NULL,
-	PRIMARY KEY ("msmf_kode"),
-	CONSTRAINT "MST_SMF_R01" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("msmf_kode")
 );
 
 -- Data exporting was unselected.
@@ -1879,8 +1341,7 @@ CREATE TABLE IF NOT EXISTS "mst_tempat_cooler_barang_rs" (
 	"mtcbrs_userupdate" BIGINT NOT NULL,
 	"mtcbrs_nama_ruang" VARCHAR(200) NULL DEFAULT NULL,
 	"mtcbrs_no_inventaris" VARCHAR(60) NULL DEFAULT NULL,
-	PRIMARY KEY ("mtcbrs_kode"),
-	CONSTRAINT "MST_TEMPAT_COOLER_BARANG_RSR01" FOREIGN KEY ("mst_barang_mb_kode") REFERENCES "mst_barang" ("mb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mtcbrs_kode")
 );
 
 -- Data exporting was unselected.
@@ -1918,9 +1379,9 @@ CREATE TABLE IF NOT EXISTS "mst_unit" (
 	"msu_qrcode" VARCHAR(15) NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
 	"msu_kode_bmn" VARCHAR(20) NULL DEFAULT NULL,
-	INDEX "MSU_MPG_KODE" ("mst_pegawai_mpg_kode"),
 	PRIMARY KEY ("msu_kode")
 );
+CREATE INDEX IF NOT EXISTS "MSU_MPG_KODE" ON "mst_unit" ("mst_pegawai_mpg_kode");
 
 -- Data exporting was unselected.
 
@@ -1983,11 +1444,10 @@ CREATE TABLE IF NOT EXISTS "mst_unit_instalasi" (
 	"mins_no_urut_mulai" BIGINT NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
 	"mins_area_rs" CHAR(1) NOT NULL,
-	INDEX "MINS_MSU_KODE" ("mins_msu_kode"),
-	INDEX "MINS_SGBRGM_KD" ("set_gd_sgbrgm_kd_default"),
-	PRIMARY KEY ("mins_kode"),
-	CONSTRAINT "MINS_MSU_KODE_FK" FOREIGN KEY ("mins_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("mins_kode")
 );
+CREATE INDEX IF NOT EXISTS "MINS_MSU_KODE" ON "mst_unit_instalasi" ("mins_msu_kode");
+CREATE INDEX IF NOT EXISTS "MINS_SGBRGM_KD" ON "mst_unit_instalasi" ("set_gd_sgbrgm_kd_default");
 
 -- Data exporting was unselected.
 
@@ -2003,12 +1463,10 @@ CREATE TABLE IF NOT EXISTS "mst_uptd" (
 	"ref_kotakab_rko_kode" VARCHAR(15) NULL DEFAULT NULL,
 	"muptd_lastupdate" TIMESTAMP NOT NULL,
 	"muptd_userupdate" BIGINT NOT NULL,
-	INDEX "MUPTD_RKO_KODE" ("ref_kotakab_rko_kode"),
-	INDEX "MUPTD_RPR_KODE" ("ref_propinsi_rpr_kode"),
-	PRIMARY KEY ("muptd_kode"),
-	CONSTRAINT "MST_UPTD_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "MST_UPTD_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("muptd_kode")
 );
+CREATE INDEX IF NOT EXISTS "MUPTD_RKO_KODE" ON "mst_uptd" ("ref_kotakab_rko_kode");
+CREATE INDEX IF NOT EXISTS "MUPTD_RPR_KODE" ON "mst_uptd" ("ref_propinsi_rpr_kode");
 
 -- Data exporting was unselected.
 
@@ -2039,10 +1497,10 @@ CREATE TABLE IF NOT EXISTS "mst_user" (
 	"mu_no_identitas_peneliti" VARCHAR(30) NULL DEFAULT NULL,
 	"mst_peg_mpg_kode_dpjp" VARCHAR(5) NULL DEFAULT NULL,
 	"mst_ruang_periksa_mrp_kode" VARCHAR(10) NULL DEFAULT NULL,
-	PRIMARY KEY ("mu_userid"),
-	UNIQUE INDEX "MST_USER_PK" ("mu_userid"),
-	UNIQUE INDEX "MU_USERNAME" ("mu_username")
+	PRIMARY KEY ("mu_userid")
 );
+CREATE UNIQUE INDEX IF NOT EXISTS "MST_USER_PK" ON "mst_user" ("mu_userid");
+CREATE UNIQUE INDEX IF NOT EXISTS "MU_USERNAME" ON "mst_user" ("mu_username");
 
 -- Data exporting was unselected.
 
@@ -2165,7 +1623,7 @@ CREATE TABLE IF NOT EXISTS "ref_cetak_dok" (
 	"rcdok_nama" VARCHAR(100) NULL DEFAULT NULL,
 	"rcdok_tanda" VARCHAR(100) NULL DEFAULT NULL,
 	"rcdok_isaktif" VARCHAR(1) NULL DEFAULT NULL,
-	"rcdok_lastupdate" TIMESTAMP NULL DEFAULT 'CURRENT_TIMESTAMP',
+	"rcdok_lastupdate" TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
 	"rcdok_userupdate" INTEGER NULL DEFAULT NULL,
 	"rcdok_jml_cetak" NUMERIC NULL DEFAULT NULL,
 	PRIMARY KEY ("rcdok_kode")
@@ -2191,9 +1649,9 @@ CREATE TABLE IF NOT EXISTS "ref_formasi_tindakan" (
 	"rftind_is_supervisi_dokter" CHAR(1) NOT NULL,
 	"rftind_is_tim_operasi" CHAR(1) NOT NULL,
 	"rftind_status_assign_emr_cppt" CHAR(1) NOT NULL,
-	INDEX "REF_FORMASI_TINDAKAN2" ("rftind_bagian"),
 	PRIMARY KEY ("rftind_kode")
 );
+CREATE INDEX IF NOT EXISTS "REF_FORMASI_TINDAKAN2" ON "ref_formasi_tindakan" ("rftind_bagian");
 
 -- Data exporting was unselected.
 
@@ -2279,7 +1737,7 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_kamar_kemkes" (
 	"rjkk_nama" VARCHAR(100) NOT NULL,
 	"rjkk_kode_lain" VARCHAR(3) NULL DEFAULT NULL,
 	"rjkk_isaktif" CHAR(1) NOT NULL DEFAULT '1',
-	"rjkk_lastupdate" TIMESTAMP NOT NULL DEFAULT 'CURRENT_TIMESTAMP',
+	"rjkk_lastupdate" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"rjkk_userupdate" INTEGER NOT NULL,
 	"rjkk_is_laporan_rl" CHAR(1) NOT NULL DEFAULT '1',
 	PRIMARY KEY ("rjkk_kode")
@@ -2319,9 +1777,9 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_ketenagakerjaan" (
 	"rjktk_mdui_jenis" CHAR(1) NULL DEFAULT NULL,
 	"rjktk_min_tingkat_pendidikan" BIGINT NULL DEFAULT NULL,
 	"rjktk_jenis_remun" CHAR(1) NULL DEFAULT NULL,
-	INDEX "RJKTK_MKPD_KODE" ("mst_kat_pst_diklat_mkpd_kode"),
 	PRIMARY KEY ("rjktk_kode")
 );
+CREATE INDEX IF NOT EXISTS "RJKTK_MKPD_KODE" ON "ref_jenis_ketenagakerjaan" ("mst_kat_pst_diklat_mkpd_kode");
 
 -- Data exporting was unselected.
 
@@ -2377,10 +1835,9 @@ CREATE TABLE IF NOT EXISTS "ref_kecamatan" (
 	"rkc_kode_lain" VARCHAR(30) NULL DEFAULT NULL,
 	"rkc_kode_bps" VARCHAR(30) NULL DEFAULT NULL,
 	"rkc_kode_kemendagri" VARCHAR(31) NULL DEFAULT NULL,
-	INDEX "REF_KOTAKAB_RKO_KODE" ("ref_kotakab_rko_kode"),
-	PRIMARY KEY ("rkc_kode"),
-	CONSTRAINT "REF_KECAMATAN_REF_KOTAKAB_FK" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("rkc_kode")
 );
+CREATE INDEX IF NOT EXISTS "REF_KOTAKAB_RKO_KODE" ON "ref_kecamatan" ("ref_kotakab_rko_kode");
 
 -- Data exporting was unselected.
 
@@ -2415,9 +1872,9 @@ CREATE TABLE IF NOT EXISTS "ref_kelurahan" (
 	"rkl_kode_lain" VARCHAR(30) NULL DEFAULT NULL,
 	"rkl_kode_bps" VARCHAR(30) NULL DEFAULT NULL,
 	"rkl_kode_kemendagri" VARCHAR(30) NULL DEFAULT NULL,
-	INDEX "REF_KECAMATAN_RKC_KODE" ("ref_kecamatan_rkc_kode"),
 	PRIMARY KEY ("rkl_kode")
 );
+CREATE INDEX IF NOT EXISTS "REF_KECAMATAN_RKC_KODE" ON "ref_kelurahan" ("ref_kecamatan_rkc_kode");
 
 -- Data exporting was unselected.
 
@@ -2467,8 +1924,7 @@ CREATE TABLE IF NOT EXISTS "ref_kode_kunj_berulang" (
 	"rkkber_is_jenis_regio" CHAR(1) NOT NULL,
 	"ref_jenis_detail_inst_rjdi_kod" VARCHAR(3) NULL DEFAULT NULL,
 	"ref_frm_tnd_rftind_kd_plks" VARCHAR(100) NULL DEFAULT NULL,
-	PRIMARY KEY ("rkkber_kode"),
-	CONSTRAINT "REF_KODE_KUNJ_BERULANG_R01" FOREIGN KEY ("mst_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("rkkber_kode")
 );
 
 -- Data exporting was unselected.
@@ -2484,9 +1940,9 @@ CREATE TABLE IF NOT EXISTS "ref_kotakab" (
 	"rko_kode_lain" VARCHAR(30) NULL DEFAULT NULL,
 	"rko_kode_bps" VARCHAR(30) NULL DEFAULT NULL,
 	"rko_kode_kemendagri" VARCHAR(30) NULL DEFAULT NULL,
-	INDEX "REF_PROPINSI_RPR_KODE" ("ref_propinsi_rpr_kode"),
 	PRIMARY KEY ("rko_kode")
 );
+CREATE INDEX IF NOT EXISTS "REF_PROPINSI_RPR_KODE" ON "ref_kotakab" ("ref_propinsi_rpr_kode");
 
 -- Data exporting was unselected.
 
@@ -2595,9 +2051,9 @@ CREATE TABLE IF NOT EXISTS "ref_printer" (
 	"rprint_username" VARCHAR(100) NULL DEFAULT NULL,
 	"rprint_password" VARCHAR(60) NULL DEFAULT NULL,
 	"rprint_peruntukan" VARCHAR(2) NOT NULL,
-	UNIQUE INDEX "IP_KODE_IDX" ("rprint_kode", "rprint_ipaddr"),
 	PRIMARY KEY ("rprint_kode")
 );
+CREATE UNIQUE INDEX IF NOT EXISTS "IP_KODE_IDX" ON "ref_printer" ("rprint_kode", "rprint_ipaddr");
 
 -- Data exporting was unselected.
 
@@ -2612,9 +2068,9 @@ CREATE TABLE IF NOT EXISTS "ref_propinsi" (
 	"rpr_kode_lain" VARCHAR(30) NULL DEFAULT NULL,
 	"rpr_kode_bps" VARCHAR(30) NULL DEFAULT NULL,
 	"rpr_kode_kemendagri" VARCHAR(30) NULL DEFAULT NULL,
-	INDEX "REF_NEGARA_RNE_KODE" ("ref_negara_rne_kode"),
 	PRIMARY KEY ("rpr_kode")
 );
+CREATE INDEX IF NOT EXISTS "REF_NEGARA_RNE_KODE" ON "ref_propinsi" ("ref_negara_rne_kode");
 
 -- Data exporting was unselected.
 
@@ -2678,8 +2134,7 @@ CREATE TABLE IF NOT EXISTS "ref_status_labu_uptd" (
 	"rslu_urut" BIGINT NULL DEFAULT NULL,
 	"rslu_lastupdate" TIMESTAMP NULL DEFAULT NULL,
 	"rslu_userupdate" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("rslu_kode"),
-	CONSTRAINT "REF_STATUS_LABU_UPTD_R01" FOREIGN KEY ("rslu_userupdate") REFERENCES "mst_user" ("mu_userid") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("rslu_kode")
 );
 
 -- Data exporting was unselected.
@@ -2752,8 +2207,7 @@ CREATE TABLE IF NOT EXISTS "ref_uji_golongan_darah_uptd" (
 	"rugdu_isaktif" CHAR(1) NOT NULL,
 	"rugdu_lastupdate" TIMESTAMP NOT NULL,
 	"rugdu_userupdate" BIGINT NOT NULL,
-	PRIMARY KEY ("rugdu_kode"),
-	CONSTRAINT "REF_UJI_GOLONGAN_DARAH_UPTDR01" FOREIGN KEY ("ref_kat_uji_sampl_rkusu_kode") REFERENCES "ref_kategori_uji_sample_uptd" ("rkusu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("rugdu_kode")
 );
 
 -- Data exporting was unselected.
@@ -2781,10 +2235,9 @@ CREATE TABLE IF NOT EXISTS "set_default_ruang_karantina" (
 	"sdrk_isaktif" CHAR(1) NOT NULL,
 	"sdrk_lastupdate" TIMESTAMP NOT NULL,
 	"sdrk_userupdate" BIGINT NOT NULL,
-	INDEX "SDRK_MSRRS_KODE" ("mst_ruang_rs_msrrs_kode"),
-	PRIMARY KEY ("sdrk_kode"),
-	CONSTRAINT "SET_DEFAULT_RUANG_KARANTINAR01" FOREIGN KEY ("mst_ruang_rs_msrrs_kode") REFERENCES "mst_ruang_rs" ("msrrs_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("sdrk_kode")
 );
+CREATE INDEX IF NOT EXISTS "SDRK_MSRRS_KODE" ON "set_default_ruang_karantina" ("mst_ruang_rs_msrrs_kode");
 
 -- Data exporting was unselected.
 
@@ -2804,9 +2257,9 @@ CREATE TABLE IF NOT EXISTS "set_file_sharing_server" (
 	"mst_vendor_app_mva_kode" VARCHAR(2) NULL DEFAULT NULL,
 	"sfsserv_tgl_awal" TIMESTAMP NULL DEFAULT NULL,
 	"sfsserv_tgl_akhir" TIMESTAMP NULL DEFAULT NULL,
-	INDEX "SFSSERV_MVA_KODE" ("mst_vendor_app_mva_kode"),
 	PRIMARY KEY ("sfsserv_kode")
 );
+CREATE INDEX IF NOT EXISTS "SFSSERV_MVA_KODE" ON "set_file_sharing_server" ("mst_vendor_app_mva_kode");
 
 -- Data exporting was unselected.
 
@@ -2839,10 +2292,9 @@ CREATE TABLE IF NOT EXISTS "set_printer_komp" (
 	"sprinta_mins_kode_ex" VARCHAR(4000) NULL DEFAULT NULL,
 	"ref_cetak_dok_rcdok_kode" VARCHAR(50) NULL DEFAULT NULL,
 	"sprinta_mins_kode" VARCHAR(4000) NULL DEFAULT NULL,
-	PRIMARY KEY ("sprinta_id"),
-	INDEX "SPRINTA_IDX" ("sprinta_ipuser", "sprinta_gender", "sprinta_usia", "ref_cetak_dok_rcdok_kode"),
-	CONSTRAINT "SET_PRTR_ATO_RF_PRTR_FK" FOREIGN KEY ("ref_printer_rprint_kode") REFERENCES "ref_printer" ("rprint_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("sprinta_id")
 );
+CREATE INDEX IF NOT EXISTS "SPRINTA_IDX" ON "set_printer_komp" ("sprinta_ipuser", "sprinta_gender", "sprinta_usia", "ref_cetak_dok_rcdok_kode");
 
 -- Data exporting was unselected.
 
@@ -2856,13 +2308,12 @@ CREATE TABLE IF NOT EXISTS "set_printer_unit" (
 	"spu_isaktif" CHAR(1) NOT NULL,
 	"spu_lastupdate" TIMESTAMP NOT NULL,
 	"spu_userupdate" BIGINT NOT NULL,
-	INDEX "SPU_MINS_KODE" ("mst_unit_instalasi_mins_kode"),
-	INDEX "SPU_MSU_KODE" ("mst_unit_msu_kode"),
-	INDEX "SPU_RCDOK_KODE" ("ref_ctk_dok_rcdok_kode"),
-	INDEX "SPU_RPRINT_KODE" ("ref_printer_rprint_kode"),
-	PRIMARY KEY ("spu_kode"),
-	CONSTRAINT "SET_PRINTER_UNIT_R03" FOREIGN KEY ("ref_printer_rprint_kode") REFERENCES "ref_printer" ("rprint_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("spu_kode")
 );
+CREATE INDEX IF NOT EXISTS "SPU_MINS_KODE" ON "set_printer_unit" ("mst_unit_instalasi_mins_kode");
+CREATE INDEX IF NOT EXISTS "SPU_MSU_KODE" ON "set_printer_unit" ("mst_unit_msu_kode");
+CREATE INDEX IF NOT EXISTS "SPU_RCDOK_KODE" ON "set_printer_unit" ("ref_ctk_dok_rcdok_kode");
+CREATE INDEX IF NOT EXISTS "SPU_RPRINT_KODE" ON "set_printer_unit" ("ref_printer_rprint_kode");
 
 -- Data exporting was unselected.
 
@@ -2897,10 +2348,9 @@ CREATE TABLE IF NOT EXISTS "trans_agenda_uptd_mobile" (
 	"taum_lastupdate" TIMESTAMP NOT NULL,
 	"taum_userupdate" BIGINT NOT NULL,
 	"mst_pegawai_mpg_kode_pic" VARCHAR(5) NOT NULL,
-	INDEX "TAUM_MPG_KODE_PIC" ("mst_pegawai_mpg_kode_pic"),
-	PRIMARY KEY ("taum_id"),
-	CONSTRAINT "TRANS_AGENDA_UPTD_MOBILE_R01" FOREIGN KEY ("mst_kel_donor_drh_mkdd_kd") REFERENCES "mst_kelompok_donor_darah" ("mkdd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("taum_id")
 );
+CREATE INDEX IF NOT EXISTS "TAUM_MPG_KODE_PIC" ON "trans_agenda_uptd_mobile" ("mst_pegawai_mpg_kode_pic");
 
 -- Data exporting was unselected.
 
@@ -2918,8 +2368,7 @@ CREATE TABLE IF NOT EXISTS "trans_ambil_wo_labu_darah" (
 	"tawld_lastupdate" TIMESTAMP NOT NULL,
 	"tawld_userupdate" BIGINT NOT NULL,
 	"tawld_jml_serah" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("tawld_id"),
-	CONSTRAINT "TRANS_AMBIL_WO_LABU_DARAH_R01" FOREIGN KEY ("trans_labu_darah_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tawld_id")
 );
 
 -- Data exporting was unselected.
@@ -2995,23 +2444,19 @@ CREATE TABLE IF NOT EXISTS "trans_cara_bayar" (
 	"ref_kelas_rkls_kode_hak" VARCHAR(5) NULL DEFAULT NULL,
 	"tcbyr_no_surat_skdp_bpjs" VARCHAR(30) NULL DEFAULT NULL,
 	"tcbyr_is_allow_reservasi" CHAR(1) NOT NULL,
-	INDEX "NOPST_IDX" ("tcbyr_nopst"),
-	INDEX "TCBYR_NOMR" ("tcbyr_nomr"),
-	INDEX "TCBYR_NOREG_IDX" ("tcbyr_noreg"),
-	INDEX "TCBYR_NOSJP" ("tcbyr_nosjp"),
-	INDEX "TCBYR_RCB_KODE" ("ref_cr_byr_rcb_kode"),
-	INDEX "TCBYR_RGP_KODE" ("ref_gol_peserta_rgp_kode"),
-	INDEX "TCBYR_RHPST_KODE" ("ref_hub_peserta_rhpst_kode"),
-	INDEX "TCBYR_RKLS_KODE" ("ref_kelas_rkls_kode"),
-	INDEX "TCBYR_TGL_AKHIR" ("tcbyr_tgl_akhir"),
-	INDEX "TCBYR_TGL_AWAL" ("tcbyr_tgl_awal"),
-	PRIMARY KEY ("tcbyr_id"),
-	INDEX "TCBYR_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	CONSTRAINT "TRANS_CARA_BAYAR_R01" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_CARA_BAYAR_R02" FOREIGN KEY ("ref_kelas_rkls_kode_hak") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_CR_BYR_REF_CR_BYR_FK" FOREIGN KEY ("ref_cr_byr_rcb_kode") REFERENCES "ref_cara_bayar" ("rcb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_CR_BYR_REF_KLS_FK" FOREIGN KEY ("ref_kelas_rkls_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tcbyr_id")
 );
+CREATE INDEX IF NOT EXISTS "NOPST_IDX" ON "trans_cara_bayar" ("tcbyr_nopst");
+CREATE INDEX IF NOT EXISTS "TCBYR_NOMR" ON "trans_cara_bayar" ("tcbyr_nomr");
+CREATE INDEX IF NOT EXISTS "TCBYR_NOREG_IDX" ON "trans_cara_bayar" ("tcbyr_noreg");
+CREATE INDEX IF NOT EXISTS "TCBYR_NOSJP" ON "trans_cara_bayar" ("tcbyr_nosjp");
+CREATE INDEX IF NOT EXISTS "TCBYR_RCB_KODE" ON "trans_cara_bayar" ("ref_cr_byr_rcb_kode");
+CREATE INDEX IF NOT EXISTS "TCBYR_RGP_KODE" ON "trans_cara_bayar" ("ref_gol_peserta_rgp_kode");
+CREATE INDEX IF NOT EXISTS "TCBYR_RHPST_KODE" ON "trans_cara_bayar" ("ref_hub_peserta_rhpst_kode");
+CREATE INDEX IF NOT EXISTS "TCBYR_RKLS_KODE" ON "trans_cara_bayar" ("ref_kelas_rkls_kode");
+CREATE INDEX IF NOT EXISTS "TCBYR_TGL_AKHIR" ON "trans_cara_bayar" ("tcbyr_tgl_akhir");
+CREATE INDEX IF NOT EXISTS "TCBYR_TGL_AWAL" ON "trans_cara_bayar" ("tcbyr_tgl_awal");
+CREATE INDEX IF NOT EXISTS "TCBYR_TKPAS_ID" ON "trans_cara_bayar" ("trans_kunj_pasien_tkpas_id");
 
 -- Data exporting was unselected.
 
@@ -3045,21 +2490,17 @@ CREATE TABLE IF NOT EXISTS "trans_crossmatch_uptd" (
 	"mst_pegawai_mpg_kode_pj" VARCHAR(5) NULL DEFAULT NULL,
 	"tcu_nama_pegawai_pj" VARCHAR(100) NULL DEFAULT NULL,
 	"tcu_tgl_crossmatch_pj" TIMESTAMP NULL DEFAULT NULL,
-	INDEX "TCU_ID_SAMPLE" ("tcu_id_sample"),
-	INDEX "TCU_MPDU_KODE" ("mst_penrm_donor_mpdu_kode"),
-	INDEX "TCU_MPG_KODE_PJ" ("mst_pegawai_mpg_kode_pj"),
-	INDEX "TCU_MPG_KODE_PROSES" ("mst_pegawai_mpg_kode_proses"),
-	INDEX "TCU_MPG_KODE_VERIF" ("mst_pegawai_mpg_kode_verif"),
-	INDEX "TCU_NOMR" ("tcu_nomr"),
-	PRIMARY KEY ("tcu_id"),
-	INDEX "TCU_TLABUDRH_ID" ("trans_labu_drh_tlabudrh_id"),
-	INDEX "TCU_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "TCU_TSPLD_ID" ("tr_smpl_pas_labu_drh_tspld_id"),
-	CONSTRAINT "TRANS_CROSSMATCH_UPTD_R01" FOREIGN KEY ("mst_penrm_donor_mpdu_kode") REFERENCES "mst_penerima_donor_uptd" ("mpdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_CROSSMATCH_UPTD_R02" FOREIGN KEY ("trans_labu_drh_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_CROSSMATCH_UPTD_R03" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_CROSSMATCH_UPTD_R04" FOREIGN KEY ("tr_smpl_pas_labu_drh_tspld_id") REFERENCES "trans_sample_pasien_labu_darah" ("tspld_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tcu_id")
 );
+CREATE INDEX IF NOT EXISTS "TCU_ID_SAMPLE" ON "trans_crossmatch_uptd" ("tcu_id_sample");
+CREATE INDEX IF NOT EXISTS "TCU_MPDU_KODE" ON "trans_crossmatch_uptd" ("mst_penrm_donor_mpdu_kode");
+CREATE INDEX IF NOT EXISTS "TCU_MPG_KODE_PJ" ON "trans_crossmatch_uptd" ("mst_pegawai_mpg_kode_pj");
+CREATE INDEX IF NOT EXISTS "TCU_MPG_KODE_PROSES" ON "trans_crossmatch_uptd" ("mst_pegawai_mpg_kode_proses");
+CREATE INDEX IF NOT EXISTS "TCU_MPG_KODE_VERIF" ON "trans_crossmatch_uptd" ("mst_pegawai_mpg_kode_verif");
+CREATE INDEX IF NOT EXISTS "TCU_NOMR" ON "trans_crossmatch_uptd" ("tcu_nomr");
+CREATE INDEX IF NOT EXISTS "TCU_TLABUDRH_ID" ON "trans_crossmatch_uptd" ("trans_labu_drh_tlabudrh_id");
+CREATE INDEX IF NOT EXISTS "TCU_TKPAS_ID" ON "trans_crossmatch_uptd" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "TCU_TSPLD_ID" ON "trans_crossmatch_uptd" ("tr_smpl_pas_labu_drh_tspld_id");
 
 -- Data exporting was unselected.
 
@@ -3075,10 +2516,9 @@ CREATE TABLE IF NOT EXISTS "trans_det_notifikasi_sistem" (
 	"tdns_userupdate" BIGINT NOT NULL,
 	"tdns_min_toleransi" BIGINT NOT NULL,
 	"tdns_jml_hari" BIGINT NOT NULL,
-	PRIMARY KEY ("tdns_id"),
-	INDEX "TDNS_TNS_ID" ("tr_notif_sys_tns_id"),
-	CONSTRAINT "TRANS_DET_NOTIFIKASI_SISTEMR01" FOREIGN KEY ("tr_notif_sys_tns_id") REFERENCES "trans_notifikasi_sistem" ("tns_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tdns_id")
 );
+CREATE INDEX IF NOT EXISTS "TDNS_TNS_ID" ON "trans_det_notifikasi_sistem" ("tr_notif_sys_tns_id");
 
 -- Data exporting was unselected.
 
@@ -3104,14 +2544,10 @@ CREATE TABLE IF NOT EXISTS "trans_distribusi_labu_darah" (
 	"tdld_no_wo" BIGINT NULL DEFAULT NULL,
 	"ref_alasan_rals_kode" VARCHAR(5) NULL DEFAULT NULL,
 	"mst_unit_instalasi_mins_kode" VARCHAR(10) NULL DEFAULT NULL,
-	UNIQUE INDEX "TDLD_NO" ("tdld_no"),
-	PRIMARY KEY ("tdld_id"),
-	INDEX "TDLD_TRRWT_ID" ("trans_ruang_rawat_trrwt_id"),
-	CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR01" FOREIGN KEY ("ref_alasan_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR02" FOREIGN KEY ("trans_ruang_rawat_trrwt_id") REFERENCES "trans_ruang_rawat" ("trrwt_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR03" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR04" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tdld_id")
 );
+CREATE UNIQUE INDEX IF NOT EXISTS "TDLD_NO" ON "trans_distribusi_labu_darah" ("tdld_no");
+CREATE INDEX IF NOT EXISTS "TDLD_TRRWT_ID" ON "trans_distribusi_labu_darah" ("trans_ruang_rawat_trrwt_id");
 
 -- Data exporting was unselected.
 
@@ -3132,8 +2568,7 @@ CREATE TABLE IF NOT EXISTS "trans_dist_labu_darah_ekst" (
 	"tdlde_userinsert" BIGINT NOT NULL,
 	"tdlde_lastupdate" TIMESTAMP NOT NULL,
 	"tdlde_userupdate" BIGINT NOT NULL,
-	PRIMARY KEY ("tdlde_id"),
-	CONSTRAINT "TRANS_DIST_LABU_DARAH_EKST_R02" FOREIGN KEY ("mst_tmp_cool_brg_rs_mtcbrs_kd") REFERENCES "mst_tempat_cooler_barang_rs" ("mtcbrs_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tdlde_id")
 );
 
 -- Data exporting was unselected.
@@ -3190,11 +2625,10 @@ CREATE TABLE IF NOT EXISTS "trans_isian_uptd" (
 	"tiu_userinsert" BIGINT NOT NULL,
 	"tiu_lastupdate" TIMESTAMP NOT NULL,
 	"tiu_userupdate" BIGINT NOT NULL,
-	INDEX "TIU_MKU_KODE" ("mst_kuis_uptd_mku_kode"),
-	PRIMARY KEY ("tiu_id"),
-	INDEX "TIU_TMCP_ID" ("trans_med_checkup_tmcp_id"),
-	CONSTRAINT "TRANS_ISIAN_UPTD_R02" FOREIGN KEY ("mst_kuis_uptd_mku_kode") REFERENCES "mst_kuisioner_uptd" ("mku_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tiu_id")
 );
+CREATE INDEX IF NOT EXISTS "TIU_MKU_KODE" ON "trans_isian_uptd" ("mst_kuis_uptd_mku_kode");
+CREATE INDEX IF NOT EXISTS "TIU_TMCP_ID" ON "trans_isian_uptd" ("trans_med_checkup_tmcp_id");
 
 -- Data exporting was unselected.
 
@@ -3248,11 +2682,11 @@ CREATE TABLE IF NOT EXISTS "trans_ketenagakerjaan" (
 	"ref_lvl_pk_perawat_rlpkp_kode" VARCHAR(2) NULL DEFAULT NULL,
 	"tktk_is_input_sk" CHAR(1) NOT NULL,
 	"tktk_is_hitung_remun" CHAR(1) NULL DEFAULT NULL,
-	PRIMARY KEY ("tktk_id"),
-	INDEX "TKTK_MPG_KODE" ("mst_peg_mpg_kode"),
-	INDEX "TKTK_RJKONS_KODE" ("ref_jns_kons_rjkons_kode"),
-	INDEX "TKTK_RJKTK_KODE" ("ref_jns_tngkrj_rjktk_kode")
+	PRIMARY KEY ("tktk_id")
 );
+CREATE INDEX IF NOT EXISTS "TKTK_MPG_KODE" ON "trans_ketenagakerjaan" ("mst_peg_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TKTK_RJKONS_KODE" ON "trans_ketenagakerjaan" ("ref_jns_kons_rjkons_kode");
+CREATE INDEX IF NOT EXISTS "TKTK_RJKTK_KODE" ON "trans_ketenagakerjaan" ("ref_jns_tngkrj_rjktk_kode");
 
 -- Data exporting was unselected.
 
@@ -3279,9 +2713,7 @@ CREATE TABLE IF NOT EXISTS "trans_kirim_labu_darah_ekst" (
 	"tklde_is_kirim" CHAR(1) NOT NULL,
 	"tklde_tgl_kirim" TIMESTAMP NULL DEFAULT NULL,
 	"mst_pegawai_mpg_kode_kirim" VARCHAR(5) NULL DEFAULT NULL,
-	PRIMARY KEY ("tklde_id"),
-	CONSTRAINT "TRANS_KIRIM_LABU_DARAH_EKSTR02" FOREIGN KEY ("mst_inst_luar_mil_kode") REFERENCES "mst_instansi_luar" ("mil_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_KIRIM_LABU_DARAH_EKSTR03" FOREIGN KEY ("ref_cara_bayar_rcb_kode") REFERENCES "ref_cara_bayar" ("rcb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tklde_id")
 );
 
 -- Data exporting was unselected.
@@ -3444,38 +2876,31 @@ CREATE TABLE IF NOT EXISTS "trans_kunj_pasien" (
 	"tkpas_status_tuj_registrasi" CHAR(1) NULL DEFAULT NULL,
 	"tkpas_shift" BIGINT NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
-	INDEX "MAP_PEMERIKSAAN_PRODUK_MPPR_ID" ("map_pemeriksaan_produk_mppr_id"),
-	INDEX "TKPAS_TKPAS_ID_UTAMA" ("tkpas_id_utama"),
-	PRIMARY KEY ("tkpas_id"),
-	UNIQUE INDEX "IDX_NOREG" ("tkpas_noreg"),
-	INDEX "MST_SMF_KODE" ("mst_smf_msmf_kode"),
-	INDEX "NOMR_IDX" ("tkpas_nomr"),
-	INDEX "TKPAS_ISBATALIDX" ("tkpas_isbatal"),
-	INDEX "TKPAS_KDBOOK" ("tkpas_kode_booking"),
-	INDEX "TKPAS_MDPLY_KODE" ("mst_div_ply_mdply_kode"),
-	INDEX "TKPAS_MICD10_KODE" ("mst_icd10code_micd10_kode"),
-	INDEX "TKPAS_MICD10_KODE2" ("tkpas_micd10_kode_perujuk"),
-	INDEX "TKPAS_MINS_KODE1" ("mst_unit_instalasi_mins_kode"),
-	INDEX "TKPAS_MINS_KODE2" ("mst_unit_ins_mins_kode_perujuk"),
-	INDEX "TKPAS_MPG_KODE1" ("mst_pegawai_mpg_kode"),
-	INDEX "TKPAS_MPG_KODE2" ("tkpas_mpg_kode_perujuk"),
-	INDEX "TKPAS_MPPKRS_KODE" ("mst_ppkrs_mppkrs_kode"),
-	INDEX "TKPAS_NOREG_ASAL_IDX" ("tkpas_noreg_asal"),
-	INDEX "TKPAS_NOSURAT_IDX" ("tkpas_nosurat"),
-	INDEX "TKPAS_RCM_KODE" ("ref_cara_masuk_rcm_kode"),
-	INDEX "TKPAS_RJPLY_KODE" ("ref_jenis_pelayanan_rjply_kode"),
-	INDEX "TKPAS_RKLS_KODE" ("ref_kelas_rkls_kode"),
-	INDEX "TKPAS_RPM_KODE" ("ref_prosedur_masuk_rpm_kode"),
-	INDEX "TKPAS_SMF_KODE" ("tkpas_smf_perujuk"),
-	INDEX "TKPAS_TGL_REG" ("tkpas_tgl_reg"),
-	CONSTRAINT "REF_ALASAN_FK" FOREIGN KEY ("ref_alsn_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_KUNJ_PASIEN_MST_SMF_FK" FOREIGN KEY ("mst_smf_msmf_kode") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_KUNJ_PASIEN_R02" FOREIGN KEY ("tkpas_id_utama") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_KUNJ_PASIEN_R04" FOREIGN KEY ("tkpas_smf_perujuk") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_KUNJ_PS_MST_UN_INS_FK" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_KUNJ_PS_MST_UN_INS_FKV2" FOREIGN KEY ("mst_unit_ins_mins_kode_perujuk") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_KUNJ_PS_REF_KELAS_FK" FOREIGN KEY ("ref_kelas_rkls_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tkpas_id")
 );
+CREATE INDEX IF NOT EXISTS "MAP_PEMERIKSAAN_PRODUK_MPPR_ID" ON "trans_kunj_pasien" ("map_pemeriksaan_produk_mppr_id");
+CREATE INDEX IF NOT EXISTS "TKPAS_TKPAS_ID_UTAMA" ON "trans_kunj_pasien" ("tkpas_id_utama");
+CREATE UNIQUE INDEX IF NOT EXISTS "IDX_NOREG" ON "trans_kunj_pasien" ("tkpas_noreg");
+CREATE INDEX IF NOT EXISTS "MST_SMF_KODE" ON "trans_kunj_pasien" ("mst_smf_msmf_kode");
+CREATE INDEX IF NOT EXISTS "NOMR_IDX" ON "trans_kunj_pasien" ("tkpas_nomr");
+CREATE INDEX IF NOT EXISTS "TKPAS_ISBATALIDX" ON "trans_kunj_pasien" ("tkpas_isbatal");
+CREATE INDEX IF NOT EXISTS "TKPAS_KDBOOK" ON "trans_kunj_pasien" ("tkpas_kode_booking");
+CREATE INDEX IF NOT EXISTS "TKPAS_MDPLY_KODE" ON "trans_kunj_pasien" ("mst_div_ply_mdply_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_MICD10_KODE" ON "trans_kunj_pasien" ("mst_icd10code_micd10_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_MICD10_KODE2" ON "trans_kunj_pasien" ("tkpas_micd10_kode_perujuk");
+CREATE INDEX IF NOT EXISTS "TKPAS_MINS_KODE1" ON "trans_kunj_pasien" ("mst_unit_instalasi_mins_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_MINS_KODE2" ON "trans_kunj_pasien" ("mst_unit_ins_mins_kode_perujuk");
+CREATE INDEX IF NOT EXISTS "TKPAS_MPG_KODE1" ON "trans_kunj_pasien" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_MPG_KODE2" ON "trans_kunj_pasien" ("tkpas_mpg_kode_perujuk");
+CREATE INDEX IF NOT EXISTS "TKPAS_MPPKRS_KODE" ON "trans_kunj_pasien" ("mst_ppkrs_mppkrs_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_NOREG_ASAL_IDX" ON "trans_kunj_pasien" ("tkpas_noreg_asal");
+CREATE INDEX IF NOT EXISTS "TKPAS_NOSURAT_IDX" ON "trans_kunj_pasien" ("tkpas_nosurat");
+CREATE INDEX IF NOT EXISTS "TKPAS_RCM_KODE" ON "trans_kunj_pasien" ("ref_cara_masuk_rcm_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_RJPLY_KODE" ON "trans_kunj_pasien" ("ref_jenis_pelayanan_rjply_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_RKLS_KODE" ON "trans_kunj_pasien" ("ref_kelas_rkls_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_RPM_KODE" ON "trans_kunj_pasien" ("ref_prosedur_masuk_rpm_kode");
+CREATE INDEX IF NOT EXISTS "TKPAS_SMF_KODE" ON "trans_kunj_pasien" ("tkpas_smf_perujuk");
+CREATE INDEX IF NOT EXISTS "TKPAS_TGL_REG" ON "trans_kunj_pasien" ("tkpas_tgl_reg");
 
 -- Data exporting was unselected.
 
@@ -3532,33 +2957,22 @@ CREATE TABLE IF NOT EXISTS "trans_labu_darah" (
 	"tlabudrh_is_cito" CHAR(1) NULL DEFAULT NULL,
 	"tlabudrh_jenis_pemeriksaan_drh" CHAR(1) NULL DEFAULT NULL,
 	"trans_emr_rencana_tind_tert_id" BIGINT NULL DEFAULT NULL,
-	INDEX "TLABUDRH_MINS_KODE" ("mst_unit_instalasi_mins_kode"),
-	INDEX "TLABUDRH_MPDU_KODE" ("mst_penrm_donor_mpdu_kode"),
-	INDEX "TLABUDRH_MPG_KODE" ("mst_pegawai_mpg_kode"),
-	INDEX "TLABUDRH_MPRES_KODE" ("mst_peg_res_mpres_kode"),
-	INDEX "TLABUDRH_MPRO_KODE" ("mst_produk_mpro_kode"),
-	INDEX "TLABUDRH_NOMR" ("tlabudrh_nomr"),
-	INDEX "TLABUDRH_NOREG" ("tlabudrh_noreg"),
-	INDEX "TLABUDRH_RALS_KODE" ("ref_alasan_rals_kode"),
-	INDEX "TLABUDRH_RGD_KODE" ("ref_goldar_rgd_kode"),
-	PRIMARY KEY ("tlabudrh_id"),
-	INDEX "TLABUDRH_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "TPPASID_LABUDRH_IDX" ("tlabudrh_tppas_id"),
-	INDEX "TLABUDRH_TKPAS_ID_PAKAI" ("trans_kunj_pas_tkpas_id_pakai"),
-	INDEX "TLABUDRH_TPPAS_ID_PAKAI" ("tlabudrh_tppas_id_pakai"),
-	INDEX "TLABUDRH_TRRWT_ID" ("trans_ruang_rawat_trrwt_id"),
-	CONSTRAINT "TLABUDRH_MST_PRODUK_FK" FOREIGN KEY ("mst_produk_mpro_kode") REFERENCES "mst_produk" ("mpro_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_LABU_DARAH_R01" FOREIGN KEY ("mst_penrm_donor_mpdu_kode") REFERENCES "mst_penerima_donor_uptd" ("mpdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_LABU_DARAH_R13" FOREIGN KEY ("trans_kunj_pas_tkpas_id_pakai") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_LABU_DARAH_R14" FOREIGN KEY ("tlabudrh_tppas_id_pakai") REFERENCES "trans_pelayanan_pasien" ("tppas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_LABU_DARAH_R15" FOREIGN KEY ("ref_jns_indik_transf_rjit_kode") REFERENCES "ref_jenis_indikasi_transfusi" ("rjit_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_LABU_DARAH_R16" FOREIGN KEY ("ref_goldar_rgd_kode_konf") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRN_LB_DRH_MST_UNT_INST_FK" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRN_LB_DRH_RF_ALSN_FK" FOREIGN KEY ("ref_alasan_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRN_LB_DRH_RF_GLDR_FK" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRN_LB_DRH_TRN_RNG_RWT_FK" FOREIGN KEY ("trans_ruang_rawat_trrwt_id") REFERENCES "trans_ruang_rawat" ("trrwt_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TR_LB_DR_TPPAS_ID_FK" FOREIGN KEY ("tlabudrh_tppas_id") REFERENCES "trans_pelayanan_pasien" ("tppas_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tlabudrh_id")
 );
+CREATE INDEX IF NOT EXISTS "TLABUDRH_MINS_KODE" ON "trans_labu_darah" ("mst_unit_instalasi_mins_kode");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_MPDU_KODE" ON "trans_labu_darah" ("mst_penrm_donor_mpdu_kode");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_MPG_KODE" ON "trans_labu_darah" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_MPRES_KODE" ON "trans_labu_darah" ("mst_peg_res_mpres_kode");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_MPRO_KODE" ON "trans_labu_darah" ("mst_produk_mpro_kode");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_NOMR" ON "trans_labu_darah" ("tlabudrh_nomr");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_NOREG" ON "trans_labu_darah" ("tlabudrh_noreg");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_RALS_KODE" ON "trans_labu_darah" ("ref_alasan_rals_kode");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_RGD_KODE" ON "trans_labu_darah" ("ref_goldar_rgd_kode");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_TKPAS_ID" ON "trans_labu_darah" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "TPPASID_LABUDRH_IDX" ON "trans_labu_darah" ("tlabudrh_tppas_id");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_TKPAS_ID_PAKAI" ON "trans_labu_darah" ("trans_kunj_pas_tkpas_id_pakai");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_TPPAS_ID_PAKAI" ON "trans_labu_darah" ("tlabudrh_tppas_id_pakai");
+CREATE INDEX IF NOT EXISTS "TLABUDRH_TRRWT_ID" ON "trans_labu_darah" ("trans_ruang_rawat_trrwt_id");
 
 -- Data exporting was unselected.
 
@@ -3626,9 +3040,9 @@ CREATE TABLE IF NOT EXISTS "trans_med_check_pendonor" (
 	"tmcp_is_cekal" CHAR(1) NULL DEFAULT NULL,
 	"ref_als_cekal_dnr_drh_racdd_kd" VARCHAR(3) NULL DEFAULT NULL,
 	"tmcp_is_cekal_permanen" CHAR(1) NULL DEFAULT NULL,
-	"tmcp_jml_hari_cekal" BIGINT NULL DEFAULT NULL,
-	INDEX "trans_med_check_pendonor_mst_pend_drh_mpd_no_kartu_tmcp_id_idx" ("mst_pend_drh_mpd_no_kartu", "tmcp_id")
+	"tmcp_jml_hari_cekal" BIGINT NULL DEFAULT NULL
 );
+CREATE INDEX IF NOT EXISTS "trans_med_check_pendonor_mst_pend_drh_mpd_no_kartu_tmcp_id_idx" ON "trans_med_check_pendonor" ("mst_pend_drh_mpd_no_kartu", "tmcp_id");
 
 -- Data exporting was unselected.
 
@@ -3651,14 +3065,14 @@ CREATE TABLE IF NOT EXISTS "trans_mr_pj_dokter_ply" (
 	"tmrpjply_is_pengganti" CHAR(1) NULL DEFAULT NULL,
 	"tmrpjply_insertdate" TIMESTAMP NULL DEFAULT NULL,
 	"tmrpjply_userinsert" BIGINT NULL DEFAULT NULL,
-	INDEX "TMRPJPLY_MPG_KODE" ("mst_peg_mpg_kode"),
-	INDEX "TMRPJPLY_MPRES_KODE" ("mst_peg_res_mpres_kode"),
-	INDEX "TMRPJPLY_NOMR" ("tmrpjply_nomr"),
-	UNIQUE INDEX "TMRPJPLY_NOREG" ("tmrpjply_noreg"),
-	INDEX "TMRPJPLY_RJPJD_KODE" ("ref_jns_pj_dkt_rjpjd_kode"),
-	PRIMARY KEY ("tmrpjply_id"),
-	UNIQUE INDEX "TMRPJPLY_TKPAS_ID" ("trans_kunj_tkpas_id")
+	PRIMARY KEY ("tmrpjply_id")
 );
+CREATE INDEX IF NOT EXISTS "TMRPJPLY_MPG_KODE" ON "trans_mr_pj_dokter_ply" ("mst_peg_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TMRPJPLY_MPRES_KODE" ON "trans_mr_pj_dokter_ply" ("mst_peg_res_mpres_kode");
+CREATE INDEX IF NOT EXISTS "TMRPJPLY_NOMR" ON "trans_mr_pj_dokter_ply" ("tmrpjply_nomr");
+CREATE UNIQUE INDEX IF NOT EXISTS "TMRPJPLY_NOREG" ON "trans_mr_pj_dokter_ply" ("tmrpjply_noreg");
+CREATE INDEX IF NOT EXISTS "TMRPJPLY_RJPJD_KODE" ON "trans_mr_pj_dokter_ply" ("ref_jns_pj_dkt_rjpjd_kode");
+CREATE UNIQUE INDEX IF NOT EXISTS "TMRPJPLY_TKPAS_ID" ON "trans_mr_pj_dokter_ply" ("trans_kunj_tkpas_id");
 
 -- Data exporting was unselected.
 
@@ -3719,13 +3133,12 @@ CREATE TABLE IF NOT EXISTS "trans_mr_vital_sign" (
 	"tmrvs_suhu_ruang" NUMERIC(5,2) NULL DEFAULT NULL,
 	"tmrvs_is_kmc" CHAR(1) NOT NULL,
 	"tmrvs_bb" NUMERIC(7,3) NULL DEFAULT NULL,
-	INDEX "TMRVS_UPTD_TTU_ID" ("trans_transfusi_uptd_ttu_id"),
-	PRIMARY KEY ("tmrvs_id"),
-	INDEX "TMRVS_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "TMRVS_TMTK_ID" ("trans_mon_tind_kemo_tmtk_id"),
-	INDEX "TMRVS_NOMR" ("tmrvs_nomr"),
-	CONSTRAINT "TRANS_MR_VITAL_SIGN_R07" FOREIGN KEY ("trans_transfusi_uptd_ttu_id") REFERENCES "trans_transfusi_uptd" ("ttu_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tmrvs_id")
 );
+CREATE INDEX IF NOT EXISTS "TMRVS_UPTD_TTU_ID" ON "trans_mr_vital_sign" ("trans_transfusi_uptd_ttu_id");
+CREATE INDEX IF NOT EXISTS "TMRVS_TKPAS_ID" ON "trans_mr_vital_sign" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "TMRVS_TMTK_ID" ON "trans_mr_vital_sign" ("trans_mon_tind_kemo_tmtk_id");
+CREATE INDEX IF NOT EXISTS "TMRVS_NOMR" ON "trans_mr_vital_sign" ("tmrvs_nomr");
 
 -- Data exporting was unselected.
 
@@ -3749,12 +3162,12 @@ CREATE TABLE IF NOT EXISTS "trans_notifikasi_sistem" (
 	"tns_var_name" VARCHAR(255) NULL DEFAULT NULL,
 	"tns_header" VARCHAR(1000) NULL DEFAULT NULL,
 	"tns_ip_komputer" VARCHAR(1000) NULL DEFAULT NULL,
-	PRIMARY KEY ("tns_id"),
-	INDEX "TNS_MM_ID" ("mst_modul_mm_id"),
-	INDEX "TNS_MG_ID" ("mst_group_mg_id"),
-	INDEX "TNS_MINS_KODE" ("mst_unit_instalasi_mins_kode"),
-	INDEX "TNS_MSU_KODE" ("mst_unit_msu_kode")
+	PRIMARY KEY ("tns_id")
 );
+CREATE INDEX IF NOT EXISTS "TNS_MM_ID" ON "trans_notifikasi_sistem" ("mst_modul_mm_id");
+CREATE INDEX IF NOT EXISTS "TNS_MG_ID" ON "trans_notifikasi_sistem" ("mst_group_mg_id");
+CREATE INDEX IF NOT EXISTS "TNS_MINS_KODE" ON "trans_notifikasi_sistem" ("mst_unit_instalasi_mins_kode");
+CREATE INDEX IF NOT EXISTS "TNS_MSU_KODE" ON "trans_notifikasi_sistem" ("mst_unit_msu_kode");
 
 -- Data exporting was unselected.
 
@@ -3775,13 +3188,13 @@ CREATE TABLE IF NOT EXISTS "trans_pci_ambil_darah" (
 	"tpciad_userinsert" BIGINT NOT NULL,
 	"tpciad_lastupdate" TIMESTAMP NOT NULL,
 	"tpciad_userupdate" BIGINT NULL DEFAULT NULL,
-	INDEX "TPCIAD_MPG_KODE" ("mst_peg_mpg_kode"),
-	INDEX "TPCIAD_MPRES_KODE" ("mst_peg_res_mpres_kode"),
-	INDEX "TPCIAD_NOMR" ("tpciad_nomr"),
-	INDEX "TPCIAD_NOREG" ("tpciad_noreg"),
-	PRIMARY KEY ("tpciad_id"),
-	INDEX "TPCIAD_TKPAS_ID" ("trans_kunj_pas_tkpas_id")
+	PRIMARY KEY ("tpciad_id")
 );
+CREATE INDEX IF NOT EXISTS "TPCIAD_MPG_KODE" ON "trans_pci_ambil_darah" ("mst_peg_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TPCIAD_MPRES_KODE" ON "trans_pci_ambil_darah" ("mst_peg_res_mpres_kode");
+CREATE INDEX IF NOT EXISTS "TPCIAD_NOMR" ON "trans_pci_ambil_darah" ("tpciad_nomr");
+CREATE INDEX IF NOT EXISTS "TPCIAD_NOREG" ON "trans_pci_ambil_darah" ("tpciad_noreg");
+CREATE INDEX IF NOT EXISTS "TPCIAD_TKPAS_ID" ON "trans_pci_ambil_darah" ("trans_kunj_pas_tkpas_id");
 
 -- Data exporting was unselected.
 
@@ -3824,21 +3237,17 @@ CREATE TABLE IF NOT EXISTS "trans_pelayanan_pasien" (
 	"tppas_nominal_bov_rutin" NUMERIC(17,2) NULL DEFAULT NULL,
 	"tppas_nominal_bov_penyusutan" NUMERIC(17,2) NULL DEFAULT NULL,
 	"mst_rs_mrs_id" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("tppas_id"),
-	INDEX "TPPAS_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "NOREG_TR_PLY_PAS_IDX" ("tppas_noreg"),
-	INDEX "TPPAS_MINS_KODE" ("mst_unit_instalasi_mins_kode"),
-	INDEX "TPPAS_MPRO_KODE" ("mst_produk_mpro_kode"),
-	INDEX "TPPAS_NOMR" ("tppas_nomr"),
-	INDEX "TPPAS_RALS_KODE" ("ref_alasan_rals_kode"),
-	INDEX "TPPAS_STATUS_BATAL" ("tppas_status_batal"),
-	INDEX "TPPAS_TGL_PLY_NATIVE" ("tppas_tgl_ply"),
-	INDEX "TPPAS_TRRWT_ID" ("trans_ruang_rawat_trrwt_id"),
-	CONSTRAINT "TRANS_PELAYANAN_PASIEN_R02" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRNS_PLYN_PSIEN_MST_PROD_FK" FOREIGN KEY ("mst_produk_mpro_kode") REFERENCES "mst_produk" ("mpro_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRNS_PLYN_PSIEN_REF_ALSN_FK" FOREIGN KEY ("ref_alasan_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRNS_PLYN_PSIN_MST_UNT_INST_FK" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tppas_id")
 );
+CREATE INDEX IF NOT EXISTS "TPPAS_TKPAS_ID" ON "trans_pelayanan_pasien" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "NOREG_TR_PLY_PAS_IDX" ON "trans_pelayanan_pasien" ("tppas_noreg");
+CREATE INDEX IF NOT EXISTS "TPPAS_MINS_KODE" ON "trans_pelayanan_pasien" ("mst_unit_instalasi_mins_kode");
+CREATE INDEX IF NOT EXISTS "TPPAS_MPRO_KODE" ON "trans_pelayanan_pasien" ("mst_produk_mpro_kode");
+CREATE INDEX IF NOT EXISTS "TPPAS_NOMR" ON "trans_pelayanan_pasien" ("tppas_nomr");
+CREATE INDEX IF NOT EXISTS "TPPAS_RALS_KODE" ON "trans_pelayanan_pasien" ("ref_alasan_rals_kode");
+CREATE INDEX IF NOT EXISTS "TPPAS_STATUS_BATAL" ON "trans_pelayanan_pasien" ("tppas_status_batal");
+CREATE INDEX IF NOT EXISTS "TPPAS_TGL_PLY_NATIVE" ON "trans_pelayanan_pasien" ("tppas_tgl_ply");
+CREATE INDEX IF NOT EXISTS "TPPAS_TRRWT_ID" ON "trans_pelayanan_pasien" ("trans_ruang_rawat_trrwt_id");
 
 -- Data exporting was unselected.
 
@@ -3866,12 +3275,10 @@ CREATE TABLE IF NOT EXISTS "trans_penerimaan_darah_luar_rs" (
 	"tpdlrs_lastupdate" TIMESTAMP NOT NULL,
 	"tpdlrs_userupdate" BIGINT NOT NULL,
 	"tpdlrs_is_selesai" CHAR(1) NULL DEFAULT NULL,
-	INDEX "TPDLRS_MPPKRS_KODE" ("mst_ppkrs_mppkrs_kode"),
-	PRIMARY KEY ("tpdlrs_id"),
-	INDEX "TPDLRS_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	CONSTRAINT "TRANS_PENERIMAAN_DARAH_LUA_R02" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_PENERIMAAN_DARAH_LUA_R04" FOREIGN KEY ("tpdlrs_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tpdlrs_id")
 );
+CREATE INDEX IF NOT EXISTS "TPDLRS_MPPKRS_KODE" ON "trans_penerimaan_darah_luar_rs" ("mst_ppkrs_mppkrs_kode");
+CREATE INDEX IF NOT EXISTS "TPDLRS_TKPAS_ID" ON "trans_penerimaan_darah_luar_rs" ("trans_kunj_pasien_tkpas_id");
 
 -- Data exporting was unselected.
 
@@ -3931,11 +3338,11 @@ CREATE TABLE IF NOT EXISTS "trans_penerimaan_labu_darah" (
 	"tpld_is_for_fractionation" CHAR(1) NOT NULL DEFAULT '0',
 	"mst_tmp_cool_brg_rs_mtcbrs_kd" VARCHAR(5) NULL DEFAULT NULL,
 	"tpld_no_baris" BIGINT NULL DEFAULT NULL,
-	"det_mst_kant_labu_drh_dmkld_kd" VARCHAR(5) NULL DEFAULT NULL,
-	INDEX "trans_penerimaan_labu_darah_tpld_kode_labu_tpld_id_idx" ("tpld_kode_labu", "tpld_id"),
-	INDEX "trans_penerimaan_labu_darah_tpld_kode_labu_tpld_id_idx1" ("tpld_kode_labu", "tpld_id"),
-	INDEX "trans_penerimaan_labu_darah_tmcp_id_idx" ("trans_med_checkup_tmcp_id", "tpld_id")
+	"det_mst_kant_labu_drh_dmkld_kd" VARCHAR(5) NULL DEFAULT NULL
 );
+CREATE INDEX IF NOT EXISTS "trans_penerimaan_labu_darah_tpld_kode_labu_tpld_id_idx" ON "trans_penerimaan_labu_darah" ("tpld_kode_labu", "tpld_id");
+CREATE INDEX IF NOT EXISTS "trans_penerimaan_labu_darah_tpld_kode_labu_tpld_id_idx1" ON "trans_penerimaan_labu_darah" ("tpld_kode_labu", "tpld_id");
+CREATE INDEX IF NOT EXISTS "trans_penerimaan_labu_darah_tmcp_id_idx" ON "trans_penerimaan_labu_darah" ("trans_med_checkup_tmcp_id", "tpld_id");
 
 -- Data exporting was unselected.
 
@@ -3979,11 +3386,11 @@ CREATE TABLE IF NOT EXISTS "trans_reaksi_transfusi" (
 	"trt_reaksi" VARCHAR(1000) NOT NULL,
 	"trt_lastupdate" TIMESTAMP NOT NULL,
 	"trt_userupdate" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("trt_id"),
-	INDEX "TRT_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "TRT_MR" ("trt_mr"),
-	INDEX "TRT_NOREG" ("trt_noreg")
+	PRIMARY KEY ("trt_id")
 );
+CREATE INDEX IF NOT EXISTS "TRT_TKPAS_ID" ON "trans_reaksi_transfusi" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "TRT_MR" ON "trans_reaksi_transfusi" ("trt_mr");
+CREATE INDEX IF NOT EXISTS "TRT_NOREG" ON "trans_reaksi_transfusi" ("trt_noreg");
 
 -- Data exporting was unselected.
 
@@ -4021,21 +3428,20 @@ CREATE TABLE IF NOT EXISTS "trans_registrasi_keluar" (
 	"tregkel_poli_tujuan" VARCHAR(100) NULL DEFAULT NULL,
 	"tregkel_insertdate" TIMESTAMP NULL DEFAULT NULL,
 	"tregkel_userinsert" BIGINT NULL DEFAULT NULL,
-	INDEX "REGKEL_NOMR_IDX" ("tregkel_nomr"),
-	UNIQUE INDEX "REGKEL_NOREG_IDX" ("tregkel_noreg"),
-	INDEX "TREGKEL_MICD10_KODE" ("mst_icd10code_micd10_kode"),
-	INDEX "TREGKEL_MINS_KODE" ("mst_unit_instalasi_mins_kode"),
-	INDEX "TREGKEL_MPG_KODE" ("mst_pegawai_mpg_kode"),
-	INDEX "TREGKEL_MPPKRS_KODE" ("mst_ppkrs_mppkrs_kode"),
-	INDEX "TREGKEL_RCK_KODE" ("ref_cara_keluar_rck_kode"),
-	INDEX "TREGKEL_RJDIAG_KODE" ("ref_jenis_diagnosa_rjdiag_kode"),
-	INDEX "TREGKEL_RKK_KODE" ("ref_keadaan_keluar_rkk_kode"),
-	INDEX "TREGKEL_RSM_KODE" ("ref_sebab_meninggal_rsm_kode"),
-	INDEX "TREGKEL_TGLJAM_KELUAR" ("tregkel_tgljam_keluar"),
-	PRIMARY KEY ("tregkel_id"),
-	UNIQUE INDEX "TREGKEL_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	CONSTRAINT "TRANS_REGISTRASI_KELUAR_R10" FOREIGN KEY ("ref_alasan_rals_kode_pulang") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tregkel_id")
 );
+CREATE INDEX IF NOT EXISTS "REGKEL_NOMR_IDX" ON "trans_registrasi_keluar" ("tregkel_nomr");
+CREATE UNIQUE INDEX IF NOT EXISTS "REGKEL_NOREG_IDX" ON "trans_registrasi_keluar" ("tregkel_noreg");
+CREATE INDEX IF NOT EXISTS "TREGKEL_MICD10_KODE" ON "trans_registrasi_keluar" ("mst_icd10code_micd10_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_MINS_KODE" ON "trans_registrasi_keluar" ("mst_unit_instalasi_mins_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_MPG_KODE" ON "trans_registrasi_keluar" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_MPPKRS_KODE" ON "trans_registrasi_keluar" ("mst_ppkrs_mppkrs_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_RCK_KODE" ON "trans_registrasi_keluar" ("ref_cara_keluar_rck_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_RJDIAG_KODE" ON "trans_registrasi_keluar" ("ref_jenis_diagnosa_rjdiag_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_RKK_KODE" ON "trans_registrasi_keluar" ("ref_keadaan_keluar_rkk_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_RSM_KODE" ON "trans_registrasi_keluar" ("ref_sebab_meninggal_rsm_kode");
+CREATE INDEX IF NOT EXISTS "TREGKEL_TGLJAM_KELUAR" ON "trans_registrasi_keluar" ("tregkel_tgljam_keluar");
+CREATE UNIQUE INDEX IF NOT EXISTS "TREGKEL_TKPAS_ID" ON "trans_registrasi_keluar" ("trans_kunj_pasien_tkpas_id");
 
 -- Data exporting was unselected.
 
@@ -4053,10 +3459,10 @@ CREATE TABLE IF NOT EXISTS "trans_request_donor" (
 	"trd_lastupdate" TIMESTAMP NOT NULL,
 	"trd_userupdate" BIGINT NOT NULL,
 	"trd_tanggal_rencana" TIMESTAMP NULL DEFAULT NULL,
-	INDEX "TRD_RJDRH_KODE" ("ref_jenis_darah_rjdrh_kode"),
-	PRIMARY KEY ("trd_id"),
-	INDEX "TRD_TMCP_ID" ("trans_med_checkup_tmcp_id")
+	PRIMARY KEY ("trd_id")
 );
+CREATE INDEX IF NOT EXISTS "TRD_RJDRH_KODE" ON "trans_request_donor" ("ref_jenis_darah_rjdrh_kode");
+CREATE INDEX IF NOT EXISTS "TRD_TMCP_ID" ON "trans_request_donor" ("trans_med_checkup_tmcp_id");
 
 -- Data exporting was unselected.
 
@@ -4095,16 +3501,7 @@ CREATE TABLE IF NOT EXISTS "trans_request_donor_darah" (
 	"trans_kegiatan_uptd_tku_id" BIGINT NULL DEFAULT NULL,
 	"trdd_no_antrian_kegiatan" VARCHAR(4) NULL DEFAULT NULL,
 	"trans_agenda_uptd_taum_id" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("trdd_id"),
-	CONSTRAINT "SYS_C0033534" FOREIGN KEY ("trans_kegiatan_uptd_tku_id") REFERENCES "trans_kegiatan_uptd" ("tku_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R01" FOREIGN KEY ("ref_agama_rag_kode") REFERENCES "ref_agama" ("rag_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R02" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R03" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R04" FOREIGN KEY ("ref_kecamatan_rkc_kode") REFERENCES "ref_kecamatan" ("rkc_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R05" FOREIGN KEY ("ref_kelurahan_rkl_kode") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R06" FOREIGN KEY ("ref_pekerjaan_rpk_kode") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R07" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R08" FOREIGN KEY ("trans_agenda_uptd_taum_id") REFERENCES "trans_agenda_uptd_mobile" ("taum_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("trdd_id")
 );
 
 -- Data exporting was unselected.
@@ -4149,32 +3546,25 @@ CREATE TABLE IF NOT EXISTS "trans_ruang_rawat" (
 	"ref_jns_kmr_kemk_rjkk_kode" VARCHAR(2) NULL DEFAULT NULL,
 	"trrwt_is_buka_billing" CHAR(1) NOT NULL,
 	"trrwt_ket_buka_billing" VARCHAR(1000) NULL DEFAULT NULL,
-	INDEX "TRRWT_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "TRRWT_TRRWT_ID" ("trans_rrwt_asal"),
-	PRIMARY KEY ("trrwt_id"),
-	INDEX "MKRWT_IDX" ("mst_kmr_rwt_mkrwt_kode"),
-	INDEX "TRRWT_MBRWT_KODE" ("mst_bed_rwt_mbrwt_kode"),
-	INDEX "TRRWT_MPG_KODE" ("mst_pegawai_mpg_kode"),
-	INDEX "TRRWT_MPG_KODE_PLKS" ("mst_pegawai_mpg_kode_plks"),
-	INDEX "TRRWT_MPG_KODE_PRWT" ("mst_pegawai_mpg_kode_prwt"),
-	INDEX "TRRWT_MSMF_KODE" ("mst_smf_msmf_kode"),
-	INDEX "TRRWT_MSR_KODE" ("mst_ruang_msr_kode"),
-	INDEX "TRRWT_NOMR" ("trrwt_nomr"),
-	INDEX "TRRWT_NOREG_IDX" ("trrwt_noreg"),
-	INDEX "TRRWT_RALS_KODE" ("ref_alasan_rals_kode"),
-	INDEX "TRRWT_RALS_KODE2" ("ref_alasan_rals_kode_mut"),
-	INDEX "TRRWT_RKLS_KODE1" ("ref_kls_rlks_kode_titip"),
-	INDEX "TRRWT_RKLS_KODE2" ("ref_kelas_rkls_kode"),
-	INDEX "TRRWT_TGL_KELUAR" ("trrwt_tgl_keluar"),
-	INDEX "TRRWT_TGL_MASUK" ("trrwt_tgl_masuk"),
-	CONSTRAINT "TRANS_RUANG_RAWAT_R01" FOREIGN KEY ("trans_rrwt_asal") REFERENCES "trans_ruang_rawat" ("trrwt_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_RUANG_RAWAT_REF_KELAS_FK" FOREIGN KEY ("ref_kelas_rkls_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_RUANG_RWT_MST_KMR_RWT_FK" FOREIGN KEY ("mst_kmr_rwt_mkrwt_kode") REFERENCES "mst_kamar_rawat" ("mkrwt_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_RUANG_RWT_MST_RUANG_FK" FOREIGN KEY ("mst_ruang_msr_kode") REFERENCES "mst_ruang" ("msr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_RUANG_RWT_MST_SMF_FK" FOREIGN KEY ("mst_smf_msmf_kode") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_RUANG_RWT_REF_ALASAN_FK" FOREIGN KEY ("ref_alasan_rals_kode_mut") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_RUANG_RWT_REF_KELAS_FK" FOREIGN KEY ("ref_kls_rlks_kode_titip") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("trrwt_id")
 );
+CREATE INDEX IF NOT EXISTS "TRRWT_TKPAS_ID" ON "trans_ruang_rawat" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "TRRWT_TRRWT_ID" ON "trans_ruang_rawat" ("trans_rrwt_asal");
+CREATE INDEX IF NOT EXISTS "MKRWT_IDX" ON "trans_ruang_rawat" ("mst_kmr_rwt_mkrwt_kode");
+CREATE INDEX IF NOT EXISTS "TRRWT_MBRWT_KODE" ON "trans_ruang_rawat" ("mst_bed_rwt_mbrwt_kode");
+CREATE INDEX IF NOT EXISTS "TRRWT_MPG_KODE" ON "trans_ruang_rawat" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TRRWT_MPG_KODE_PLKS" ON "trans_ruang_rawat" ("mst_pegawai_mpg_kode_plks");
+CREATE INDEX IF NOT EXISTS "TRRWT_MPG_KODE_PRWT" ON "trans_ruang_rawat" ("mst_pegawai_mpg_kode_prwt");
+CREATE INDEX IF NOT EXISTS "TRRWT_MSMF_KODE" ON "trans_ruang_rawat" ("mst_smf_msmf_kode");
+CREATE INDEX IF NOT EXISTS "TRRWT_MSR_KODE" ON "trans_ruang_rawat" ("mst_ruang_msr_kode");
+CREATE INDEX IF NOT EXISTS "TRRWT_NOMR" ON "trans_ruang_rawat" ("trrwt_nomr");
+CREATE INDEX IF NOT EXISTS "TRRWT_NOREG_IDX" ON "trans_ruang_rawat" ("trrwt_noreg");
+CREATE INDEX IF NOT EXISTS "TRRWT_RALS_KODE" ON "trans_ruang_rawat" ("ref_alasan_rals_kode");
+CREATE INDEX IF NOT EXISTS "TRRWT_RALS_KODE2" ON "trans_ruang_rawat" ("ref_alasan_rals_kode_mut");
+CREATE INDEX IF NOT EXISTS "TRRWT_RKLS_KODE1" ON "trans_ruang_rawat" ("ref_kls_rlks_kode_titip");
+CREATE INDEX IF NOT EXISTS "TRRWT_RKLS_KODE2" ON "trans_ruang_rawat" ("ref_kelas_rkls_kode");
+CREATE INDEX IF NOT EXISTS "TRRWT_TGL_KELUAR" ON "trans_ruang_rawat" ("trrwt_tgl_keluar");
+CREATE INDEX IF NOT EXISTS "TRRWT_TGL_MASUK" ON "trans_ruang_rawat" ("trrwt_tgl_masuk");
 
 -- Data exporting was unselected.
 
@@ -4193,11 +3583,10 @@ CREATE TABLE IF NOT EXISTS "trans_sample_pasien_labu_darah" (
 	"tspld_userupdate" BIGINT NOT NULL,
 	"tspld_tgl_ambil" TIMESTAMP NULL DEFAULT NULL,
 	"tspld_status_verif" CHAR(1) NOT NULL,
-	INDEX "TSPLD_NO_SAMPLE" ("tspld_no_sample"),
-	PRIMARY KEY ("tspld_id"),
-	INDEX "TSPLD_TLABUDRH_ID" ("trans_labu_drh_tlabudrh_id"),
-	CONSTRAINT "TRANS_SAMPLE_PASIEN_LABU_D_R01" FOREIGN KEY ("trans_labu_drh_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tspld_id")
 );
+CREATE INDEX IF NOT EXISTS "TSPLD_NO_SAMPLE" ON "trans_sample_pasien_labu_darah" ("tspld_no_sample");
+CREATE INDEX IF NOT EXISTS "TSPLD_TLABUDRH_ID" ON "trans_sample_pasien_labu_darah" ("trans_labu_drh_tlabudrh_id");
 
 -- Data exporting was unselected.
 
@@ -4230,14 +3619,9 @@ CREATE TABLE IF NOT EXISTS "trans_skrining_labu_darah" (
 	"ref_als_cekal_dnr_drh_racdd_kd" VARCHAR(3) NULL DEFAULT NULL,
 	"tsld_is_cekal_permanen" CHAR(1) NOT NULL,
 	"tsld_jml_hari_cekal" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("tsld_id"),
-	INDEX "TSLD_KODE_LABU" ("tsld_kode_labu"),
-	CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R01" FOREIGN KEY ("ref_skrin_tes_drh_rstd_kode") REFERENCES "ref_skrining_tes_darah" ("rstd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R02" FOREIGN KEY ("ref_reag_skrin_drh_rrsd_kode") REFERENCES "ref_reagan_skrining_darah" ("rrsd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R03" FOREIGN KEY ("ref_alat_uptd_rau_kode") REFERENCES "ref_alat_uptd" ("rau_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R04" FOREIGN KEY ("ref_penangguhan_donor_rpd_kd") REFERENCES "ref_penangguhan_donor" ("rpd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R05" FOREIGN KEY ("ref_als_cekal_dnr_drh_racdd_kd") REFERENCES "ref_alasan_cekal_donor_darah" ("racdd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tsld_id")
 );
+CREATE INDEX IF NOT EXISTS "TSLD_KODE_LABU" ON "trans_skrining_labu_darah" ("tsld_kode_labu");
 
 -- Data exporting was unselected.
 
@@ -4255,10 +3639,10 @@ CREATE TABLE IF NOT EXISTS "trans_status_kunj_pasien" (
 	"tskpas_ket_belum_close" VARCHAR(1000) NULL DEFAULT NULL,
 	"tskpas_tgl_insert_alasan" TIMESTAMP NULL DEFAULT NULL,
 	"tskpas_user_insert_alasan" BIGINT NULL DEFAULT NULL,
-	INDEX "TSKPAS_NOMR" ("tskpas_nomr"),
-	INDEX "TSKPAS_REG_STATUS" ("tskpas_noreg", "ref_status_kunj_kode_byr"),
 	PRIMARY KEY ("tskpas_noreg")
 );
+CREATE INDEX IF NOT EXISTS "TSKPAS_NOMR" ON "trans_status_kunj_pasien" ("tskpas_nomr");
+CREATE INDEX IF NOT EXISTS "TSKPAS_REG_STATUS" ON "trans_status_kunj_pasien" ("tskpas_noreg", "ref_status_kunj_kode_byr");
 
 -- Data exporting was unselected.
 
@@ -4283,16 +3667,15 @@ CREATE TABLE IF NOT EXISTS "trans_stop_hari_rawat" (
 	"tshrwt_userverif" BIGINT NULL DEFAULT NULL,
 	"tshrwt_is_buka_billing" CHAR(1) NOT NULL,
 	"tshrwt_ket_buka_billing" VARCHAR(1000) NULL DEFAULT NULL,
-	PRIMARY KEY ("tshrwt_id"),
-	UNIQUE INDEX "TSHRWT_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "TSHRWT_TGLJAM_STOP" ("tshrwt_tgljam_stop"),
-	INDEX "TSHRWT_MPG_KODE" ("mst_pegawai_mpg_kode"),
-	INDEX "TSHRWT_NOMR" ("tshrwt_nomr"),
-	INDEX "TSHRWT_NOREG" ("tshrwt_noreg"),
-	INDEX "TSHRWT_RCK_KODE" ("ref_cara_keluar_rck_kode"),
-	INDEX "TSHRWT_RKK_KODE" ("ref_keadaan_keluar_rkk_kode"),
-	CONSTRAINT "TRANS_STPHRRWT_TKPAS_ID_FK" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tshrwt_id")
 );
+CREATE UNIQUE INDEX IF NOT EXISTS "TSHRWT_TKPAS_ID" ON "trans_stop_hari_rawat" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "TSHRWT_TGLJAM_STOP" ON "trans_stop_hari_rawat" ("tshrwt_tgljam_stop");
+CREATE INDEX IF NOT EXISTS "TSHRWT_MPG_KODE" ON "trans_stop_hari_rawat" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TSHRWT_NOMR" ON "trans_stop_hari_rawat" ("tshrwt_nomr");
+CREATE INDEX IF NOT EXISTS "TSHRWT_NOREG" ON "trans_stop_hari_rawat" ("tshrwt_noreg");
+CREATE INDEX IF NOT EXISTS "TSHRWT_RCK_KODE" ON "trans_stop_hari_rawat" ("ref_cara_keluar_rck_kode");
+CREATE INDEX IF NOT EXISTS "TSHRWT_RKK_KODE" ON "trans_stop_hari_rawat" ("ref_keadaan_keluar_rkk_kode");
 
 -- Data exporting was unselected.
 
@@ -4332,9 +3715,9 @@ CREATE TABLE IF NOT EXISTS "trans_transfusi_pas_thalass" (
 	"ttpt_lastupdate" TIMESTAMP NOT NULL,
 	"ttpt_userupdate" BIGINT NOT NULL,
 	"ttpt_rhesus" CHAR(1) NULL DEFAULT NULL,
-	PRIMARY KEY ("ttpt_id"),
-	INDEX "TTPT_TRPK_ID" ("trans_reg_penya_khus_trpk_id")
+	PRIMARY KEY ("ttpt_id")
 );
+CREATE INDEX IF NOT EXISTS "TTPT_TRPK_ID" ON "trans_transfusi_pas_thalass" ("trans_reg_penya_khus_trpk_id");
 
 -- Data exporting was unselected.
 
@@ -4366,18 +3749,13 @@ CREATE TABLE IF NOT EXISTS "trans_transfusi_uptd" (
 	"ref_reak_transf_drh_rrtd_kode2" VARCHAR(3) NULL DEFAULT NULL,
 	"ref_reak_transf_drh_rrtd_kode3" VARCHAR(3) NULL DEFAULT NULL,
 	"ref_reak_transf_drh_rrtd_kode4" VARCHAR(3) NULL DEFAULT NULL,
-	PRIMARY KEY ("ttu_id"),
-	INDEX "TTU_TKPAS_ID" ("trans_kunj_pasien_tkpas_id"),
-	INDEX "TTU_MPG_KODE_INPUT" ("mst_pegawai_mpg_kode_input"),
-	INDEX "TTU_MPG_KODE_VERIF" ("mst_pegawai_mpg_kode_verif"),
-	INDEX "TTU_NOMR" ("ttu_nomr"),
-	INDEX "TTU_NOREG" ("ttu_noreg"),
-	CONSTRAINT "TRANS_TRANSFUSI_UPTD_R01" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_TRANSFUSI_UPTD_R02" FOREIGN KEY ("ttu_nomr") REFERENCES "mst_pasien" ("mpas_norm") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_TRANSFUSI_UPTD_R05" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode2") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_TRANSFUSI_UPTD_R06" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode3") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION,
-	CONSTRAINT "TRANS_TRANSFUSI_UPTD_R07" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode4") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("ttu_id")
 );
+CREATE INDEX IF NOT EXISTS "TTU_TKPAS_ID" ON "trans_transfusi_uptd" ("trans_kunj_pasien_tkpas_id");
+CREATE INDEX IF NOT EXISTS "TTU_MPG_KODE_INPUT" ON "trans_transfusi_uptd" ("mst_pegawai_mpg_kode_input");
+CREATE INDEX IF NOT EXISTS "TTU_MPG_KODE_VERIF" ON "trans_transfusi_uptd" ("mst_pegawai_mpg_kode_verif");
+CREATE INDEX IF NOT EXISTS "TTU_NOMR" ON "trans_transfusi_uptd" ("ttu_nomr");
+CREATE INDEX IF NOT EXISTS "TTU_NOREG" ON "trans_transfusi_uptd" ("ttu_noreg");
 
 -- Data exporting was unselected.
 
@@ -4390,9 +3768,9 @@ CREATE TABLE IF NOT EXISTS "trans_ubah_labu_darah" (
 	"tuld_ket_ubah" VARCHAR(1000) NULL DEFAULT NULL,
 	"tuld_updatedate" TIMESTAMP NOT NULL,
 	"tuld_userupdate" BIGINT NOT NULL,
-	PRIMARY KEY ("tuld_id"),
-	INDEX "TULD_TPLD_ID" ("tuld_tpld_id")
+	PRIMARY KEY ("tuld_id")
 );
+CREATE INDEX IF NOT EXISTS "TULD_TPLD_ID" ON "trans_ubah_labu_darah" ("tuld_tpld_id");
 
 -- Data exporting was unselected.
 
@@ -4413,9 +3791,9 @@ CREATE TABLE IF NOT EXISTS "trans_uji_cocok_serasi_uptd" (
 	"tucru_lastupdate" TIMESTAMP NOT NULL,
 	"tucru_userupdate" BIGINT NOT NULL,
 	"trans_crossmatch_uptd_tcu_id" BIGINT NULL DEFAULT NULL,
-	PRIMARY KEY ("tucru_id"),
-	INDEX "TUCRU_TCU_ID" ("trans_crossmatch_uptd_tcu_id")
+	PRIMARY KEY ("tucru_id")
 );
+CREATE INDEX IF NOT EXISTS "TUCRU_TCU_ID" ON "trans_uji_cocok_serasi_uptd" ("trans_crossmatch_uptd_tcu_id");
 
 -- Data exporting was unselected.
 
@@ -4435,10 +3813,9 @@ CREATE TABLE IF NOT EXISTS "trans_uji_golongan_darah_uptd" (
 	"tugdu_lastupdate" TIMESTAMP NOT NULL,
 	"tugdu_userupdate" BIGINT NOT NULL,
 	"trans_crossmatch_uptd_tcu_id" BIGINT NOT NULL,
-	PRIMARY KEY ("tugdu_id"),
-	INDEX "TUGDU_TCU_ID" ("trans_crossmatch_uptd_tcu_id"),
-	CONSTRAINT "TRANS_UJI_GOLONGAN_DARAH_U_R05" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tugdu_id")
 );
+CREATE INDEX IF NOT EXISTS "TUGDU_TCU_ID" ON "trans_uji_golongan_darah_uptd" ("trans_crossmatch_uptd_tcu_id");
 
 -- Data exporting was unselected.
 
@@ -4461,20 +3838,627 @@ CREATE TABLE IF NOT EXISTS "trans_unit_pegawai" (
 	"tup_file_double_penempatan" VARCHAR(100) NULL DEFAULT NULL,
 	"tup_keterangan" VARCHAR(1000) NULL DEFAULT NULL,
 	"set_file_shar_serv_sfsserv_kod" VARCHAR(5) NULL DEFAULT NULL,
-	PRIMARY KEY ("tup_id"),
-	INDEX "MST_UNIT_MSU_KODE_IDX_TUP" ("mst_unit_msu_kode"),
-	INDEX "TUP_ISAKTIF" ("tup_isaktif"),
-	INDEX "TUP_MPG_KODE" ("mst_pegawai_mpg_kode"),
-	INDEX "TUP_MPG_KODE2" ("mst_peg_mpg_kode_pengesah"),
-	INDEX "TUP_NO_SK" ("tup_no_sk"),
-	INDEX "TUP_RJJABS_KODE" ("ref_jns_jabstruk_rjjabs_kode"),
-	CONSTRAINT "TRANS_UNIT_PEGAWAI_FK2" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION
+	PRIMARY KEY ("tup_id")
 );
+CREATE INDEX IF NOT EXISTS "MST_UNIT_MSU_KODE_IDX_TUP" ON "trans_unit_pegawai" ("mst_unit_msu_kode");
+CREATE INDEX IF NOT EXISTS "TUP_ISAKTIF" ON "trans_unit_pegawai" ("tup_isaktif");
+CREATE INDEX IF NOT EXISTS "TUP_MPG_KODE" ON "trans_unit_pegawai" ("mst_pegawai_mpg_kode");
+CREATE INDEX IF NOT EXISTS "TUP_MPG_KODE2" ON "trans_unit_pegawai" ("mst_peg_mpg_kode_pengesah");
+CREATE INDEX IF NOT EXISTS "TUP_NO_SK" ON "trans_unit_pegawai" ("tup_no_sk");
+CREATE INDEX IF NOT EXISTS "TUP_RJJABS_KODE" ON "trans_unit_pegawai" ("ref_jns_jabstruk_rjjabs_kode");
 
 -- Data exporting was unselected.
+;
+;
+;
+;
+;
 
-/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
-/*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
-/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
+ALTER TABLE "det_mst_kantong_labu_darah" ADD CONSTRAINT "DET_MST_KANTONG_LABU_DARAH_R01" FOREIGN KEY ("mst_kant_labu_darah_mkld_kd") REFERENCES "mst_kantong_labu_darah" ("mkld_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_dist_labu_darah_ekst" ADD CONSTRAINT "DET_TRANS_DIST_LABU_DARAH__R01" FOREIGN KEY ("tr_dist_labu_drh_ekst_tdlde_id") REFERENCES "trans_dist_labu_darah_ekst" ("tdlde_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_dist_labu_darah_ekst" ADD CONSTRAINT "DET_TRANS_DIST_LABU_DARAH__R03" FOREIGN KEY ("tr_krm_labu_drh_ekst_tklde_id") REFERENCES "trans_kirim_labu_darah_ekst" ("tklde_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_labu_darah" ADD CONSTRAINT "DET_TRANS_LABU_DARAH_R01" FOREIGN KEY ("trans_labu_darah_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_labu_darah" ADD CONSTRAINT "DET_TRANS_LABU_DARAH_R02" FOREIGN KEY ("tr_dist_labu_drh_tdld_id") REFERENCES "trans_distribusi_labu_darah" ("tdld_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_labu_darah" ADD CONSTRAINT "DET_TRANS_LABU_DARAH_R03" FOREIGN KEY ("trans_ply_pasien_tppas_id") REFERENCES "trans_pelayanan_pasien" ("tppas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_transfusi_uptd" ADD CONSTRAINT "DET_TRANS_TRANSFUSI_UPTD_R01" FOREIGN KEY ("trans_transfusi_uptd_ttu_id") REFERENCES "trans_transfusi_uptd" ("ttu_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_uji_gol_darah_uptd" ADD CONSTRAINT "DET_TRANS_UJI_GOL_DARAH_UP_R01" FOREIGN KEY ("tr_uji_gol_darah_uptd_tugdu_id") REFERENCES "trans_uji_golongan_darah_uptd" ("tugdu_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_uji_gol_darah_uptd" ADD CONSTRAINT "DET_TRANS_UJI_GOL_DARAH_UP_R02" FOREIGN KEY ("ref_grade_uji_goldar_rgugd_kd") REFERENCES "ref_grade_uji_golongan_darah" ("rgugd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_trans_uji_gol_darah_uptd" ADD CONSTRAINT "DET_TRANS_UJI_GOL_DARAH_UP_R03" FOREIGN KEY ("ref_uji_gol_dar_rugdu_kode") REFERENCES "ref_uji_golongan_darah_uptd" ("rugdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_labu_darah_uptd" ADD CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R01" FOREIGN KEY ("tr_krm_labu_drh_uptd_tkldu_id") REFERENCES "trans_kirim_labu_darah_uptd" ("tkldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_labu_darah_uptd" ADD CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R02" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_labu_darah_uptd" ADD CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R04" FOREIGN KEY ("ref_volume_labu_drh_rvlb_kd") REFERENCES "ref_volume_labu_darah" ("rvlb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_labu_darah_uptd" ADD CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R05" FOREIGN KEY ("ref_jns_kant_uptd_rjku_kode") REFERENCES "ref_jenis_kantong_uptd" ("rjku_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_labu_darah_uptd" ADD CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R07" FOREIGN KEY ("tr_trm_labu_drh_uptd_ttldu_id") REFERENCES "trans_terima_labu_darah_uptd" ("ttldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_labu_darah_uptd" ADD CONSTRAINT "DET_TR_KIRIM_LABU_DARAH_UP_R08" FOREIGN KEY ("ref_lok_proses_uptd_rlpu_kode") REFERENCES "ref_lokasi_proses_uptd" ("rlpu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_sample_uptd" ADD CONSTRAINT "DET_TR_KIRIM_SAMPLE_UPTD_R01" FOREIGN KEY ("tr_krm_labu_drh_uptd_tkldu_id") REFERENCES "trans_kirim_labu_darah_uptd" ("tkldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_sample_uptd" ADD CONSTRAINT "DET_TR_KIRIM_SAMPLE_UPTD_R03" FOREIGN KEY ("tr_trm_labu_drh_uptd_ttldu_id") REFERENCES "trans_terima_labu_darah_uptd" ("ttldu_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_kirim_sample_uptd" ADD CONSTRAINT "DET_TR_KIRIM_SAMPLE_UPTD_R04" FOREIGN KEY ("ref_lok_proses_uptd_rlpu_kode") REFERENCES "ref_lokasi_proses_uptd" ("rlpu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_uji_cocok_serasi_uptd" ADD CONSTRAINT "DET_TR_UJI_COCOK_SERASI_UP_R01" FOREIGN KEY ("tr_uji_cocok_serasi_tucru_id") REFERENCES "trans_uji_cocok_serasi_uptd" ("tucru_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_uji_cocok_serasi_uptd" ADD CONSTRAINT "DET_TR_UJI_COCOK_SERASI_UP_R02" FOREIGN KEY ("ref_uji_gol_dar_rugdu_kode") REFERENCES "ref_uji_golongan_darah_uptd" ("rugdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "det_tr_uji_cocok_serasi_uptd" ADD CONSTRAINT "DET_TR_UJI_COCOK_SERASI_UP_R03" FOREIGN KEY ("ref_grade_uji_serasi_rgus_kd") REFERENCES "ref_grade_uji_serasi" ("rgus_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "hist_trans_mutasi_labu_darah" ADD CONSTRAINT "HIST_TRANS_MUTASI_LABU_DAR_R02" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "hist_trans_mutasi_labu_darah" ADD CONSTRAINT "HIST_TRANS_MUTASI_LABU_DAR_R03" FOREIGN KEY ("mst_ruang_rs_msrrs_kode") REFERENCES "mst_ruang_rs" ("msrrs_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "hist_trans_mutasi_labu_darah" ADD CONSTRAINT "HIST_TRANS_MUTASI_LABU_DAR_R04" FOREIGN KEY ("ref_volume_labu_drh_rvlb_kd") REFERENCES "ref_volume_labu_darah" ("rvlb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "hist_ubah_mst_unit" ADD CONSTRAINT "HIST_UBAH_MST_UNIT_R01" FOREIGN KEY ("mst_unit_msu_kode_lama") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "hist_ubah_mst_unit" ADD CONSTRAINT "HIST_UBAH_MST_UNIT_R02" FOREIGN KEY ("mst_unit_msu_kode_baru") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "map_dokter_unit_instalasi" ADD CONSTRAINT "MAP_DOKTER_UNIT_INSTALASI_FK1" FOREIGN KEY ("mst_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_instansi_luar" ADD CONSTRAINT "MST_INSTANSI_LUAR_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_instansi_luar" ADD CONSTRAINT "MST_INSTANSI_LUAR_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_instansi_luar" ADD CONSTRAINT "MST_INSTANSI_LUAR_R03" FOREIGN KEY ("ref_negara_rne_kode") REFERENCES "ref_negara" ("rne_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_kamar_rawat" ADD CONSTRAINT "MST_KAMAR_RAWAT_REF_KELAS_FK" FOREIGN KEY ("ref_kelas_rlks_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_kamar_rawat" ADD CONSTRAINT "MST_RUANG_MRS_KODE_FK" FOREIGN KEY ("mst_ruang_msr_kode") REFERENCES "mst_ruang" ("msr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_kantong_labu_darah" ADD CONSTRAINT "MST_KANTONG_LABU_DARAH_R01" FOREIGN KEY ("mst_barang_mb_kode") REFERENCES "mst_barang" ("mb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_kantong_labu_darah" ADD CONSTRAINT "MST_KANTONG_LABU_DARAH_R03" FOREIGN KEY ("ref_antikog_labu_darah_rald_kd") REFERENCES "ref_antikogulan_labu_darah" ("rald_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_kantong_labu_darah" ADD CONSTRAINT "MST_KANTONG_LABU_DARAH_R04" FOREIGN KEY ("ref_jns_kant_uptd_rjku_kode") REFERENCES "ref_jenis_kantong_uptd" ("rjku_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_kelompok_donor_darah" ADD CONSTRAINT "MST_KELOMPOK_DONOR_DARAH_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_kelompok_donor_darah" ADD CONSTRAINT "MST_KELOMPOK_DONOR_DARAH_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_R04" FOREIGN KEY ("ref_kelurahan_rkl_kode") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_R05" FOREIGN KEY ("ref_propinsi_rpr_kode_ktp") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_R06" FOREIGN KEY ("ref_kotakab_rko_kode_ktp") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_R08" FOREIGN KEY ("ref_kelurahan_rkl_kode_ktp") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_REF_AGAMA_FK" FOREIGN KEY ("ref_agama_rag_kode") REFERENCES "ref_agama" ("rag_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_REF_GOLDAR_FK" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_REF_NEGARA_FK" FOREIGN KEY ("ref_negara_rne_kode") REFERENCES "ref_negara" ("rne_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FK" FOREIGN KEY ("ref_pekerjaan_rpk_kode") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FKV1" FOREIGN KEY ("ref_pekerjaan_rpk_kode_sutri") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FKV2" FOREIGN KEY ("ref_pekerjaan_rpk_kode_ayah") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pasien" ADD CONSTRAINT "MST_PASIEN_REF_PEKERJAAN_FKV3" FOREIGN KEY ("ref_pekerjaan_rpk_kode_ibu") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R01" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R02" FOREIGN KEY ("ref_negara_rne_kode") REFERENCES "ref_negara" ("rne_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R03" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R04" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R06" FOREIGN KEY ("ref_kelurahan_rkl_kode") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R07" FOREIGN KEY ("ref_pekerjaan_rpk_kode") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R08" FOREIGN KEY ("ref_agama_rag_kode") REFERENCES "ref_agama" ("rag_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_pendonor_darah" ADD CONSTRAINT "MST_PENDONOR_DARAH_R10" FOREIGN KEY ("ref_als_cekal_dnr_drh_racdd_kd") REFERENCES "ref_alasan_cekal_donor_darah" ("racdd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_produk_labu_darah" ADD CONSTRAINT "MST_PRODUK_LABU_DARAH_FK2" FOREIGN KEY ("mplabu_mpro_kode") REFERENCES "mst_produk" ("mpro_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_ruang" ADD CONSTRAINT "MST_RUANG_MST_SMF_FK" FOREIGN KEY ("mst_smf_msmf_kode") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_ruang" ADD CONSTRAINT "MST_RUANG_R01" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_ruang" ADD CONSTRAINT "MST_RUANG_R02" FOREIGN KEY ("mst_unit_inst_mins_kd_ref") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_ruang_rs" ADD CONSTRAINT "MST_RUANG_RS_R03" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_smf" ADD CONSTRAINT "MST_SMF_R01" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_tempat_cooler_barang_rs" ADD CONSTRAINT "MST_TEMPAT_COOLER_BARANG_RSR01" FOREIGN KEY ("mst_barang_mb_kode") REFERENCES "mst_barang" ("mb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_unit_instalasi" ADD CONSTRAINT "MINS_MSU_KODE_FK" FOREIGN KEY ("mins_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_uptd" ADD CONSTRAINT "MST_UPTD_R01" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "mst_uptd" ADD CONSTRAINT "MST_UPTD_R02" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "ref_kecamatan" ADD CONSTRAINT "REF_KECAMATAN_REF_KOTAKAB_FK" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "ref_kode_kunj_berulang" ADD CONSTRAINT "REF_KODE_KUNJ_BERULANG_R01" FOREIGN KEY ("mst_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "ref_status_labu_uptd" ADD CONSTRAINT "REF_STATUS_LABU_UPTD_R01" FOREIGN KEY ("rslu_userupdate") REFERENCES "mst_user" ("mu_userid") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "ref_uji_golongan_darah_uptd" ADD CONSTRAINT "REF_UJI_GOLONGAN_DARAH_UPTDR01" FOREIGN KEY ("ref_kat_uji_sampl_rkusu_kode") REFERENCES "ref_kategori_uji_sample_uptd" ("rkusu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "set_default_ruang_karantina" ADD CONSTRAINT "SET_DEFAULT_RUANG_KARANTINAR01" FOREIGN KEY ("mst_ruang_rs_msrrs_kode") REFERENCES "mst_ruang_rs" ("msrrs_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "set_printer_komp" ADD CONSTRAINT "SET_PRTR_ATO_RF_PRTR_FK" FOREIGN KEY ("ref_printer_rprint_kode") REFERENCES "ref_printer" ("rprint_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "set_printer_unit" ADD CONSTRAINT "SET_PRINTER_UNIT_R03" FOREIGN KEY ("ref_printer_rprint_kode") REFERENCES "ref_printer" ("rprint_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_agenda_uptd_mobile" ADD CONSTRAINT "TRANS_AGENDA_UPTD_MOBILE_R01" FOREIGN KEY ("mst_kel_donor_drh_mkdd_kd") REFERENCES "mst_kelompok_donor_darah" ("mkdd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ambil_wo_labu_darah" ADD CONSTRAINT "TRANS_AMBIL_WO_LABU_DARAH_R01" FOREIGN KEY ("trans_labu_darah_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_cara_bayar" ADD CONSTRAINT "TRANS_CARA_BAYAR_R01" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_cara_bayar" ADD CONSTRAINT "TRANS_CARA_BAYAR_R02" FOREIGN KEY ("ref_kelas_rkls_kode_hak") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_cara_bayar" ADD CONSTRAINT "TRANS_CR_BYR_REF_CR_BYR_FK" FOREIGN KEY ("ref_cr_byr_rcb_kode") REFERENCES "ref_cara_bayar" ("rcb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_cara_bayar" ADD CONSTRAINT "TRANS_CR_BYR_REF_KLS_FK" FOREIGN KEY ("ref_kelas_rkls_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_crossmatch_uptd" ADD CONSTRAINT "TRANS_CROSSMATCH_UPTD_R01" FOREIGN KEY ("mst_penrm_donor_mpdu_kode") REFERENCES "mst_penerima_donor_uptd" ("mpdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_crossmatch_uptd" ADD CONSTRAINT "TRANS_CROSSMATCH_UPTD_R02" FOREIGN KEY ("trans_labu_drh_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_crossmatch_uptd" ADD CONSTRAINT "TRANS_CROSSMATCH_UPTD_R03" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_crossmatch_uptd" ADD CONSTRAINT "TRANS_CROSSMATCH_UPTD_R04" FOREIGN KEY ("tr_smpl_pas_labu_drh_tspld_id") REFERENCES "trans_sample_pasien_labu_darah" ("tspld_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_det_notifikasi_sistem" ADD CONSTRAINT "TRANS_DET_NOTIFIKASI_SISTEMR01" FOREIGN KEY ("tr_notif_sys_tns_id") REFERENCES "trans_notifikasi_sistem" ("tns_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_distribusi_labu_darah" ADD CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR01" FOREIGN KEY ("ref_alasan_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_distribusi_labu_darah" ADD CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR02" FOREIGN KEY ("trans_ruang_rawat_trrwt_id") REFERENCES "trans_ruang_rawat" ("trrwt_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_distribusi_labu_darah" ADD CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR03" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_distribusi_labu_darah" ADD CONSTRAINT "TRANS_DISTRIBUSI_LABU_DARAHR04" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_dist_labu_darah_ekst" ADD CONSTRAINT "TRANS_DIST_LABU_DARAH_EKST_R02" FOREIGN KEY ("mst_tmp_cool_brg_rs_mtcbrs_kd") REFERENCES "mst_tempat_cooler_barang_rs" ("mtcbrs_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_isian_uptd" ADD CONSTRAINT "TRANS_ISIAN_UPTD_R02" FOREIGN KEY ("mst_kuis_uptd_mku_kode") REFERENCES "mst_kuisioner_uptd" ("mku_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kirim_labu_darah_ekst" ADD CONSTRAINT "TRANS_KIRIM_LABU_DARAH_EKSTR02" FOREIGN KEY ("mst_inst_luar_mil_kode") REFERENCES "mst_instansi_luar" ("mil_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kirim_labu_darah_ekst" ADD CONSTRAINT "TRANS_KIRIM_LABU_DARAH_EKSTR03" FOREIGN KEY ("ref_cara_bayar_rcb_kode") REFERENCES "ref_cara_bayar" ("rcb_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kunj_pasien" ADD CONSTRAINT "REF_ALASAN_FK" FOREIGN KEY ("ref_alsn_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kunj_pasien" ADD CONSTRAINT "TRANS_KUNJ_PASIEN_MST_SMF_FK" FOREIGN KEY ("mst_smf_msmf_kode") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kunj_pasien" ADD CONSTRAINT "TRANS_KUNJ_PASIEN_R02" FOREIGN KEY ("tkpas_id_utama") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kunj_pasien" ADD CONSTRAINT "TRANS_KUNJ_PASIEN_R04" FOREIGN KEY ("tkpas_smf_perujuk") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kunj_pasien" ADD CONSTRAINT "TRANS_KUNJ_PS_MST_UN_INS_FK" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kunj_pasien" ADD CONSTRAINT "TRANS_KUNJ_PS_MST_UN_INS_FKV2" FOREIGN KEY ("mst_unit_ins_mins_kode_perujuk") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_kunj_pasien" ADD CONSTRAINT "TRANS_KUNJ_PS_REF_KELAS_FK" FOREIGN KEY ("ref_kelas_rkls_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TLABUDRH_MST_PRODUK_FK" FOREIGN KEY ("mst_produk_mpro_kode") REFERENCES "mst_produk" ("mpro_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRANS_LABU_DARAH_R01" FOREIGN KEY ("mst_penrm_donor_mpdu_kode") REFERENCES "mst_penerima_donor_uptd" ("mpdu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRANS_LABU_DARAH_R13" FOREIGN KEY ("trans_kunj_pas_tkpas_id_pakai") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRANS_LABU_DARAH_R14" FOREIGN KEY ("tlabudrh_tppas_id_pakai") REFERENCES "trans_pelayanan_pasien" ("tppas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRANS_LABU_DARAH_R15" FOREIGN KEY ("ref_jns_indik_transf_rjit_kode") REFERENCES "ref_jenis_indikasi_transfusi" ("rjit_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRANS_LABU_DARAH_R16" FOREIGN KEY ("ref_goldar_rgd_kode_konf") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRN_LB_DRH_MST_UNT_INST_FK" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRN_LB_DRH_RF_ALSN_FK" FOREIGN KEY ("ref_alasan_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRN_LB_DRH_RF_GLDR_FK" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TRN_LB_DRH_TRN_RNG_RWT_FK" FOREIGN KEY ("trans_ruang_rawat_trrwt_id") REFERENCES "trans_ruang_rawat" ("trrwt_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_labu_darah" ADD CONSTRAINT "TR_LB_DR_TPPAS_ID_FK" FOREIGN KEY ("tlabudrh_tppas_id") REFERENCES "trans_pelayanan_pasien" ("tppas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_mr_vital_sign" ADD CONSTRAINT "TRANS_MR_VITAL_SIGN_R07" FOREIGN KEY ("trans_transfusi_uptd_ttu_id") REFERENCES "trans_transfusi_uptd" ("ttu_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_pelayanan_pasien" ADD CONSTRAINT "TRANS_PELAYANAN_PASIEN_R02" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_pelayanan_pasien" ADD CONSTRAINT "TRNS_PLYN_PSIEN_MST_PROD_FK" FOREIGN KEY ("mst_produk_mpro_kode") REFERENCES "mst_produk" ("mpro_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_pelayanan_pasien" ADD CONSTRAINT "TRNS_PLYN_PSIEN_REF_ALSN_FK" FOREIGN KEY ("ref_alasan_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_pelayanan_pasien" ADD CONSTRAINT "TRNS_PLYN_PSIN_MST_UNT_INST_FK" FOREIGN KEY ("mst_unit_instalasi_mins_kode") REFERENCES "mst_unit_instalasi" ("mins_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_penerimaan_darah_luar_rs" ADD CONSTRAINT "TRANS_PENERIMAAN_DARAH_LUA_R02" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_penerimaan_darah_luar_rs" ADD CONSTRAINT "TRANS_PENERIMAAN_DARAH_LUA_R04" FOREIGN KEY ("tpdlrs_rals_kode") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_registrasi_keluar" ADD CONSTRAINT "TRANS_REGISTRASI_KELUAR_R10" FOREIGN KEY ("ref_alasan_rals_kode_pulang") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "SYS_C0033534" FOREIGN KEY ("trans_kegiatan_uptd_tku_id") REFERENCES "trans_kegiatan_uptd" ("tku_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R01" FOREIGN KEY ("ref_agama_rag_kode") REFERENCES "ref_agama" ("rag_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R02" FOREIGN KEY ("ref_propinsi_rpr_kode") REFERENCES "ref_propinsi" ("rpr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R03" FOREIGN KEY ("ref_kotakab_rko_kode") REFERENCES "ref_kotakab" ("rko_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R04" FOREIGN KEY ("ref_kecamatan_rkc_kode") REFERENCES "ref_kecamatan" ("rkc_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R05" FOREIGN KEY ("ref_kelurahan_rkl_kode") REFERENCES "ref_kelurahan" ("rkl_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R06" FOREIGN KEY ("ref_pekerjaan_rpk_kode") REFERENCES "ref_pekerjaan" ("rpk_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R07" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_request_donor_darah" ADD CONSTRAINT "TRANS_REQUEST_DONOR_DARAH_R08" FOREIGN KEY ("trans_agenda_uptd_taum_id") REFERENCES "trans_agenda_uptd_mobile" ("taum_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ruang_rawat" ADD CONSTRAINT "TRANS_RUANG_RAWAT_R01" FOREIGN KEY ("trans_rrwt_asal") REFERENCES "trans_ruang_rawat" ("trrwt_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ruang_rawat" ADD CONSTRAINT "TRANS_RUANG_RAWAT_REF_KELAS_FK" FOREIGN KEY ("ref_kelas_rkls_kode") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ruang_rawat" ADD CONSTRAINT "TRANS_RUANG_RWT_MST_KMR_RWT_FK" FOREIGN KEY ("mst_kmr_rwt_mkrwt_kode") REFERENCES "mst_kamar_rawat" ("mkrwt_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ruang_rawat" ADD CONSTRAINT "TRANS_RUANG_RWT_MST_RUANG_FK" FOREIGN KEY ("mst_ruang_msr_kode") REFERENCES "mst_ruang" ("msr_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ruang_rawat" ADD CONSTRAINT "TRANS_RUANG_RWT_MST_SMF_FK" FOREIGN KEY ("mst_smf_msmf_kode") REFERENCES "mst_smf" ("msmf_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ruang_rawat" ADD CONSTRAINT "TRANS_RUANG_RWT_REF_ALASAN_FK" FOREIGN KEY ("ref_alasan_rals_kode_mut") REFERENCES "ref_alasan" ("rals_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_ruang_rawat" ADD CONSTRAINT "TRANS_RUANG_RWT_REF_KELAS_FK" FOREIGN KEY ("ref_kls_rlks_kode_titip") REFERENCES "ref_kelas" ("rkls_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_sample_pasien_labu_darah" ADD CONSTRAINT "TRANS_SAMPLE_PASIEN_LABU_D_R01" FOREIGN KEY ("trans_labu_drh_tlabudrh_id") REFERENCES "trans_labu_darah" ("tlabudrh_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_skrining_labu_darah" ADD CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R01" FOREIGN KEY ("ref_skrin_tes_drh_rstd_kode") REFERENCES "ref_skrining_tes_darah" ("rstd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_skrining_labu_darah" ADD CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R02" FOREIGN KEY ("ref_reag_skrin_drh_rrsd_kode") REFERENCES "ref_reagan_skrining_darah" ("rrsd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_skrining_labu_darah" ADD CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R03" FOREIGN KEY ("ref_alat_uptd_rau_kode") REFERENCES "ref_alat_uptd" ("rau_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_skrining_labu_darah" ADD CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R04" FOREIGN KEY ("ref_penangguhan_donor_rpd_kd") REFERENCES "ref_penangguhan_donor" ("rpd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_skrining_labu_darah" ADD CONSTRAINT "TRANS_SKRINING_LABU_DARAH_R05" FOREIGN KEY ("ref_als_cekal_dnr_drh_racdd_kd") REFERENCES "ref_alasan_cekal_donor_darah" ("racdd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_stop_hari_rawat" ADD CONSTRAINT "TRANS_STPHRRWT_TKPAS_ID_FK" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_transfusi_uptd" ADD CONSTRAINT "TRANS_TRANSFUSI_UPTD_R01" FOREIGN KEY ("trans_kunj_pasien_tkpas_id") REFERENCES "trans_kunj_pasien" ("tkpas_id") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_transfusi_uptd" ADD CONSTRAINT "TRANS_TRANSFUSI_UPTD_R02" FOREIGN KEY ("ttu_nomr") REFERENCES "mst_pasien" ("mpas_norm") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_transfusi_uptd" ADD CONSTRAINT "TRANS_TRANSFUSI_UPTD_R05" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode2") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_transfusi_uptd" ADD CONSTRAINT "TRANS_TRANSFUSI_UPTD_R06" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode3") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_transfusi_uptd" ADD CONSTRAINT "TRANS_TRANSFUSI_UPTD_R07" FOREIGN KEY ("ref_reak_transf_drh_rrtd_kode4") REFERENCES "ref_reaksi_transfusi_darah" ("rrtd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_uji_golongan_darah_uptd" ADD CONSTRAINT "TRANS_UJI_GOLONGAN_DARAH_U_R05" FOREIGN KEY ("ref_goldar_rgd_kode") REFERENCES "ref_goldar" ("rgd_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "trans_unit_pegawai" ADD CONSTRAINT "TRANS_UNIT_PEGAWAI_FK2" FOREIGN KEY ("mst_unit_msu_kode") REFERENCES "mst_unit" ("msu_kode") ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+
+-- Dumping structure for function public.add_months
+CREATE OR REPLACE FUNCTION "add_months"(p_date TIMESTAMP, p_months INTEGER) RETURNS TIMESTAMP AS $$
+    SELECT p_date + (p_months || ' months')::interval;
+$$ LANGUAGE sql;
+
+-- Dumping structure for function public.add_months
+CREATE OR REPLACE FUNCTION "add_months"(p_date DATE, p_months INTEGER) RETURNS DATE AS $$
+    SELECT (p_date + (p_months || ' months')::interval)::date;
+$$ LANGUAGE sql;
+
+-- Dumping structure for function public.f_cek_hak_akses_unit
+CREATE OR REPLACE FUNCTION "f_cek_hak_akses_unit"(p_msu_kode VARCHAR, p_user_id INTEGER) RETURNS INTEGER AS $$
+DECLARE
+    v_cnt_msu INTEGER;
+BEGIN
+    SELECT COUNT(COALESCE(u.mst_unit_msu_kode, ''))
+    INTO v_cnt_msu
+    FROM mst_user u
+    WHERE u.mu_userid = p_user_id
+      AND ('#' || u.mst_unit_msu_kode || '#') LIKE ('%#' || p_msu_kode || '#%');
+
+    IF v_cnt_msu > 0 THEN
+        RETURN 1;
+    END IF;
+
+    RETURN 0;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE NOTICE '%', SQLERRM;
+        RETURN 0;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Dumping structure for function public.f_get_noreg_dist_eks_uptd
+CREATE OR REPLACE FUNCTION "f_get_noreg_dist_eks_uptd"() RETURNS TEXT AS $$
+    SELECT
+        to_char(CURRENT_TIMESTAMP, 'YYMMDD') ||
+        lpad((
+            SELECT COUNT(tklde.tklde_id) + 1
+            FROM trans_kirim_labu_darah_ekst tklde
+            WHERE tklde.tklde_tanggal >= date_trunc('day', CURRENT_TIMESTAMP)
+                AND tklde.tklde_tanggal < date_trunc('day', CURRENT_TIMESTAMP) + INTERVAL '1 day'
+        )::text, 4, '0');
+$$ LANGUAGE sql;
+
+-- Dumping structure for function public.f_get_noreg_pencatatan_uptd
+CREATE OR REPLACE FUNCTION "f_get_noreg_pencatatan_uptd"() RETURNS TEXT AS $$
+    SELECT
+        to_char(CURRENT_TIMESTAMP, 'YYMMDD') ||
+        lpad((
+            SELECT COUNT(tdlde.tdlde_id) + 1
+            FROM trans_dist_labu_darah_ekst tdlde
+            WHERE tdlde.tdlde_tanggal >= date_trunc('day', CURRENT_TIMESTAMP)
+                AND tdlde.tdlde_tanggal < date_trunc('day', CURRENT_TIMESTAMP) + INTERVAL '1 day'
+        )::text, 4, '0');
+$$ LANGUAGE sql;
+
+-- Dumping structure for function public.f_get_no_box_barcode_uptd
+CREATE OR REPLACE FUNCTION "f_get_no_box_barcode_uptd"() RETURNS TEXT AS $$
+    SELECT
+        'THJ' ||
+        to_char(CURRENT_TIMESTAMP, 'YYMMDD') ||
+        lpad((
+            SELECT COUNT(tklde.tklde_id) + 1
+            FROM trans_kirim_labu_darah_ekst tklde
+            WHERE tklde.tklde_tanggal >= date_trunc('day', CURRENT_TIMESTAMP)
+                AND tklde.tklde_tanggal < date_trunc('day', CURRENT_TIMESTAMP) + INTERVAL '1 day'
+        )::text, 5, '0');
+$$ LANGUAGE sql;
+
+-- Dumping structure for function public.f_get_no_kartu_donor
+CREATE OR REPLACE FUNCTION "f_get_no_kartu_donor"() RETURNS TEXT AS $$
+DECLARE
+    sec INTEGER;
+    tahun TEXT;
+BEGIN
+    tahun := TO_CHAR(CURRENT_DATE, 'YYYY');
+
+    SELECT
+        COALESCE(
+            SUBSTRING(MAX(mpd_no_kartu) FROM 5 FOR 5)::INTEGER,
+            0
+        ) + 1
+    INTO sec
+    FROM mst_pendonor_darah
+    WHERE TO_CHAR(mpd_tgldaftar, 'YYYY') = tahun;
+
+    RETURN tahun || LPAD(sec::TEXT, 5, '0');
+END;
+$$ LANGUAGE plpgsql;
+
+-- Dumping structure for function public.f_get_no_labu_darah
+CREATE OR REPLACE FUNCTION "f_get_no_labu_darah"(prefjenisdarahkode VARCHAR, pparentbarcode VARCHAR, pparentistambahkantong VARCHAR) RETURNS VARCHAR AS $$
+DECLARE
+    noKunj INTEGER;
+    refJenisDarahKode VARCHAR(2);
+    noBarcodeFinal VARCHAR(10);
+BEGIN
+    IF prefjenisdarahkode IS NOT NULL THEN
+        refJenisDarahKode := RPAD(prefjenisdarahkode, 2, '0');
+    ELSE
+        refJenisDarahKode := '00';
+    END IF;
+
+    IF pparentbarcode IS NOT NULL THEN
+        IF pparentistambahkantong = '1' THEN
+            SELECT
+                SUBSTR(barcodeHead, 1, 9) ||
+                (CAST(SUBSTR(barcodeHead, 10, 1) AS INTEGER) + 1)::TEXT
+            INTO noBarcodeFinal
+            FROM (
+                SELECT MAX(tpld.tpld_kode_labu) AS barcodeHead
+                FROM trans_penerimaan_labu_darah tpld
+                WHERE tpld.tpld_status_labu IN ('1', '7')
+                  AND tpld.tpld_kode_labu LIKE '%' || SUBSTR(pparentbarcode, 1, 9) || '%'
+            ) q;
+        ELSE
+            SELECT SUBSTR(pparentbarcode, 1, 8) || refJenisDarahKode
+            INTO noBarcodeFinal;
+        END IF;
+    ELSE
+        SELECT
+            CAST(
+                SUBSTR(
+                    COALESCE(barcodeHead, TO_CHAR(CURRENT_DATE, 'YYMM') || '0000'),
+                    1, 8
+                ) AS INTEGER
+            ) + 1
+        INTO noKunj
+        FROM (
+            SELECT MAX(tpld.tpld_kode_labu) AS barcodeHead
+            FROM trans_penerimaan_labu_darah tpld
+            WHERE tpld.tpld_kode_labu LIKE TO_CHAR(CURRENT_DATE, 'YYMM') || '%'
+        ) q;
+
+        SELECT noKunj::TEXT || refJenisDarahKode
+        INTO noBarcodeFinal;
+    END IF;
+
+    RETURN noBarcodeFinal;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Dumping structure for function public.f_get_no_wo_labu
+CREATE OR REPLACE FUNCTION "f_get_no_wo_labu"() RETURNS VARCHAR AS $$
+DECLARE
+    max_wo VARCHAR(20);
+BEGIN
+    SELECT TO_CHAR(NOW(), 'YYYYMM') || LPAD(NEXTVAL('sc_no_wo_labu')::TEXT, 5, '0')
+    INTO max_wo;
+
+    RETURN max_wo;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Dumping structure for function public.lap_b1_donor
+CREATE OR REPLACE FUNCTION "lap_b1_donor"(tglreg1 TEXT, tglreg2 TEXT)
+RETURNS TABLE (
+    "USIA" TEXT,
+    "TOTALDONOR" BIGINT,
+    "LAKI" BIGINT,
+    "PEREMPUAN" BIGINT,
+    "LAIN" BIGINT,
+    "SUKARELA" BIGINT,
+    "PENGGANTI" BIGINT,
+    "SUKARELACEKALPERMANEN" BIGINT,
+    "PENGGANTICEKALPERMANEN" BIGINT,
+    "SUKARELACEKALSEMENTARA" BIGINT,
+    "PENGGANTICEKALSEMENTARA" BIGINT
+) AS $$
+    SELECT
+        xxx."USIA",
+        COUNT(xxx.mpd_no_kartu) AS "TOTALDONOR",
+        SUM(xxx."LAKI") AS "LAKI",
+        SUM(xxx."PEREMPUAN") AS "PEREMPUAN",
+        SUM(xxx."LAIN") AS "LAIN",
+        SUM(xxx."SUKARELA") AS "SUKARELA",
+        SUM(xxx."PENGGANTI") AS "PENGGANTI",
+        SUM(xxx."SUKARELACEKALPERMANEN") AS "SUKARELACEKALPERMANEN",
+        SUM(xxx."PENGGANTICEKALPERMANEN") AS "PENGGANTICEKALPERMANEN",
+        SUM(xxx."SUKARELACEKALSEMENTARA") AS "SUKARELACEKALSEMENTARA",
+        SUM(xxx."PENGGANTICEKALSEMENTARA") AS "PENGGANTICEKALSEMENTARA"
+    FROM
+    (
+        SELECT
+            mpd.mpd_no_kartu,
+            CASE
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) < 18 THEN '18THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 18 AND 24 THEN '18_24THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 25 AND 44 THEN '25_44THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 45 AND 59 THEN '45_59THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) >= 60 THEN '60THN'
+            END AS "USIA",
+            CASE WHEN mpd.mpd_gender = 'L' THEN 1 ELSE 0 END AS "LAKI",
+            CASE WHEN mpd.mpd_gender = 'P' THEN 1 ELSE 0 END AS "PEREMPUAN",
+            CASE WHEN mpd.mpd_gender NOT IN ('L', 'P') THEN 1 ELSE 0 END AS "LAIN",
+            CASE
+                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) LIKE '%1%' THEN 1
+                ELSE 0
+            END AS "SUKARELA",
+            CASE
+                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) NOT LIKE '%1%' THEN 1
+                ELSE 0
+            END AS "PENGGANTI",
+            CASE
+                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) LIKE '%1%'
+                     AND SUM(COALESCE(tsld.tsld_hasil::integer, 0)) > 0 THEN 1
+                ELSE 0
+            END AS "SUKARELACEKALPERMANEN",
+            CASE
+                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) NOT LIKE '%1%'
+                     AND SUM(COALESCE(tsld.tsld_hasil::integer, 0)) > 0 THEN 1
+                ELSE 0
+            END AS "PENGGANTICEKALPERMANEN",
+            CASE
+                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) LIKE '%1%'
+                     AND tmcp.tmcp_status_diterima = '0' THEN 1
+                ELSE 0
+            END AS "SUKARELACEKALSEMENTARA",
+            CASE
+                WHEN ('-' || STRING_AGG(tmcp.tmcp_jenis_donor::text, '-' ORDER BY tmcp.tmcp_jenis_donor)) NOT LIKE '%1%'
+                     AND tmcp.tmcp_status_diterima = '0' THEN 1
+                ELSE 0
+            END AS "PENGGANTICEKALSEMENTARA",
+            ROW_NUMBER() OVER (
+                PARTITION BY mpd.mpd_no_kartu
+                ORDER BY tmcp.tmcp_tgl_registrasi DESC
+            ) AS ordernumber
+        FROM mst_pendonor_darah mpd
+        JOIN trans_med_check_pendonor tmcp
+          ON tmcp.mst_pend_drh_mpd_no_kartu = mpd.mpd_no_kartu
+         AND COALESCE(tmcp.tmcp_isbatal, '0') = '0'
+        LEFT JOIN trans_penerimaan_labu_darah tpld
+          ON tpld.trans_med_checkup_tmcp_id = tmcp.tmcp_id
+         AND COALESCE(tpld.tpld_is_batal, '0') = '0'
+        LEFT JOIN trans_skrining_labu_darah tsld
+          ON tsld.tsld_kode_labu = tpld.tpld_kode_labu
+        LEFT JOIN ref_jenis_darah rjd
+          ON rjd.rjdrh_kode = tpld.ref_jenis_darah_rjdrh_kode
+        WHERE tmcp.tmcp_tgl_registrasi BETWEEN
+              to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+          AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+        GROUP BY
+            mpd.mpd_no_kartu,
+            mpd.mpd_tgl_lhr,
+            mpd.mpd_gender,
+            tmcp.tmcp_jenis_donor,
+            tmcp.tmcp_status_diterima,
+            tmcp.tmcp_tgl_registrasi
+    ) AS xxx
+    WHERE xxx.ordernumber = 1
+    GROUP BY xxx."USIA"
+    ORDER BY xxx."USIA";
+$$ LANGUAGE sql;
+
+-- Dumping structure for function public.lap_b2_donor
+CREATE OR REPLACE FUNCTION "lap_b2_donor"(tglreg1 TEXT, tglreg2 TEXT)
+RETURNS TABLE (
+    "USIA" TEXT,
+    "TOTALDONOR" BIGINT,
+    "OPOSBARU" BIGINT,
+    "ONEGBARU" BIGINT,
+    "APOSBARU" BIGINT,
+    "ANEGBARU" BIGINT,
+    "BPOSBARU" BIGINT,
+    "BNEGBARU" BIGINT,
+    "ABPOSBARU" BIGINT,
+    "ABNEGBARU" BIGINT,
+    "TDKTAHUPOSBARU" BIGINT,
+    "TDKTAHUNEGBARU" BIGINT,
+    "OPOS" BIGINT,
+    "ONEG" BIGINT,
+    "APOS" BIGINT,
+    "ANEG" BIGINT,
+    "BPOS" BIGINT,
+    "BNEG" BIGINT,
+    "ABPOS" BIGINT,
+    "ABNEG" BIGINT,
+    "TDKTAHUPOS" BIGINT,
+    "TDKTAHUNEG" BIGINT
+) AS $$
+    SELECT
+        xxx."USIA",
+        COUNT(xxx.mpd_no_kartu) AS "TOTALDONOR",
+        SUM(xxx."OPOSBARU") AS "OPOSBARU",
+        SUM(xxx."ONEGBARU") AS "ONEGBARU",
+        SUM(xxx."APOSBARU") AS "APOSBARU",
+        SUM(xxx."ANEGBARU") AS "ANEGBARU",
+        SUM(xxx."BPOSBARU") AS "BPOSBARU",
+        SUM(xxx."BNEGBARU") AS "BNEGBARU",
+        SUM(xxx."ABPOSBARU") AS "ABPOSBARU",
+        SUM(xxx."ABNEGBARU") AS "ABNEGBARU",
+        SUM(xxx."TDKTAHUPOSBARU") AS "TDKTAHUPOSBARU",
+        SUM(xxx."TDKTAHUNEGBARU") AS "TDKTAHUNEGBARU",
+        SUM(xxx."OPOS") AS "OPOS",
+        SUM(xxx."ONEG") AS "ONEG",
+        SUM(xxx."APOS") AS "APOS",
+        SUM(xxx."ANEG") AS "ANEG",
+        SUM(xxx."BPOS") AS "BPOS",
+        SUM(xxx."BNEG") AS "BNEG",
+        SUM(xxx."ABPOS") AS "ABPOS",
+        SUM(xxx."ABNEG") AS "ABNEG",
+        SUM(xxx."TDKTAHUPOS") AS "TDKTAHUPOS",
+        SUM(xxx."TDKTAHUNEG") AS "TDKTAHUNEG"
+    FROM
+    (
+        SELECT DISTINCT
+            mpd.mpd_no_kartu,
+            date_trunc('day', tmcp.tmcp_tgl_registrasi) AS tgl_reg,
+            CASE
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) < 18 THEN '18THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 18 AND 24 THEN '18_24THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 25 AND 44 THEN '25_44THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) BETWEEN 45 AND 59 THEN '45_59THN'
+                WHEN EXTRACT(YEAR FROM age(current_date, mpd.mpd_tgl_lhr)) >= 60 THEN '60THN'
+            END AS "USIA",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "OPOSBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "ONEGBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "APOSBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "ANEGBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BPOSBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BNEGBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABPOSBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABNEGBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUPOSBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                  AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUNEGBARU",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "OPOS",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '4' THEN 1 ELSE 0 END AS "ONEG",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "APOS",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '1' THEN 1 ELSE 0 END AS "ANEG",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BPOS",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '2' THEN 1 ELSE 0 END AS "BNEG",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABPOS",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '3' THEN 1 ELSE 0 END AS "ABNEG",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '1'
+                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUPOS",
+            CASE WHEN tmcp.tmcp_tgl_registrasi NOT BETWEEN to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+                                                      AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+                      AND COALESCE(tmcp.tmcp_rhesus, '1') = '2'
+                      AND tmcp.ref_goldar_rgd_kode = '5' THEN 1 ELSE 0 END AS "TDKTAHUNEG",
+            ROW_NUMBER() OVER (
+                PARTITION BY mpd.mpd_no_kartu
+                ORDER BY tmcp.tmcp_tgl_registrasi ASC
+            ) AS ordernumber
+        FROM mst_pendonor_darah mpd
+        JOIN trans_med_check_pendonor tmcp
+          ON tmcp.mst_pend_drh_mpd_no_kartu = mpd.mpd_no_kartu
+        WHERE tmcp.tmcp_tgl_registrasi BETWEEN
+              to_timestamp(tglreg1, 'DD-MM-YYYY HH24:MI')
+          AND to_timestamp(tglreg2, 'DD-MM-YYYY HH24:MI')
+          AND COALESCE(tmcp.tmcp_isbatal, '0') = '0'
+        GROUP BY
+            mpd.mpd_no_kartu,
+            mpd.mpd_tgl_lhr,
+            tmcp.tmcp_tgl_registrasi,
+            tmcp.tmcp_rhesus,
+            tmcp.ref_goldar_rgd_kode,
+            tmcp.tmcp_tgl_registrasi
+    ) AS xxx
+    WHERE xxx.ordernumber = 1
+    GROUP BY xxx."USIA"
+    ORDER BY xxx."USIA";
+$$ LANGUAGE sql;
+
+-- Dumping structure for function public.months_between
+CREATE OR REPLACE FUNCTION "months_between"(date1 TIMESTAMP, date2 TIMESTAMP) RETURNS NUMERIC AS $$
+DECLARE
+    years_diff INT;
+    months_diff INT;
+    days_diff INT;
+BEGIN
+    years_diff := EXTRACT(YEAR FROM age(date1, date2));
+    months_diff := EXTRACT(MONTH FROM age(date1, date2));
+    days_diff := EXTRACT(DAY FROM age(date1, date2));
+
+    RETURN (years_diff * 12 + months_diff) + (days_diff / 30.0);
+END;
+$$ LANGUAGE plpgsql;
+
+-- Dumping structure for function public.months_between
+CREATE OR REPLACE FUNCTION "months_between"(date1 DATE, date2 DATE) RETURNS NUMERIC AS $$
+DECLARE
+    years_diff INT;
+    months_diff INT;
+    days_diff INT;
+BEGIN
+    years_diff := EXTRACT(YEAR FROM age(date1, date2));
+    months_diff := EXTRACT(MONTH FROM age(date1, date2));
+    days_diff := EXTRACT(DAY FROM age(date1, date2));
+
+    RETURN (years_diff * 12 + months_diff) + (days_diff / 30.0);
+END;
+$$ LANGUAGE plpgsql;
+
+-- Dumping structure for function public.nvl
+CREATE OR REPLACE FUNCTION "nvl"(value1 anycompatible, value2 anycompatible) RETURNS anycompatible AS $$
+    SELECT COALESCE(value1, value2);
+$$ LANGUAGE sql IMMUTABLE;

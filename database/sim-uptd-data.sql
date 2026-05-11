@@ -1,17 +1,10 @@
--- --------------------------------------------------------
+﻿-- --------------------------------------------------------
 -- Host:                         10.100.254.58
 -- Server version:               PostgreSQL 17.4 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-5), 64-bit
 -- Server OS:                    
 -- HeidiSQL Version:             12.1.0.6537
 -- --------------------------------------------------------
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET NAMES  */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+SET session_replication_role = replica;
 
 -- Dumping structure for table public.map_dokter_unit_instalasi
 CREATE TABLE IF NOT EXISTS "map_dokter_unit_instalasi" (
@@ -29,7 +22,6 @@ CREATE TABLE IF NOT EXISTS "map_dokter_unit_instalasi" (
 );
 
 -- Dumping data for table public.map_dokter_unit_instalasi: 17.863 rows
-/*!40000 ALTER TABLE "map_dokter_unit_instalasi" DISABLE KEYS */;
 INSERT INTO "map_dokter_unit_instalasi" ("mdui_id", "mst_instalasi_mins_kode", "mst_pegawai_mpg_kode", "mdui_isaktif", "mdui_lastupdate", "mdui_userupdate", "mdui_jenis", "mdui_tgl_awal", "mdui_tgl_akhir") VALUES
 	(3922, '013501', '391', '1', '2019-12-19 11:30:20', 1322, '2', '2013-01-01 00:00:00', '2016-08-29 23:59:59'),
 	(123, '013601', '391', '1', '2019-12-19 11:30:20', 1322, '2', '2013-01-01 00:00:00', '2021-11-14 23:59:59'),
@@ -17896,7 +17888,6 @@ INSERT INTO "map_dokter_unit_instalasi" ("mdui_id", "mst_instalasi_mins_kode", "
 	(64765, '015701', '869', '1', '2025-08-29 11:03:19', 7762, '2', '2025-02-18 00:00:00', '2030-02-18 23:59:59'),
 	(64766, '02', '869', '1', '2025-08-29 11:03:19', 7762, '2', '2025-02-18 00:00:00', '2030-02-18 23:59:59'),
 	(64767, '0301', '869', '1', '2025-08-29 11:03:19', 7762, '2', '2025-02-18 00:00:00', '2030-02-18 23:59:59');
-/*!40000 ALTER TABLE "map_dokter_unit_instalasi" ENABLE KEYS */;
 
 -- Dumping structure for table public.map_formasi_dkt
 CREATE TABLE IF NOT EXISTS "map_formasi_dkt" (
@@ -17910,7 +17901,6 @@ CREATE TABLE IF NOT EXISTS "map_formasi_dkt" (
 );
 
 -- Dumping data for table public.map_formasi_dkt: 1.252 rows
-/*!40000 ALTER TABLE "map_formasi_dkt" DISABLE KEYS */;
 INSERT INTO "map_formasi_dkt" ("mfdr_id", "mfdr_isaktif", "mfdr_lastupdate", "mfdr_userupdate", "ref_formasi_tind_rftind_kode", "mst_pegawai_mpg_kode") VALUES
 	('313', '1', '2013-12-26 23:05:52', 42, '01', '194'),
 	('1', '1', '2013-12-27 05:05:53', 42, '01', '3'),
@@ -19164,7 +19154,6 @@ INSERT INTO "map_formasi_dkt" ("mfdr_id", "mfdr_isaktif", "mfdr_lastupdate", "mf
 	('1782', '0', '2025-08-21 15:38:20', 1499, 'DU', '2084'),
 	('7584', '1', '2025-08-28 09:24:30', 749, '03', '2273'),
 	('7722', '1', '2025-10-22 11:29:19', 5952, '13', '33364');
-/*!40000 ALTER TABLE "map_formasi_dkt" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_application
 CREATE TABLE IF NOT EXISTS "mst_application" (
@@ -19183,7 +19172,6 @@ CREATE TABLE IF NOT EXISTS "mst_application" (
 );
 
 -- Dumping data for table public.mst_application: 43 rows
-/*!40000 ALTER TABLE "mst_application" DISABLE KEYS */;
 INSERT INTO "mst_application" ("ma_id", "ma_nama", "ma_keterangan", "ma_lastupdate", "ma_userupdate", "ma_kode_warna", "ma_nama_folder", "ma_isaktif", "ma_urutan", "ma_server", "ma_jenis_aplikasi") VALUES
 	(8, 'ADMINISTRASI', 'Aplikasi Administrasi', '2013-05-22 03:10:00', 42, NULL, 'administrasi|master|referensi', '1', NULL, NULL, '1'),
 	(31, 'UPTD', 'Aplikasi UPTD (Unit Pelayanan Transfusi Darah)', '2016-11-17 09:48:10', 42, NULL, 'uptd', '1', NULL, NULL, '1'),
@@ -19228,7 +19216,6 @@ INSERT INTO "mst_application" ("ma_id", "ma_nama", "ma_keterangan", "ma_lastupda
 	(28, 'SIMETRIS ONLINE', 'SIMETRIS ONLINE', '2016-02-02 11:15:47', 42, NULL, 'simetris_online', '0', NULL, NULL, '2'),
 	(36, 'SIPMAS', 'SIPMAS', '2017-03-31 10:13:31', 42, NULL, 'e-online-online', '0', NULL, NULL, '2'),
 	(7, 'SUMBER DAYA MANUSIA', 'Aplikasi Sumber Daya Manusia', '2013-05-22 15:13:48', 42, NULL, 'sdm', '0', NULL, NULL, '1');
-/*!40000 ALTER TABLE "mst_application" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_group
 CREATE TABLE IF NOT EXISTS "mst_group" (
@@ -19250,7 +19237,6 @@ CREATE TABLE IF NOT EXISTS "mst_group" (
 );
 
 -- Dumping data for table public.mst_group: 678 rows
-/*!40000 ALTER TABLE "mst_group" DISABLE KEYS */;
 INSERT INTO "mst_group" ("mg_id", "mg_namegroup", "mg_ketgroup", "mg_lastupdate", "mg_userupdate", "mst_instalasi_mins_kode", "mg_is_instalasi_ply", "mst_application_ma_id", "mst_unit_msu_kode", "mst_instalasi_mins_kode_def", "mst_unit_msu_kode_def", "mst_modul_mm_id_default", "mg_is_allow_register") VALUES
 	(180, 'Pelayanan Instalasi Bedah Sentral', NULL, '2019-03-27 11:15:02', 744, '0401#040101#040102', '1', 3, NULL, NULL, NULL, NULL, '0'),
 	(185, 'Poliklinik Mata', 'Poliklinik Mata', '2025-03-26 15:03:44', 1322, '01#0101#010101#010102#0102#010201#010202#0103#010301#010302#010303#010304#0104#010401#0105#010501#010502#0106#010601#010602#0107#010701#0108#010801#0109#010901#010902#0110#011001#0111#011101#0112#011201#011202#0113#011301#0114#011401#0115#011501#0116#011601#011602#011603#011604#011605#0117#011701#0118#011801#0119#011901#0120#012001#0121#012101#0122#012201#0123#012301#0124#012401#012402#0125#012501#0126#012601#0127#012701#0128#012801#012802#012803#012804#0129#012901#0130#013001#0131#013101#0132#013201#013202#013203#013204#013205#013206#013207#013208#0133#013301#0134#013401#0135#013501#013502#0136#013601#0137#013701#0138#013801#0139#013901#0140#014001#0141#014101#0142#014201#0143#014301#0144#014401#014402#0145#014501#0146#014601#0147#014701#0148#014801#0149#014901#0150#015001#0151#015101#0152#015201#0153#015301#0154#015401#0155#015501#0157#015701#0158#015801#0159#015901#03#0301#030101#030102#030103#0302#030201#04#0401#040101#040102#040103#040104#040105#040106#040107#0402#040201#0403#040301#040302#040303#040304#040305#040306#040311#040307#040310#040309#040312#040308#0404#040401#040402#0405#040501#0406#040601#040602#0407#040701#040702#040703#040704#040705#0408#040801#040802#040803#040804#040805#040806#040807#040808#040809#040810#040811#040812#040813#040814#040815#040816#040817#040818#040819#040820#0409#040901#040902#0410#041001#0411#041101#041102#041103#041104#041105#041106#041107#041108#041109#041110#041111#041112#041113#041114#041115#041116#041117#041118#041119#041120#041121#041122#041123#041124#041125#041126#041127#041128#041129#041130#0412#041201#0413#041301#0414#041401#0415#041501#0416#041601#0417#0418#041801#0419#041901#0420#042001#0421#042101#042102#042103#042104#0422#042201#0424#042401#05#0501#050101', '1', 3, NULL, '010101', NULL, NULL, '0'),
@@ -19932,7 +19918,6 @@ Tanggal : 21 Oktober 2020', '2025-06-04 10:38:05', 1499, '01#0101#010101#010102#
 	(531, 'Kepala Ruang Rawat jantung', 'Kepala Ruang Rawat Jantung', '2025-10-23 13:43:51', 6569, '02#0202#020201#020202#020203#020204#020205#020206#020207#020208#020209#020210#0211#021101#021102#021103#021104#021105#021106#021107#021108#021109#021110#04#0418#041801#0419#041901#0421#042101#042102#042103#042104#03#0301#030101#030103#030102#0302#030201#0303#030301#01#0150#015001#0144#014402#014401#0142#014201#0126#012601#0153#015301#0114#011401#0156#015601#015602#0106#010601#010602#0111#011101#0152#015201#0133#013301#0115#011501#0109#010901#010902#010903#0158#015801#0102#010202#010201#0101#010101#010102#0140#014001#0107#010701#0113#011301#0139#013901#0136#013601#0137#013701#0135#013501#013502#0151#015101#0148#014801#014802#0159#015901#0121#012101#0110#011001#0132#013210#013201#013206#013204#013207#013209#013202#013203#013205#013208#0131#013101#0141#014101#0116#011602#011604#011605#011603#011601#0155#015501#0105#010502#010501#0145#014501#0157#015701#0129#012901#0130#013001#0154#015403#015401#015402#0147#014701#0149#014901#0128#012805#012803#012802#012801#012804#0118#011801#0146#014601#0123#012301#0112#011202#011201#011203#0119#011901#0103#010302#010301#010303#010304#0138#013801#0125#012501#0124#012401#012402#0117#011701#0143#014301#0127#012701#0108#010801#0134#013401#0122#012201#0120#012001#0104#010401', '1', 3, NULL, NULL, NULL, NULL, '0'),
 	(159, 'kasir IRD', 'kasir pembayaran IRD', '2025-10-27 09:38:36', 6569, '01#0101#010101#0102#010201#0103#010301#010302#010303#010304#0104#010401#0105#010501#0106#010601#0107#010701#0108#010801#0109#010901#0110#011001#0111#011101#0112#011201#0113#011301#0114#011401#0115#011501#0116#011601#011602#011603#011604#011605#0117#011701#0118#011801#0119#011901#0120#012001#0121#012101#0122#012201#0123#012301#0124#012401#012402#0125#012501#0126#012601#0127#012701#0128#012801#0129#012901#0130#013001#0131#013101#0132#013201#013202#013203#013204#013205#013206#013207#013208#013209#013210#0133#013301#0134#013401#0135#013501#013502#0136#013601#0137#013701#0138#013801#0139#013901#0140#014001#0141#014101#0142#014201#0143#014301#0144#014401#0145#014501#0146#014601#0147#014701#0148#014801#014802#0149#014901#0150#015001#0151#015101#0152#015201#0154#015401#0155#015501#0157#015701#0158#015801#0159#015901#02#0201#020101#020102#020103#020104#020105#020106#020107#020108#020109#020110#020111#020112#020113#020114#020115#020116#020117#020118#020119#020120#020121#020122#020123#020124#020125#020126#020127#020128#020129#020130#020131#020132#020133#020134#020135#020136#020137#020138#020139#020140#020308#020309#020310#020314#020315#020401#021501#0202#020201#020202#020203#020204#020205#020206#020207#020208#020209#020210#020211#020212#020213#020214#020215#020216#020217#020218#020219#020220#020221#021001#0203#020301#020302#020304#020305#020306#020307#020311#020312#020313#020316#020317#020318#0204#0205#020501#020502#020503#0206#020601#020602#0207#020701#020702#020704#020705#0208#020801#020802#020803#020804#020805#021003#0209#020703#020901#020902#020903#020904#020905#020906#020907#020908#020909#020910#0210#021002#0211#021101#021102#021103#021104#021105#021106#021107#021108#021109#021110#0212#021201#0213#0214#021401#0215#021301#021302#0216#021601#03#0301#030101#030102#030103#0302#030201#0303#030301#04#0401#040101#040102#040103#040104#040105#0402#040201#0403#040301#040302#040303#040304#040305#040306#040307#040308#040309#040310#040311#0404#040401#0405#040501#0406#040601#040602#0407#040701#040702#040703#0408#040801#0409#040901#040902#0410#041001#0411#041101#041102#041103#041104#041105#041106#041107#041108#041109#041110#041111#041112#041113#041114#041115#041116#041117#041118#041119#041120#041121#041122#0412#041201#0413#041301#0414#041401#0415#041501#0416#041601#0418#041801#0419#041901#0421#042104#0422#042201#05#0501#050101', '1', 5, NULL, '03', NULL, NULL, '0'),
 	(889, 'KREDENSIAL TIM FINALISASI', NULL, '2025-10-23 10:58:33', 748, NULL, '0', 7, NULL, NULL, NULL, NULL, '0');
-/*!40000 ALTER TABLE "mst_group" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_group_user
 CREATE TABLE IF NOT EXISTS "mst_group_user" (
@@ -19946,7 +19931,6 @@ CREATE TABLE IF NOT EXISTS "mst_group_user" (
 );
 
 -- Dumping data for table public.mst_group_user: 16.632 rows
-/*!40000 ALTER TABLE "mst_group_user" DISABLE KEYS */;
 INSERT INTO "mst_group_user" ("mst_grup_mg_id", "mst_user_mu_id", "mgu_isaktif", "mgu_lastupdate", "mgu_userupdate", "mgu_is_default") VALUES
 	(677, 5995, '1', '2024-09-04 11:20:11', 748, '1'),
 	(158, 2255, '1', '2024-09-02 09:04:37', 751, '1'),
@@ -36581,7 +36565,6 @@ INSERT INTO "mst_group_user" ("mst_grup_mg_id", "mst_user_mu_id", "mgu_isaktif",
 	(361, 11791, '1', '2025-10-29 09:23:23', 749, '1'),
 	(340, 11791, '1', '2025-10-29 09:23:23', 749, '0'),
 	(116, 11843, '1', '2026-01-31 11:52:54.265087', 1450, '1');
-/*!40000 ALTER TABLE "mst_group_user" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_kelompok_donor_darah
 CREATE TABLE IF NOT EXISTS "mst_kelompok_donor_darah" (
@@ -36604,7 +36587,6 @@ CREATE TABLE IF NOT EXISTS "mst_kelompok_donor_darah" (
 );
 
 -- Dumping data for table public.mst_kelompok_donor_darah: 41 rows
-/*!40000 ALTER TABLE "mst_kelompok_donor_darah" DISABLE KEYS */;
 INSERT INTO "mst_kelompok_donor_darah" ("mkdd_kode", "mkdd_jenis_kdd", "mkdd_nama", "mkdd_alamat", "mkdd_notelp", "mkdd_cp", "ref_propinsi_rpr_kode", "ref_kotakab_rko_kode", "mkdd_isaktif", "mkdd_lastupdate", "mkdd_userupdate", "mkdd_is_internal_rs") VALUES
 	('3', '1', 'Pendonor UPD RS Sardjito', 'UPTD RSUP Dr. Sardjito', '-', '-', '34', '3471', '1', '2025-08-09 08:19:23', 2510, '0'),
 	('4', '1', 'Pendonor Denpom IV/2 Yogyakarta', 'Denpom IV/2 Yogyakarta', '-', '-', '34', '3471', '0', '2025-08-09 09:51:40', 2510, '0'),
@@ -36647,7 +36629,6 @@ INSERT INTO "mst_kelompok_donor_darah" ("mkdd_kode", "mkdd_jenis_kdd", "mkdd_nam
 	('35', '1', 'Pendonor BBPOM DIY', 'Jl. Titi Bumi', '081578794547', 'nurlaela', '34', '3471', '0', '2025-09-27 17:13:46', 2510, '0'),
 	('40', '1', '12', 'bantul', '12', '12', '34', '3403', '0', '2025-11-07 11:05:54.172018', 6162, '0'),
 	('41', '1', 'aaaaa', 'aaaaaa bbbbbbb', 'aa', 'aa', '21', '1307', '1', '2026-01-28 09:53:45.726109', 1450, '0');
-/*!40000 ALTER TABLE "mst_kelompok_donor_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_modul
 CREATE TABLE IF NOT EXISTS "mst_modul" (
@@ -36668,7 +36649,6 @@ CREATE TABLE IF NOT EXISTS "mst_modul" (
 );
 
 -- Dumping data for table public.mst_modul: 1.449 rows
-/*!40000 ALTER TABLE "mst_modul" DISABLE KEYS */;
 INSERT INTO "mst_modul" ("mm_modulid", "mm_nama", "mm_label", "mm_keterangan", "mm_parent", "mm_ma_id", "mm_isaktif", "mm_lastupdate", "mm_userupdate", "mm_action", "mm_jenis_aplikasi", "mm_urutan", "mm_isallow_online", "mm_file_manual_aplikasi") VALUES
 	(409, 'REFERENSI NEGARA', 'REFERENSI NEGARA', 'REFERENSI NEGARA', 379, 8, '1', '2013-11-11 11:37:42', 42, '/referensi/ref_negara', '1', 14, '0', NULL),
 	(1600, 'INSTALASI GIZI', 'INSTALASI GIZI', 'INSTALASI GIZI', 1000, 11, '1', NULL, 42, NULL, '1', NULL, '0', NULL),
@@ -38120,7 +38100,6 @@ INSERT INTO "mst_modul" ("mm_modulid", "mm_nama", "mm_label", "mm_keterangan", "
 	(207, 'UBAH STATUS KUNJUNGAN PASIEN', 'UBAH STATUS KUNJUNGAN PASIEN', 'UBAH STATUS KUNJUNGAN PASIEN', 200, 8, '0', '2013-12-30 20:16:50', 42, '/administrasi/status_kunj_pasien', '1', 7, '0', NULL),
 	(209, 'SETTING PENGUMUMAN SISTEM', 'SETTING PENGUMUMAN SISTEM', 'SETTING PENGUMUMAN SISTEM', 200, 8, '0', '2014-01-09 22:15:25', 42, '/administrasi/infosystem', '1', 9, '1', NULL),
 	(514, 'MAPPING DOKTER HFIS', 'MAPPING DOKTER HFIS', 'MAPPING DOKTER HFIS', 500, 8, '0', '2018-10-25 08:50:55', 42, '/registrasi/mapping_dokter_hfis', '1', 13, '0', NULL);
-/*!40000 ALTER TABLE "mst_modul" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_privileges
 CREATE TABLE IF NOT EXISTS "mst_privileges" (
@@ -38132,7 +38111,6 @@ CREATE TABLE IF NOT EXISTS "mst_privileges" (
 );
 
 -- Dumping data for table public.mst_privileges: 1.302 rows
-/*!40000 ALTER TABLE "mst_privileges" DISABLE KEYS */;
 INSERT INTO "mst_privileges" ("mp_id", "mp_nama", "mst_modul_mm_id") VALUES
 	(184742, 'A UPTD-4800', 4800),
 	(184743, 'E UPTD-4800', 4800),
@@ -39436,7 +39414,6 @@ INSERT INTO "mst_privileges" ("mp_id", "mp_nama", "mst_modul_mm_id") VALUES
 	(591314, 'P MASTER DIAGNOSA KEPERAWATAN-100101', 100101),
 	(591315, 'O MASTER DIAGNOSA KEPERAWATAN-100101', 100101),
 	(591316, 'N MASTER DIAGNOSA KEPERAWATAN-100101', 100101);
-/*!40000 ALTER TABLE "mst_privileges" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_produk
 CREATE TABLE IF NOT EXISTS "mst_produk" (
@@ -39482,7 +39459,6 @@ CREATE TABLE IF NOT EXISTS "mst_produk" (
 );
 
 -- Dumping data for table public.mst_produk: 26.539 rows
-/*!40000 ALTER TABLE "mst_produk" DISABLE KEYS */;
 INSERT INTO "mst_produk" ("mpro_kode", "mpro_nama", "mpro_parent", "mpro_isaktif", "mpro_isgeneral", "mpro_lastupdate", "mpro_userupdate", "ref_kategori_ply_rkpl_kode", "mpro_isgroup", "ref_klas_tind_rktind_kode", "mpro_tipe_tind", "mpro_input_manual", "ref_frm_tnd_rftind_kd", "mpro_is_adjust_jsrs", "mpro_is_adjust_jsbhp", "mpro_is_adjust_jsalat", "mpro_is_adjust_jpoperator", "mpro_is_adjust_jpanesthesi", "mpro_is_adjust_jpparamedik", "ref_jns_tenagakerja_kd", "ref_waktu_tind_rwtind_kode", "mst_keg_logb_mkl_kode", "ref_komp_trf_ina_rktina_kode", "mpro_nama_en", "mst_prod_mpro_kd_remun_reg", "mst_prod_mpro_kod_remun_khu", "mpro_is_produk_remun", "mpro_kode_bridging_kemkes", "mpro_is_tind_paket", "mpro_label", "mpro_nama_bridging_kemkes", "mst_rs_mrs_id") VALUES
 	('01.22.224', 'Test Vestibular', '01.22', '1', NULL, NULL, 42, '1', '0', '0', '2', NULL, '01|03|09', '1', '1', '1', '1', '1', '1', NULL, '1', NULL, '01', NULL, NULL, NULL, '0', NULL, '0', NULL, NULL, NULL),
 	('01.22.225', 'Dimensia Trainning', '01.22', '1', NULL, NULL, 42, '1', '0', '0', '2', NULL, '01|03|09', '1', '1', '1', '1', '1', '1', NULL, '1', NULL, '01', NULL, NULL, NULL, '0', NULL, '0', NULL, NULL, NULL),
@@ -66070,7 +66046,6 @@ INSERT INTO "mst_produk" ("mpro_kode", "mpro_nama", "mpro_parent", "mpro_isaktif
 	('01.82.2938', 'KPTL-EKSISI KELOID + SKIN GRAFTING - KOMPLEK', '01.82', '1', NULL, '2024-11-04 16:00:00', 748, '1', '0', '0', '1', NULL, '01|02|09', '1', '1', '1', '1', '1', '1', NULL, '1', NULL, '01', NULL, NULL, NULL, '0', '10976', '0', NULL, 'EKSISI KELOID + SKIN GRAFTING - KOMPLEK', NULL),
 	('01.82.2939', 'KPTL-EKSISI KELOID + SKIN GRAFTING - REVISI DENGAN MULTIPLE Z PLAST', '01.82', '1', NULL, '2024-11-04 16:00:00', 748, '1', '0', '0', '1', NULL, '01|02|09', '1', '1', '1', '1', '1', '1', NULL, '1', NULL, '01', NULL, NULL, NULL, '0', '10977', '0', NULL, 'EKSISI KELOID + SKIN GRAFTING - REVISI DENGAN MULTIPLE Z PLAST', NULL),
 	('01.82.2940', 'KPTL-EKSISI KELOID + SKIN GRAFTING - REVISI DENGAN SIMPLE ADVANCEMENT', '01.82', '1', NULL, '2024-11-04 16:00:00', 748, '1', '0', '0', '1', NULL, '01|02|09', '1', '1', '1', '1', '1', '1', NULL, '1', NULL, '01', NULL, NULL, NULL, '0', '10978', '0', NULL, 'EKSISI KELOID + SKIN GRAFTING - REVISI DENGAN SIMPLE ADVANCEMENT', NULL);
-/*!40000 ALTER TABLE "mst_produk" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_produk_labu_darah
 CREATE TABLE IF NOT EXISTS "mst_produk_labu_darah" (
@@ -66086,7 +66061,6 @@ CREATE TABLE IF NOT EXISTS "mst_produk_labu_darah" (
 );
 
 -- Dumping data for table public.mst_produk_labu_darah: 26 rows
-/*!40000 ALTER TABLE "mst_produk_labu_darah" DISABLE KEYS */;
 INSERT INTO "mst_produk_labu_darah" ("mplabu_mpro_kode", "mplabu_is_detail", "mplabu_isaktif", "mplabu_lastupdate", "mplabu_userupdate", "mplabu_nourut", "ref_jenis_darah_rjdrh_kode") VALUES
 	('01.17', '0', '0', '2013-12-13 16:39:14', 42, NULL, NULL),
 	('01.17.001', '1', '1', '2013-12-13 16:39:14', 42, 1, '0'),
@@ -66114,7 +66088,6 @@ INSERT INTO "mst_produk_labu_darah" ("mplabu_mpro_kode", "mplabu_is_detail", "mp
 	('01.17.020', '1', '1', '2019-07-01 16:39:14', 42, 20, '9'),
 	('01.17.021', '1', '1', '2019-07-01 16:39:14', 42, 21, NULL),
 	('01.17.027', '0', '1', '2019-07-01 16:39:14', 42, 25, NULL);
-/*!40000 ALTER TABLE "mst_produk_labu_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_rs
 CREATE TABLE IF NOT EXISTS "mst_rs" (
@@ -66185,10 +66158,8 @@ CREATE TABLE IF NOT EXISTS "mst_rs" (
 );
 
 -- Dumping data for table public.mst_rs: 1 rows
-/*!40000 ALTER TABLE "mst_rs" DISABLE KEYS */;
 INSERT INTO "mst_rs" ("mrs_id", "mrs_kode", "mrs_nama", "mrs_alamat", "ref_kelurahan_rkl_kode", "mrs_telp1", "mrs_telp2", "mrs_fax1", "mrs_fax2", "mrs_email", "mrs_website", "mrs_sk_rs", "mrs_tgl_skrs", "mst_pegawai_mpg_kode", "mrs_sk_dir", "mrs_tgl_skdir", "ref_jenis_rs_rjrs_kode", "ref_kelas_rs_rkrs_kode", "mrs_jmlbed_vvip", "mrs_jmlbed_vip", "mrs_jmlbed_utama", "mrs_jmlbed_i", "mrs_jmlbed_ii", "mrs_jmlbed_iii", "mrs_jml_smf", "mrs_jml_instalasi", "mrs_isaktif", "mrs_lastupdate", "mrs_userupdate", "mrs_kota", "mrs_kota_lain", "mrs_file_logo", "mrs_kode_anggaran", "mrs_kode_unit_org", "mrs_nama_unit_org", "mrs_kode_institusi", "mrs_nama_institusi", "mrs_kode_lokasi_angg", "mrs_npwp", "mrs_kode_wilayah", "mrs_status_pengelolaan_aset", "mrs_kode_unit_aset", "mrs_kode_tarif_inacbg", "mrs_kode_surat", "mrs_label_rs", "mrs_nama_npwp", "mrs_jmlbed_igd", "ref_propinsi_rpr_kode", "ref_kotakab_rko_kode", "mrs_telp_humas", "mrs_sk_oleh", "mrs_sk_sifat", "mrs_sk_masa_berlaku", "mrs_nama_penyelenggara_rs", "mrs_luas_tanah", "mrs_luas_bangunan", "mrs_jmlbed_igd_cov", "mrs_id_induk", "mrs_is_id_rs_default") VALUES
 	(1, '1202R001', 'RSUP Dr Sardjito', 'Jl. Kesehatan No. 1 Sekip Yogyakarta', '3404060005', '+62-274-587333', '42', '+62-274-565639', '42', 'admin@sardjitohospital.co.id', 'http://www.sardjito.co.id', 'SK MenKes RS no. 126/Ka/B.VII/74', '1974-06-13 00:00:00', '25398', 'KP.03.03/MENKES/4833/2021', '2021-07-12 00:00:00', '002', NULL, '33', '76', '6', '75', '261', '250', '22', '52', '1', NULL, NULL, 'Yogyakarta', '3404015', 'logo_rs.png', '415582', '04', 'DIREKTORAT JENDERAL PELAYANAN KESEHATAN', '024', 'KEMENTERIAN KESEHATAN REPUBLIK INDONESIA', '04.02', '00.144.760.6.542.000', '0400', '1', '000', 'AP', 'D.XI', 'RUMAH SAKIT UMUM PUSAT Dr. SARDJITO', 'RUMAH SAKIT UMUM DR SARDJITO YOGYAKARTA DITJEN PELAYANAN KESEHATAN KEMENTRIAN KESEHATAN', 26, '34', '3404', '52', '52', '52', '52', NULL, 22.00, 22.00, 20, NULL, NULL);
-/*!40000 ALTER TABLE "mst_rs" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_ruang
 CREATE TABLE IF NOT EXISTS "mst_ruang" (
@@ -66233,7 +66204,6 @@ CREATE TABLE IF NOT EXISTS "mst_ruang" (
 );
 
 -- Dumping data for table public.mst_ruang: 324 rows
-/*!40000 ALTER TABLE "mst_ruang" DISABLE KEYS */;
 INSERT INTO "mst_ruang" ("msr_kode", "msr_nama", "msr_lantai", "msr_stat_rwtgab", "msr_isaktif", "msr_lastupdate", "msr_userupdate", "mst_ply_gedung_mpge_kode", "ref_fungsi_ruang_rfr_kode", "mst_unit_instalasi_mins_kode", "mst_pegawai_mpg_kode", "mst_smf_msmf_kode", "mst_unit_msu_kode", "msr_label", "mst_unit_inst_mins_kd_ref", "msr_is_via_reservasi", "msr_notelp", "msr_is_allow_fast_track", "msr_is_infeksius", "msr_is_allow_titip", "msr_is_airbone", "msr_jml_bed_sk", "msr_no_sk", "ref_jns_kmr_kemk_rjkk_kode", "msr_ip_komputer_eprens", "msr_id_ihs", "mst_rs_mrs_id") VALUES
 	('040105', 'R. Operasi OK IGD ', 2, '0', '0', '2013-01-01 00:00:00', 42, '4', '7', '040105', NULL, '4', NULL, 'ROGD', '040105', '0', NULL, '0', '0', '0', '0', NULL, NULL, NULL, NULL, NULL, NULL),
 	('020101', 'Anggrek 1 / THT (Bedah)', 0, '0', '1', '2013-06-26 14:43:24', 1325, '1', '1', '0201', '2265', '19', NULL, 'AGG1', '020101', '1', '504', '1', '0', '1', '0', 23, NULL, NULL, '10.4', 'e2d1c43e-e524-4242-bea9-e8bda7a23650', NULL),
@@ -66559,7 +66529,6 @@ INSERT INTO "mst_ruang" ("msr_kode", "msr_nama", "msr_lantai", "msr_stat_rwtgab"
 	('042402', 'R. Operasi PH KIA', 1, '0', '1', '2025-04-15 11:46:06', 744, '72', '4', '042402', NULL, '4', NULL, 'RPH1', '042402', '0', NULL, '0', '0', '0', '0', NULL, NULL, NULL, '10.122', NULL, NULL),
 	('020220', 'Anyelir 1', 6, '0', '1', '2025-08-18 09:44:27', 744, '72', '1', '0202', '1872', '1', '0370', 'ANY1', '020220', NULL, '1245', '1', '1', '1', '0', 17, NULL, NULL, '10.9', NULL, NULL),
 	('020221', 'Anyelir 2', 6, '0', '1', '2025-08-18 09:44:27', 744, '72', '1', '0202', '1872', '1', '0370', 'ANY2', '020221', NULL, '1621', '1', '1', '1', '0', 17, NULL, NULL, '10.9', NULL, NULL);
-/*!40000 ALTER TABLE "mst_ruang" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_ruang_rs
 CREATE TABLE IF NOT EXISTS "mst_ruang_rs" (
@@ -66597,7 +66566,6 @@ CREATE TABLE IF NOT EXISTS "mst_ruang_rs" (
 );
 
 -- Dumping data for table public.mst_ruang_rs: 3.481 rows
-/*!40000 ALTER TABLE "mst_ruang_rs" DISABLE KEYS */;
 INSERT INTO "mst_ruang_rs" ("msrrs_kode", "msrrs_nama", "msrrs_kode_invent", "mst_gedung_mpge_kode", "msrrs_lantai", "ref_fungsi_ruang_rfr_kode", "mst_unit_msu_kode", "mst_peg_mpg_kode_pj", "mst_peg_mpg_kode_kepala", "msrrs_isaktif", "msrrs_insertdate", "msrrs_userinsert", "msrrs_lastupdate", "msrrs_userupdate", "msrrs_parent", "msrrs_kapasitas", "msrrs_photo", "msrrs_ip_finger", "msrrs_panjang", "msrrs_lebar", "msrrs_tinggi", "msrrs_luas", "msrrs_kode_bagian", "mst_rs_mrs_id") VALUES
 	('8.D.1.2', 'R. Kepala Tim Kerja Pelaksanaan Keuangan', '17.B.1.01', '5', 0, '9', '0505', '282', '1651', '1', '2016-04-19 13:29:26', 42, '2025-09-04 08:40:56', 749, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '17.B.1.00-05', NULL),
 	('8.D.1.3', 'R. Staff Tim Kerja Pelaksanaan Keuangan', '17.B.1.02', '5', 0, '9', '0505', '282', '1651', '1', '2016-04-19 13:29:26', 42, '2025-09-04 08:41:13', 749, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '17.B.1.00-05', NULL),
@@ -70080,7 +70048,6 @@ INSERT INTO "mst_ruang_rs" ("msrrs_kode", "msrrs_nama", "msrrs_kode_invent", "ms
 	('38.1.1.04', 'R. File Lt 1 ICC', '38.1.1.04', '64', 1, '9', '0312', '350', '1655', '1', '2025-09-01 11:12:28', 749, '2025-09-01 11:12:28', 749, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '38.1.1.00-14', NULL),
 	('38.1.1.05', 'R. Persiapan/tunggu Linac Lt 1 ICC', '38.1.1.05', '64', 1, '8', '0312', '350', '1655', '1', '2025-09-01 11:12:28', 749, '2025-09-02 10:45:06', 749, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '38.1.1.00-14', NULL),
 	('38.1.1.06', 'R. Transfer Linac Lt 1 ICC', '38.1.1.06', '64', 1, '8', '0312', '350', '1655', '1', '2025-09-01 11:12:28', 749, '2025-09-02 10:45:15', 749, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '38.1.1.00-14', NULL);
-/*!40000 ALTER TABLE "mst_ruang_rs" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_setting_general
 CREATE TABLE IF NOT EXISTS "mst_setting_general" (
@@ -70095,7 +70062,6 @@ CREATE TABLE IF NOT EXISTS "mst_setting_general" (
 );
 
 -- Dumping data for table public.mst_setting_general: 168 rows
-/*!40000 ALTER TABLE "mst_setting_general" DISABLE KEYS */;
 INSERT INTO "mst_setting_general" ("msg_id", "msg_nama", "msg_value", "msg_lastupdate", "msg_userupdate", "msg_keterangan", "mst_rs_mrs_id") VALUES
 	(1, 'pembayaran_pelayanan_irj', 'diakhir', '2013-06-20 18:19:22', 42, NULL, NULL),
 	(2, 'input_diagnosa_akhir', 'ya', '2013-06-20 18:19:22', 42, NULL, NULL),
@@ -70297,7 +70263,6 @@ Mohon tidak membalas pesan ini', '2021-12-23 09:58:31', 42, NULL, NULL),
 	(157, 'is_nat_cut_off_pencatatan_eksternal_uptd', '0', '2026-01-29 10:25:47.258524', 6742, NULL, NULL),
 	(158, 'is_not_expired_cut_off_pencatatan_eksternal_uptd', '0', '2026-01-29 10:25:47.258524', 6742, NULL, NULL),
 	(159, 'tgl_cut_off_packing_eksternal_uptd', NULL, '2026-01-29 00:00:00', 6742, NULL, NULL);
-/*!40000 ALTER TABLE "mst_setting_general" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_smf
 CREATE TABLE IF NOT EXISTS "mst_smf" (
@@ -70322,7 +70287,6 @@ CREATE TABLE IF NOT EXISTS "mst_smf" (
 );
 
 -- Dumping data for table public.mst_smf: 29 rows
-/*!40000 ALTER TABLE "mst_smf" DISABLE KEYS */;
 INSERT INTO "mst_smf" ("msmf_kode", "msmf_nama", "msmf_deskripsi", "msmf_isaktif", "msmf_lastupdate", "msmf_userupdate", "msmf_nama_lain", "mst_unit_msu_kode", "mst_smf_msmf_kode_lain", "msmf_kode_ahs", "msmf_label", "msmf_no_kontak", "msmf_is_allow_emr_instr_cppt", "msmf_id_telegram", "msmf_parent", "msmf_status_remun") VALUES
 	('1', 'KSM Kes Anak', 'Kesehatan Anak', '1', '2013-11-01 15:33:11', 42, '0001', '0335', '24|13|22|4|3|20|9', '1', 'ANAK', '081224324515', '0', 1239126200, NULL, NULL),
 	('2', 'KSM Penyakit Dalam', 'Penyakit Dalam', '1', '2013-11-01 15:33:11', 42, '0003', '0337', '13|24|14|4|7|12|20|9', '2', 'UPD', '081357556675', '0', NULL, NULL, NULL),
@@ -70353,7 +70317,6 @@ INSERT INTO "mst_smf" ("msmf_kode", "msmf_nama", "msmf_deskripsi", "msmf_isaktif
 	('27', 'KSM Triage Umum', 'Triage Umum', '0', '2013-11-01 15:33:11', 42, '0000', '0353', NULL, NULL, NULL, NULL, '0', NULL, NULL, NULL),
 	('28', 'Instalasi Kesehatan Reproduksi', 'Instalasi Kesehatan Reproduksi', '0', '2013-11-01 15:33:11', 42, '0005', '0336', NULL, NULL, NULL, NULL, '0', NULL, NULL, NULL),
 	('29', 'KSM Kedokteran Keluarga Layanan Primer', 'Kedokteran Keluarga Layanan Primer', '1', '2023-06-13 16:27:52', 1499, NULL, '0354', NULL, NULL, 'KKLP', NULL, '0', NULL, NULL, NULL);
-/*!40000 ALTER TABLE "mst_smf" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_tab_utama
 CREATE TABLE IF NOT EXISTS "mst_tab_utama" (
@@ -70373,7 +70336,6 @@ CREATE TABLE IF NOT EXISTS "mst_tab_utama" (
 );
 
 -- Dumping data for table public.mst_tab_utama: -1 rows
-/*!40000 ALTER TABLE "mst_tab_utama" DISABLE KEYS */;
 INSERT INTO "mst_tab_utama" ("mtu_kode", "mtu_nama", "mst_modul_mm_id", "mtu_nourut", "mtu_isaktif", "mtu_lastupdate", "mtu_userupdate", "mtu_is_perlu_verif", "mtu_is_auto_input_log", "mst_keg_logb_mkl_kode", "mst_unit_inst_mins_kode", "ref_jns_tngkrj_rjktk_kode", "mst_smf_msmf_kode") VALUES
 	('00002', 'REKONSILIASI OBAT', 2002, 3, '1', '2014-06-10 10:27:43', 42, '1', '0', NULL, NULL, NULL, NULL),
 	('00003', 'PEMANTAUAN KHUSUS', 2002, 5, '1', '2014-06-10 10:27:43', 42, '1', '0', NULL, NULL, NULL, NULL),
@@ -70438,7 +70400,6 @@ INSERT INTO "mst_tab_utama" ("mtu_kode", "mtu_nama", "mst_modul_mm_id", "mtu_nou
 	('00064', 'TRANSFER PASIEN', 9804, 1, '0', '2023-05-03 16:38:41', 6732, '0', '0', NULL, NULL, '31|35|174', NULL),
 	('00065', 'Partograf', 9804, 1, '1', '2024-03-18 08:51:34', 1499, '0', '0', NULL, NULL, '31|115|27|116|117|118|35', NULL),
 	('00066', 'ALLOANAMNESIS', 9804, 1, '1', '2024-09-17 13:27:12', 358, '0', '0', NULL, NULL, NULL, NULL);
-/*!40000 ALTER TABLE "mst_tab_utama" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_tempat_cooler_barang_rs
 CREATE TABLE IF NOT EXISTS "mst_tempat_cooler_barang_rs" (
@@ -70460,7 +70421,6 @@ CREATE TABLE IF NOT EXISTS "mst_tempat_cooler_barang_rs" (
 );
 
 -- Dumping data for table public.mst_tempat_cooler_barang_rs: 15 rows
-/*!40000 ALTER TABLE "mst_tempat_cooler_barang_rs" DISABLE KEYS */;
 INSERT INTO "mst_tempat_cooler_barang_rs" ("mtcbrs_kode", "mtcbrs_label", "mtcbrs_nama", "mst_barang_mb_kode", "mtcbrs_peruntukan", "mtcbrs_jml_rak", "mtcbrs_isaktif", "mtcbrs_insertdate", "mtcbrs_userinsert", "mtcbrs_lastupdate", "mtcbrs_userupdate", "mtcbrs_nama_ruang", "mtcbrs_no_inventaris") VALUES
 	('8', 'PFF07', 'Ultra Freezer 07', NULL, '2', 4, '1', '2025-02-03 17:53:28', 2510, '2025-05-22 11:20:55', 2510, 'Ruang Freezer', 'UPTD-PF-07'),
 	('5', 'PFF12', 'Ultra Freezer 12', NULL, '2', 4, '1', '2025-02-01 14:24:40', 2510, '2025-06-20 15:34:24', 2501, 'Ruang Freezer', 'UPTD-PF-12'),
@@ -70477,7 +70437,6 @@ INSERT INTO "mst_tempat_cooler_barang_rs" ("mtcbrs_kode", "mtcbrs_label", "mtcbr
 	('9', 'PFF06', 'Ultra Freezer 06', NULL, '2', 4, '1', '2025-02-04 11:21:28', 2511, '2025-05-15 08:53:18', 2501, 'Ruang Freezer', 'UPTD-PF-06'),
 	('1', 'PFF08', 'Ultra Freezer 08', NULL, '2', 4, '1', '2025-01-30 08:35:27', 2510, '2026-01-26 09:08:38.333147', 6742, 'Ruang Freezer', 'UPTD-PF-08'),
 	('15', 'tes insert', 'tes insert', NULL, '2', 11, '0', '2026-01-26 10:38:22.606429', 6742, '2026-01-26 10:38:54.824729', 6742, 'tes insert', 'tes insert');
-/*!40000 ALTER TABLE "mst_tempat_cooler_barang_rs" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_unit
 CREATE TABLE IF NOT EXISTS "mst_unit" (
@@ -70517,7 +70476,6 @@ CREATE TABLE IF NOT EXISTS "mst_unit" (
 );
 
 -- Dumping data for table public.mst_unit: 510 rows
-/*!40000 ALTER TABLE "mst_unit" DISABLE KEYS */;
 INSERT INTO "mst_unit" ("msu_kode", "msu_nama", "msu_tglsk", "msu_alamat", "msu_telp", "msu_fax", "msu_website", "msu_email", "msu_parent", "msu_isaktif", "msu_lastupdate", "msu_userupdate", "mst_pegawai_mpg_kode", "msu_ext", "ref_jns_jb_str_rjjabs_kode", "msu_label_surat", "msu_kode_warna", "msu_is_default_terima_srt_rs", "msu_is_satker_penerima_surat", "ref_jn_jb_fng_rjjabf_kode", "msu_jenis_unit", "mst_pegawai_mpg_kode_sekdir", "msu_is_ttd_surat_keluar", "msu_loc_kode", "msu_label", "msu_id_ihs", "msu_area_mesin_presensi", "mst_pegawai_mpg_kode_tt_cuti", "msu_qrcode", "mst_rs_mrs_id", "msu_kode_bmn") VALUES
 	('04', 'Direktur Sdm, Pendidikan, Dan Penelitian', NULL, NULL, '515209', NULL, NULL, NULL, '01', '1', '2024-12-13 15:53:34', 4718, '18682', '201', '416', '2', NULL, '0', '0', NULL, '1', '3008', '1', NULL, 'Direktur Sumber Daya Manusia, Pendidikan, dan Penelitian', NULL, '1', '18682', NULL, NULL, NULL),
 	('06', 'Komite Medik', NULL, NULL, NULL, NULL, NULL, NULL, '01', '1', '2023-07-06 13:20:37', 5952, '2301', NULL, NULL, '12.1', NULL, '0', '0', '401', '2', NULL, '0', '10.22.1.41', 'KOMITE MEDIK', NULL, '1', '2301', NULL, NULL, NULL),
@@ -71029,7 +70987,6 @@ INSERT INTO "mst_unit" ("msu_kode", "msu_nama", "msu_tglsk", "msu_alamat", "msu_
 	('20', 'Unit Pelaksana Bisnis RS Kardiologi Emirates Indonesia', '2024-12-12 00:00:00', NULL, NULL, NULL, NULL, NULL, '01', '1', '2025-02-28 07:48:57', 1499, '12042', NULL, NULL, '13', NULL, '0', '0', NULL, '1', NULL, '0', NULL, 'Unit Pelaksana Bisnis RS Kardiologi Emirates Indonesia', NULL, '3', '32288', NULL, NULL, NULL),
 	('2001', 'Instalasi Pelayanan - RS KEI', '2024-12-12 00:00:00', NULL, NULL, NULL, NULL, NULL, '20', '1', '2025-01-19 10:12:28', 1499, NULL, NULL, NULL, '13.1', NULL, '0', '0', NULL, '3', NULL, '0', NULL, 'Instalasi Pelayanan', NULL, '3', NULL, NULL, NULL, NULL),
 	('2002', 'Instalasi Penunjang - RS KEI', '2024-12-12 00:00:00', NULL, NULL, NULL, NULL, NULL, '20', '1', '2025-02-27 11:21:29', 1499, '32288', NULL, NULL, '13.2', NULL, '0', '0', NULL, '3', NULL, '0', NULL, 'Instalasi Penunjang', NULL, '3', '32288', NULL, NULL, NULL);
-/*!40000 ALTER TABLE "mst_unit" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_unit_instalasi
 CREATE TABLE IF NOT EXISTS "mst_unit_instalasi" (
@@ -71097,7 +71054,6 @@ CREATE TABLE IF NOT EXISTS "mst_unit_instalasi" (
 );
 
 -- Dumping data for table public.mst_unit_instalasi: 555 rows
-/*!40000 ALTER TABLE "mst_unit_instalasi" DISABLE KEYS */;
 INSERT INTO "mst_unit_instalasi" ("mins_kode", "mins_nama", "mins_label", "mins_deskripsi", "mins_resetno", "mins_resetkwi", "mins_parent", "mins_level", "mins_isaktif", "mins_lastupdate", "mins_userupdate", "mins_jenis_instalasi", "mins_msu_kode", "mins_msmf_kode", "mins_backdate_reg", "mins_backdate_ply", "mins_backdate_byr", "mins_validate_byr", "mins_status_byr", "mins_status_bridging", "mins_backdate_rujukan", "set_gd_sgbrgm_kd_default", "ref_cara_bayar_rcb_kode_exc", "mins_resetkunj", "mins_max_backdate_ply", "mins_is_reservasi_non_umum", "mins_status_byr_otomatis", "mins_image", "mins_no_urut_tampil", "mins_is_pilih_dokter", "mins_jenis_shift", "mins_loc_kode", "mins_is_lihat_jadwal", "mins_is_dokter_tampil", "mins_max_regirj_with_reservasi", "mins_is_tampil_no_urut_rsv", "mins_is_transfer_tag_rujukan", "mins_status_ganti_dokter_rsv", "mins_nama_en", "mins_is_emr", "mst_pegawai_mpg_kode_pj", "mins_loc_kode_default", "mins_notelp_pic_pelayanan", "mins_kode_ahs", "mins_status_cetak_skdp", "mins_status_no_urut_tampil", "mins_is_tujuan_sisrute", "mins_ip_antrian", "mins_allow_reserv_by_produk", "mins_pola_hitung_remun", "mins_model_esign_dpjp", "mins_id_ihs", "mins_kelompok_jasa", "mins_qrcode", "mins_no_urut_mulai", "mst_rs_mrs_id", "mins_area_rs") VALUES
 	('020109', 'Cendana 3 / Bedah', 'CENDANA 3', 'Cendana 3 (B. Syaraf)', 'tahunan', 'tahunan', '0201', '3', '1', '2021-07-03 09:29:35', 358, NULL, '030609', NULL, '1', '1', '2', '1', '1', '1', NULL, NULL, NULL, 'tahunan', 1, '0', NULL, NULL, NULL, '0', NULL, '10.4.2.152|10.4.2.42|10.4.2.6|10.4.2.31', '0', NULL, 1, '0', '0', NULL, NULL, '0', NULL, '10.4.2.152', NULL, '020109', NULL, '1', '0', NULL, '0', '1', '1', NULL, NULL, NULL, NULL, NULL, '1'),
 	('020110', 'Cendana 4 / Bedah', 'CENDANA 4', 'Cendana 4 (Bedah)', 'tahunan', 'tahunan', '0201', '3', '1', '2025-08-20 10:24:43', 744, NULL, '030610', NULL, '1', '1', '2', '1', '1', '1', NULL, NULL, NULL, 'tahunan', 1, '0', NULL, NULL, NULL, '0', NULL, '10.4.2.153|10.4.2.124', '0', NULL, 1, '0', '0', NULL, NULL, '0', NULL, '10.4.2.153', NULL, '020110', NULL, '1', '0', NULL, '0', '1', '1', NULL, NULL, NULL, NULL, NULL, '1'),
@@ -71654,7 +71610,6 @@ INSERT INTO "mst_unit_instalasi" ("mins_kode", "mins_nama", "mins_label", "mins_
 	('020219', 'NICU KIAT', 'NICU KIAT', 'Nicu Kiat', 'tahunan', 'tahunan', '0202', '3', '1', '2024-11-09 09:30:00', 1325, NULL, '037009', NULL, '1', '1', '2', '1', '1', '1', NULL, NULL, NULL, 'tahunan', 1, '0', NULL, NULL, NULL, '0', NULL, '10.122.22.11|10.122.22.14', '0', NULL, 1, '0', '0', NULL, NULL, '0', NULL, NULL, NULL, '020219', NULL, '1', '1', NULL, '0', '1', '1', NULL, NULL, NULL, NULL, NULL, '1'),
 	('015403', 'Klinik Stemcell', 'STEMCELL', 'Klinik Stemcell', 'tahunan', 'tahunan', '0154', '3', '1', '2025-06-30 10:42:35', 744, NULL, '030539', NULL, '1', '1', '2', '1', '2', '1', NULL, NULL, '04.02|04.03|04.06|04.08', 'tahunan', 1, '0', '1', 'assets/img/poliklinik/wijaya_kusuma.png', 3, '1', '1', '10.23.1.14|10.23.1.150|10.23.1.12|10.23.1.36|10.23.1.151|10.13.1.9|10.13.1.6', '0', '0', 1, '1', '1', NULL, NULL, '1', '2278', '10.23.1.14', NULL, '015403', NULL, '3', '0', NULL, '0', '1', '1', '383296d6-1fa9-4885-b09f-86d9d641eebb', '1', NULL, 3, NULL, '1'),
 	('041146', 'GUDANG BGSI', 'GUDANG BGSI', 'GUDANG BGSI', 'tahunan', 'harian', '0411', '3', '1', '2025-09-17 12:23:34', 1499, NULL, '0322', NULL, '0', '1', '2', '1', '1', '1', NULL, NULL, NULL, 'tahunan', 1, '0', NULL, NULL, NULL, '0', NULL, NULL, '0', NULL, 1, '0', '0', NULL, NULL, '0', NULL, NULL, NULL, '041143', NULL, '1', '0', NULL, '0', '1', '1', NULL, NULL, NULL, NULL, NULL, '1');
-/*!40000 ALTER TABLE "mst_unit_instalasi" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_uptd
 CREATE TABLE IF NOT EXISTS "mst_uptd" (
@@ -71676,10 +71631,8 @@ CREATE TABLE IF NOT EXISTS "mst_uptd" (
 );
 
 -- Dumping data for table public.mst_uptd: 1 rows
-/*!40000 ALTER TABLE "mst_uptd" DISABLE KEYS */;
 INSERT INTO "mst_uptd" ("muptd_kode", "muptd_nama", "muptd_alamat", "muptd_notelp", "muptd_cp", "muptd_isaktif", "ref_propinsi_rpr_kode", "ref_kotakab_rko_kode", "muptd_lastupdate", "muptd_userupdate") VALUES
 	('1', 'UTD RSUP Dr. Sardjito', 'Jl. Kesehatan No. 1 Sekip', NULL, NULL, '1', '34', '3404', '2016-05-17 09:36:26', 823);
-/*!40000 ALTER TABLE "mst_uptd" ENABLE KEYS */;
 
 -- Dumping structure for table public.mst_user
 CREATE TABLE IF NOT EXISTS "mst_user" (
@@ -71714,7 +71667,6 @@ CREATE TABLE IF NOT EXISTS "mst_user" (
 );
 
 -- Dumping data for table public.mst_user: 11.525 rows
-/*!40000 ALTER TABLE "mst_user" DISABLE KEYS */;
 INSERT INTO "mst_user" ("mu_userid", "mu_username", "mu_password", "mu_namalengkap", "mst_group_mg_id", "mu_isaktif", "mu_islogin", "mu_lastupdate", "mu_userupdate", "mu_email", "mst_unit_msu_kode", "mst_peg_mpg_kode", "mu_confirm", "mst_peg_res_mpres_kode", "mu_is_resident", "mu_lastlogin", "mu_lastactivity", "mu_ip_login", "mu_is_allow_akses_luar", "mu_new_password", "mu_lastupdate_password", "mu_is_peneliti", "mu_no_identitas_peneliti", "mst_peg_mpg_kode_dpjp", "mst_ruang_periksa_mrp_kode") VALUES
 	(362, 'sumarwoto', '6329d984145f1c26d06fc6a77e36c85745d342cf', 'Sumarwoto', 262, '1', '1', '2014-02-22 19:57:21', 761, NULL, '032503', NULL, '0', NULL, '0', NULL, NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL),
 	(375, 'herut', 'f7c3bc1d808e04732adf679965ccc34ca7ae3441', 'Heru Triwibowo', 267, '1', '1', '2014-01-01 08:30:31', 1, NULL, '0404', '1950', '0', NULL, '0', '2018-09-04 15:58:14', '2018-09-05 14:52:53', '10.16.1.12', '0', NULL, NULL, NULL, NULL, NULL, NULL),
@@ -83246,7 +83198,6 @@ INSERT INTO "mst_user" ("mu_userid", "mu_username", "mu_password", "mu_namalengk
 	(1, 'sistem', '2d94e884e7f5e1d219f1324f0193323d23dcd1c9', 'Sistem', 116, '1', '1', '2019-06-12 09:02:21', 740, NULL, NULL, NULL, '0', NULL, '0', '2026-01-29 09:50:19.09845', '2020-07-13 11:11:47', '10.1.1.172', '0', '$2y$13$k9WKc6q.cBjTOz.gKEEf9eOfl7s1jtC8VLqcyWOfpE4COvY9WNmqe', '2023-08-16 14:32:56', NULL, NULL, NULL, NULL),
 	(11843, 'aaaaaa', '2d94e884e7f5e1d219f1324f0193323d23dcd1c9', 'aaaaaa', 116, '1', '1', '2026-01-31 11:52:54.265087', 1450, 'aaa@aaa.com', '', '10446', NULL, NULL, '0', '2026-01-31 11:53:14.206545', NULL, '127.0.0.1', '0', '$2y$13$cqbG8PFICPc/N1n04hCuP.hO30HOWtG36EKpRuce0bCHpW2MLDPIC', '2026-01-31 11:52:54.265087', NULL, NULL, NULL, NULL),
 	(1450, 'nanank', '2d94e884e7f5e1d219f1324f0193323d23dcd1c9', 'Nanang Haris Setiyawan', 116, '1', '0', '2016-02-23 11:30:03', 1450, NULL, '0212#021201#021202', '10446', '0', NULL, '0', '2026-04-30 15:00:24.943824', '2020-07-13 11:11:29', '127.0.0.1', '0', '$2y$13$k9WKc6q.cBjTOz.gKEEf9eOfl7s1jtC8VLqcyWOfpE4COvY9WNmqe', '2055-10-09 08:45:20', NULL, NULL, NULL, NULL);
-/*!40000 ALTER TABLE "mst_user" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_agama
 CREATE TABLE IF NOT EXISTS "ref_agama" (
@@ -83262,7 +83213,6 @@ CREATE TABLE IF NOT EXISTS "ref_agama" (
 );
 
 -- Dumping data for table public.ref_agama: 10 rows
-/*!40000 ALTER TABLE "ref_agama" DISABLE KEYS */;
 INSERT INTO "ref_agama" ("rag_kode", "rag_nama", "rag_nourut", "rag_isaktif", "rag_default", "rag_lastupdate", "rag_userupdate", "rag_kode_lain") VALUES
 	('1', 'ISLAM', 1, '1', '1', '2013-10-31 09:35:15', 42, NULL),
 	('2', 'KRISTEN', 2, '1', '0', '2013-10-31 09:35:15', 42, NULL),
@@ -83274,7 +83224,6 @@ INSERT INTO "ref_agama" ("rag_kode", "rag_nama", "rag_nourut", "rag_isaktif", "r
 	('8', 'KONG HU CU', 8, '1', NULL, '2013-10-31 09:35:15', 42, NULL),
 	('9', 'KEPERCAYAAN', 9, '1', NULL, '2023-08-02 09:46:08', 42, NULL),
 	('10', 'LAINNYA', 10, '1', NULL, '2023-11-20 08:38:37', 42, NULL);
-/*!40000 ALTER TABLE "ref_agama" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_alasan
 CREATE TABLE IF NOT EXISTS "ref_alasan" (
@@ -83288,7 +83237,6 @@ CREATE TABLE IF NOT EXISTS "ref_alasan" (
 );
 
 -- Dumping data for table public.ref_alasan: 108 rows
-/*!40000 ALTER TABLE "ref_alasan" DISABLE KEYS */;
 INSERT INTO "ref_alasan" ("rals_kode", "rals_nama", "rals_isaktif", "rals_lastupdate", "rals_userupdate", "rals_rjtrans_kode") VALUES
 	('01', 'Kesalahan Entry', '1', '2013-12-13 10:00:19', 42, '01'),
 	('02', 'Atas Permintaan Pasien', '1', '2013-12-13 10:02:31', 42, '01'),
@@ -83398,7 +83346,6 @@ INSERT INTO "ref_alasan" ("rals_kode", "rals_nama", "rals_isaktif", "rals_lastup
 	('105', 'Diambil Keluarga', '1', '2024-11-06 09:46:35', 41, '22'),
 	('106', 'Pulang Paksa', '1', '2024-11-06 09:46:35', 41, '22'),
 	('107', 'Kremasi Massal', '1', '2024-11-06 09:46:35', 41, '22');
-/*!40000 ALTER TABLE "ref_alasan" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_alasan_cekal_donor_darah
 CREATE TABLE IF NOT EXISTS "ref_alasan_cekal_donor_darah" (
@@ -83413,7 +83360,6 @@ CREATE TABLE IF NOT EXISTS "ref_alasan_cekal_donor_darah" (
 );
 
 -- Dumping data for table public.ref_alasan_cekal_donor_darah: 51 rows
-/*!40000 ALTER TABLE "ref_alasan_cekal_donor_darah" DISABLE KEYS */;
 INSERT INTO "ref_alasan_cekal_donor_darah" ("racdd_kode", "racdd_nama", "racdd_is_cekal_permanen", "racdd_lama_cekal", "racdd_isaktif", "racdd_lastupdate", "racdd_userupdate") VALUES
 	('1', 'Anafilaksis', '1', 0, '1', '2024-11-26 08:57:29', 748),
 	('2', 'CJD (Creutzfeldt-Jakob Disease)/ vCJD (Variant Creutzfeldt-Jakob Disease)', '1', 0, '1', '2024-11-26 08:58:30', 748),
@@ -83466,7 +83412,6 @@ INSERT INTO "ref_alasan_cekal_donor_darah" ("racdd_kode", "racdd_nama", "racdd_i
 	('50', 'Kurang tidur/istirahat', '0', 1, '1', '2024-11-26 08:58:30', 748),
 	('51', 'Lainnya', '0', 0, '1', '2024-11-26 08:58:39', 748),
 	('27', 'Memiliki tato/tindik badan/akupuntur (bekam/fashdu)/tertusuk jarum medis/kecelakaan inokulasi', '0', 365, '1', '2025-08-20 10:08:25', 823);
-/*!40000 ALTER TABLE "ref_alasan_cekal_donor_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_alat_uptd
 CREATE TABLE IF NOT EXISTS "ref_alat_uptd" (
@@ -83480,13 +83425,11 @@ CREATE TABLE IF NOT EXISTS "ref_alat_uptd" (
 );
 
 -- Dumping data for table public.ref_alat_uptd: 4 rows
-/*!40000 ALTER TABLE "ref_alat_uptd" DISABLE KEYS */;
 INSERT INTO "ref_alat_uptd" ("rau_kode", "rau_nama", "rau_isaktif", "rau_lastupdate", "rau_userupdate", "rau_tipe") VALUES
 	('01', 'Architect i2000SR', '0', '2021-03-10 10:11:26', 42, '1'),
 	('03', 'QWALYS 3', '1', '2021-04-05 11:59:09', 42, '3'),
 	('02', 'Procleix Panther System', '1', '2021-03-15 10:31:35', 42, '2'),
 	('04', 'Alinity i', '1', '2024-05-27 09:33:49', 42, '1');
-/*!40000 ALTER TABLE "ref_alat_uptd" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_antikogulan_labu_darah
 CREATE TABLE IF NOT EXISTS "ref_antikogulan_labu_darah" (
@@ -83499,14 +83442,12 @@ CREATE TABLE IF NOT EXISTS "ref_antikogulan_labu_darah" (
 );
 
 -- Dumping data for table public.ref_antikogulan_labu_darah: 5 rows
-/*!40000 ALTER TABLE "ref_antikogulan_labu_darah" DISABLE KEYS */;
 INSERT INTO "ref_antikogulan_labu_darah" ("rald_kode", "rald_nama", "rald_isaktif", "rald_lastupdate", "rald_userupdate") VALUES
 	('1', 'CPDA-1', '1', '2025-04-25 08:55:13', 6742),
 	('2', 'ACD-A', '1', '2025-04-25 08:55:13', 6742),
 	('3', 'CPD', '1', '2025-04-25 08:55:13', 6742),
 	('4', 'CP2D', '1', '2025-04-25 08:55:13', 6742),
 	('5', 'Sodium Citrate (4%)', '1', '2025-04-25 08:55:13', 6742);
-/*!40000 ALTER TABLE "ref_antikogulan_labu_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_bahasa
 CREATE TABLE IF NOT EXISTS "ref_bahasa" (
@@ -83519,8 +83460,6 @@ CREATE TABLE IF NOT EXISTS "ref_bahasa" (
 );
 
 -- Dumping data for table public.ref_bahasa: 0 rows
-/*!40000 ALTER TABLE "ref_bahasa" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_bahasa" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_cara_bayar
 CREATE TABLE IF NOT EXISTS "ref_cara_bayar" (
@@ -83555,7 +83494,6 @@ CREATE TABLE IF NOT EXISTS "ref_cara_bayar" (
 );
 
 -- Dumping data for table public.ref_cara_bayar: 1.492 rows
-/*!40000 ALTER TABLE "ref_cara_bayar" DISABLE KEYS */;
 INSERT INTO "ref_cara_bayar" ("rcb_kode", "rcb_nama", "rcb_group", "rcb_parent", "rcb_level", "rcb_isaktif", "rcb_lastupdate", "rcb_userupdate", "rcb_allow_titip", "rcb_rsr_kode", "rcb_status_diakui", "rcb_status_hitung", "rcb_tipe_jaminan", "rcb_maks_titip", "rcb_transfer_bayi", "rcb_no_urut", "rcb_is_gabung_tag", "rcb_kode_mapping", "rcb_is_tampil_apm", "rcb_status_jenis_pembayaran", "rcb_nama_en", "rcb_jenis_reservasi", "rcb_is_allow_reservasi", "rcb_tgl_awal", "rcb_tgl_akhir", "rcb_jenis_penjamin", "rcb_penjamin") VALUES
 	('05.C4.01', 'DKB Persero, PT', '3', '05.C4', '3', '0', '2013-11-23 15:15:27', 42, NULL, NULL, NULL, NULL, '2', NULL, NULL, NULL, '0', '0512101', '0', '1', NULL, '2', '1', NULL, NULL, 'asuransi_tambahan', '1'),
 	('05.C5.01', 'Lembaga Perlindungan Saksi dan Korban', '3', '05.C5', '3', '1', '2024-06-24 13:26:10', 42, NULL, NULL, NULL, NULL, '2', NULL, NULL, NULL, '0', '0512201', '0', '1', NULL, '2', '1', '2020-12-14 00:00:00', '2025-12-13 23:59:59', 'asuransi_tambahan', '2'),
@@ -85049,7 +84987,6 @@ INSERT INTO "ref_cara_bayar" ("rcb_kode", "rcb_nama", "rcb_group", "rcb_parent",
 	('06.99', 'Penelitian TBC dr. Rina Triasih, M.Med(Paed),PhD,Sp.A(K)', '3', '06', '2', '1', '2025-09-17 08:05:42', 749, NULL, NULL, '0', '0', NULL, NULL, NULL, NULL, '0', '8814012', '0', '1', NULL, '0', '0', '2025-09-17 00:00:00', '2050-12-31 23:59:59', NULL, NULL),
 	('06.99.01', 'Penelitian TBC dr. Rina Triasih, M.Med(Paed),PhD,Sp.A(K)', '3', '06.99', '3', '1', '2025-09-17 08:05:42', 749, NULL, NULL, '1', '1', '2', NULL, NULL, NULL, '0', '881401201', '0', '1', NULL, '0', '1', '2025-09-17 00:00:00', '2050-12-31 23:59:59', NULL, NULL),
 	('05.Y7.13', 'PT Allais Tur Manajemen', '3', '05.Y7', '3', '1', '2025-09-19 10:20:25', 749, NULL, NULL, NULL, NULL, '2', NULL, NULL, NULL, '0', '0503401', '0', '1', NULL, '2', '1', '2025-09-01 10:20:25', '2027-08-01 23:59:59', 'asuransi_tambahan', '1');
-/*!40000 ALTER TABLE "ref_cara_bayar" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_cetak_dok
 CREATE TABLE IF NOT EXISTS "ref_cetak_dok" (
@@ -85064,8 +85001,6 @@ CREATE TABLE IF NOT EXISTS "ref_cetak_dok" (
 );
 
 -- Dumping data for table public.ref_cetak_dok: 0 rows
-/*!40000 ALTER TABLE "ref_cetak_dok" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_cetak_dok" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_formasi_tindakan
 CREATE TABLE IF NOT EXISTS "ref_formasi_tindakan" (
@@ -85090,7 +85025,6 @@ CREATE TABLE IF NOT EXISTS "ref_formasi_tindakan" (
 );
 
 -- Dumping data for table public.ref_formasi_tindakan: 50 rows
-/*!40000 ALTER TABLE "ref_formasi_tindakan" DISABLE KEYS */;
 INSERT INTO "ref_formasi_tindakan" ("rftind_kode", "rftind_nama", "rftind_jasa", "rftind_is_ply", "rftind_jenis_ply", "rftind_isaktif", "rftind_lastupdate", "rftind_userupdate", "rftind_bagian", "rftind_is_dokter", "rftind_is_residen", "ref_jns_tngkrj_rjktk_kode", "rftind_is_billing", "rftind_is_supervisi_dokter", "rftind_is_tim_operasi", "rftind_status_assign_emr_cppt") VALUES
 	('09', 'Dokter Resident', 0, '1', '1', '1', '2013-01-01 00:00:00', 42, '0', '1', '1', '01|03|32', '1', '1', '0', '0'),
 	('K2', 'Kelompok Ans', 0, '0', '3', '1', '2013-01-01 00:00:00', 42, '0', NULL, NULL, NULL, '1', '0', '0', '0'),
@@ -85142,7 +85076,6 @@ INSERT INTO "ref_formasi_tindakan" ("rftind_kode", "rftind_nama", "rftind_jasa",
 	('FM', 'Fisika Medik', 0, '0', '1', '1', '2018-10-01 10:15:24', 42, '1', NULL, NULL, '36|37', '0', '0', '0', '0'),
 	('27', 'Terapis', 0, '1', '1', '1', '2025-01-23 09:26:30', 1499, '1', NULL, NULL, '190', '1', '0', '0', '0'),
 	('26', 'Beautician', 0, '1', '1', '1', '2024-01-29 13:34:56', 748, '1', NULL, NULL, '05', '1', '0', '0', '0');
-/*!40000 ALTER TABLE "ref_formasi_tindakan" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_goldar
 CREATE TABLE IF NOT EXISTS "ref_goldar" (
@@ -85158,7 +85091,6 @@ CREATE TABLE IF NOT EXISTS "ref_goldar" (
 );
 
 -- Dumping data for table public.ref_goldar: 6 rows
-/*!40000 ALTER TABLE "ref_goldar" DISABLE KEYS */;
 INSERT INTO "ref_goldar" ("rgd_kode", "rgd_nama", "rgd_nourut", "rgd_isaktif", "rgd_default", "rgd_lastupdate", "rgd_userupdate", "rgd_kode_warna") VALUES
 	('5', 'TIDAK TAHU', 5, '1', NULL, '2013-08-23 14:44:44', 42, NULL),
 	('1', 'A', 1, '1', NULL, '2013-08-23 14:44:44', 42, '#efe708'),
@@ -85166,7 +85098,6 @@ INSERT INTO "ref_goldar" ("rgd_kode", "rgd_nama", "rgd_nourut", "rgd_isaktif", "
 	('3', 'AB', 3, '1', NULL, '2013-08-23 14:44:44', 42, '#ffffff'),
 	('4', 'O', 4, '1', '1', '2013-08-23 14:44:44', 42, '#2c70ea'),
 	('0', 'DISKREPANSI/TIDAK COCOK', 6, '1', NULL, '2021-04-08 11:11:16', 42, NULL);
-/*!40000 ALTER TABLE "ref_goldar" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_grade_uji_golongan_darah
 CREATE TABLE IF NOT EXISTS "ref_grade_uji_golongan_darah" (
@@ -85180,14 +85111,12 @@ CREATE TABLE IF NOT EXISTS "ref_grade_uji_golongan_darah" (
 );
 
 -- Dumping data for table public.ref_grade_uji_golongan_darah: 5 rows
-/*!40000 ALTER TABLE "ref_grade_uji_golongan_darah" DISABLE KEYS */;
 INSERT INTO "ref_grade_uji_golongan_darah" ("rgugd_kode", "rgugd_nama", "rgugd_urutan", "rgugd_isaktif", "rgugd_lastupdate", "rgugd_userupdate") VALUES
 	('01', '1+', 1, '1', '2016-12-29 14:34:36', 42),
 	('02', '2+', 2, '1', '2016-12-29 14:34:51', 42),
 	('03', '3+', 3, '1', '2016-12-29 14:35:20', 42),
 	('04', '4+', 4, '1', '2016-12-29 14:35:20', 42),
 	('05', 'Negatif', 5, '1', '2016-12-29 14:35:20', 42);
-/*!40000 ALTER TABLE "ref_grade_uji_golongan_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_grade_uji_serasi
 CREATE TABLE IF NOT EXISTS "ref_grade_uji_serasi" (
@@ -85201,7 +85130,6 @@ CREATE TABLE IF NOT EXISTS "ref_grade_uji_serasi" (
 );
 
 -- Dumping data for table public.ref_grade_uji_serasi: 7 rows
-/*!40000 ALTER TABLE "ref_grade_uji_serasi" DISABLE KEYS */;
 INSERT INTO "ref_grade_uji_serasi" ("rgus_kode", "rgus_nama", "rgus_urutan", "rgus_isaktif", "rgus_lastupdate", "rgus_userupdate") VALUES
 	('01', 'Mixed Field', 1, '1', '2016-12-29 14:34:36', 42),
 	('02', 'Negatif', 2, '1', '2016-12-29 14:34:51', 42),
@@ -85210,7 +85138,6 @@ INSERT INTO "ref_grade_uji_serasi" ("rgus_kode", "rgus_nama", "rgus_urutan", "rg
 	('05', '3+', 5, '1', '2016-12-29 14:35:20', 42),
 	('06', '4+', 6, '1', '2016-12-29 14:35:20', 42),
 	('07', 'Tanpa Crossmatch', 7, '1', '2023-12-19 10:39:35', 823);
-/*!40000 ALTER TABLE "ref_grade_uji_serasi" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_jenis_darah
 CREATE TABLE IF NOT EXISTS "ref_jenis_darah" (
@@ -85234,7 +85161,6 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_darah" (
 );
 
 -- Dumping data for table public.ref_jenis_darah: -1 rows
-/*!40000 ALTER TABLE "ref_jenis_darah" DISABLE KEYS */;
 INSERT INTO "ref_jenis_darah" ("rjdrh_kode", "rjdrh_nama", "rjdrh_isaktif", "rjdrh_lastupdate", "rjdrh_userupdate", "rjdrh_jenis_waktu", "rjdrh_masa_ed", "rjdrh_is_metode_apheresis", "rjdrh_parent", "rjdrh_level", "rjdrh_is_tambah_kantong", "rjdrh_kode_wash", "rjdrh_label_suhu", "rjdrh_kriteria_tgl_ed", "rjdrh_singkatan", "rjdrh_berat_jenis", "rjdrh_jenis") VALUES
 	('1', '(PRC) Packed Red Cells', '1', '2013-10-31 10:18:29', 42, '2', 28, '0', '0|1', 2, '1', '5', '2 - 6 Celcius', '1', 'PRC', 1.095, '1'),
 	('2', '(TC) Thrombocyte Concentrate', '1', '2013-10-31 10:18:29', 42, '2', 5, '0', '0', 2, '0', NULL, '20 - 24 Celcius', '1', 'TC', 1.032, '2'),
@@ -85249,7 +85175,6 @@ INSERT INTO "ref_jenis_darah" ("rjdrh_kode", "rjdrh_nama", "rjdrh_isaktif", "rjd
 	('7', '(LP) Liquid Plasma', '1', '2016-09-01 10:18:29', 42, '3', 12, '0', '0', 2, '0', NULL, '2 - 6 Celcius', '1', 'LP', 1.027, '3'),
 	('8', '(PK) Plasma Konvalesen', '1', '2021-01-04 14:43:06', 358, '3', 6, '1', '8', 1, '1', NULL, '=< -30 Celcius', '1', 'PK', 1.027, '3'),
 	('G', 'FFP Apheresis', '1', '2024-09-20 10:57:54', 823, '3', 12, '1', 'G|6', 1, '1', NULL, '=< -30 Celcius', '1', 'FFPA', 1.027, '3');
-/*!40000 ALTER TABLE "ref_jenis_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_jenis_indikasi_transfusi
 CREATE TABLE IF NOT EXISTS "ref_jenis_indikasi_transfusi" (
@@ -85262,14 +85187,12 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_indikasi_transfusi" (
 );
 
 -- Dumping data for table public.ref_jenis_indikasi_transfusi: 5 rows
-/*!40000 ALTER TABLE "ref_jenis_indikasi_transfusi" DISABLE KEYS */;
 INSERT INTO "ref_jenis_indikasi_transfusi" ("rjit_kode", "rjit_nama", "rjit_isaktif", "rjit_lastupdate", "rjit_userupdate") VALUES
 	('1', 'Rencana Operasi', '1', '2021-08-26 11:34:43', 358),
 	('2', 'Perbaikan KU', '1', '2021-08-26 11:34:43', 358),
 	('3', 'Hemodialisa', '1', '2021-08-26 11:34:43', 358),
 	('4', 'Perdarahan', '1', '2021-08-26 11:34:43', 358),
 	('5', 'Ponek', '1', '2021-08-26 11:34:43', 358);
-/*!40000 ALTER TABLE "ref_jenis_indikasi_transfusi" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_jenis_kamar_kemkes
 CREATE TABLE IF NOT EXISTS "ref_jenis_kamar_kemkes" (
@@ -85284,8 +85207,6 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_kamar_kemkes" (
 );
 
 -- Dumping data for table public.ref_jenis_kamar_kemkes: 0 rows
-/*!40000 ALTER TABLE "ref_jenis_kamar_kemkes" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_jenis_kamar_kemkes" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_jenis_kantong_uptd
 CREATE TABLE IF NOT EXISTS "ref_jenis_kantong_uptd" (
@@ -85300,13 +85221,11 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_kantong_uptd" (
 );
 
 -- Dumping data for table public.ref_jenis_kantong_uptd: 4 rows
-/*!40000 ALTER TABLE "ref_jenis_kantong_uptd" DISABLE KEYS */;
 INSERT INTO "ref_jenis_kantong_uptd" ("rjku_kode", "rjku_nama", "rjku_isdefault", "rjku_isaktif", "rjku_lastupdate", "rjku_userupdate", "rjku_jumlah") VALUES
 	('003', 'Triple', '0', '1', '2016-11-24 07:50:42', 42, 3),
 	('004', 'Quadruple', '0', '1', '2016-11-24 07:50:42', 42, 3),
 	('001', 'Single', '1', '1', '2016-11-24 07:50:22', 42, 1),
 	('002', 'Double', '0', '1', '2016-11-24 07:50:42', 42, 2);
-/*!40000 ALTER TABLE "ref_jenis_kantong_uptd" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_jenis_ketenagakerjaan
 CREATE TABLE IF NOT EXISTS "ref_jenis_ketenagakerjaan" (
@@ -85331,7 +85250,6 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_ketenagakerjaan" (
 );
 
 -- Dumping data for table public.ref_jenis_ketenagakerjaan: 208 rows
-/*!40000 ALTER TABLE "ref_jenis_ketenagakerjaan" DISABLE KEYS */;
 INSERT INTO "ref_jenis_ketenagakerjaan" ("rjktk_kode", "rjktk_nama", "rjktk_tipe", "rjktk_isaktif", "rjktk_lastupdate", "rjktk_userupdate", "rjktk_parent", "mst_kat_pst_diklat_mkpd_kode", "ref_kat_ketngkerja_rkatk_kode", "rjktk_is_profesi", "ref_kel_ppa_rkppa_kode", "rjktk_kel_ketenagakerjaan", "ref_kel_ppa_rkppa_kode_lain", "rjktk_mdui_jenis", "rjktk_min_tingkat_pendidikan", "rjktk_jenis_remun") VALUES
 	('01', 'Dokter Umum', '1', '1', '2013-12-23 20:15:36', 42, NULL, NULL, NULL, '1', '2', '8', NULL, NULL, NULL, '2'),
 	('02', 'Dokter Spesialis', '1', '1', '2013-12-23 20:15:36', 42, NULL, NULL, NULL, '1', '2', '6', NULL, '1', NULL, '1'),
@@ -85541,7 +85459,6 @@ INSERT INTO "ref_jenis_ketenagakerjaan" ("rjktk_kode", "rjktk_nama", "rjktk_tipe
 	('206', 'Transporter', '2', '1', '2024-02-06 14:51:47', 1499, NULL, NULL, NULL, '1', NULL, '1', NULL, NULL, NULL, '2'),
 	('208', 'Teknisi Litkayasa', '4', '1', '2025-02-10 09:27:21', 1499, NULL, NULL, NULL, '1', NULL, '2', NULL, NULL, NULL, '2'),
 	('209', 'Promosi Kesehatan', '2', '1', '2025-04-30 13:06:03', 748, NULL, NULL, NULL, '1', NULL, '1', NULL, NULL, NULL, '2');
-/*!40000 ALTER TABLE "ref_jenis_ketenagakerjaan" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_jenis_rs
 CREATE TABLE IF NOT EXISTS "ref_jenis_rs" (
@@ -85554,12 +85471,10 @@ CREATE TABLE IF NOT EXISTS "ref_jenis_rs" (
 );
 
 -- Dumping data for table public.ref_jenis_rs: 3 rows
-/*!40000 ALTER TABLE "ref_jenis_rs" DISABLE KEYS */;
 INSERT INTO "ref_jenis_rs" ("rjrs_kode", "rjrs_nama", "rjrs_isaktif", "rjrs_lastupdate", "rjrs_userupdate") VALUES
 	('001', 'RS Umum Daerah', '1', '2013-10-31 13:41:03', 42),
 	('002', 'RS Umum Pusat', '1', '2013-10-31 13:41:03', 42),
 	('003', 'RS Swasta', '1', '2013-10-31 13:41:03', 42);
-/*!40000 ALTER TABLE "ref_jenis_rs" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kategori_berita_rs
 CREATE TABLE IF NOT EXISTS "ref_kategori_berita_rs" (
@@ -85575,7 +85490,6 @@ CREATE TABLE IF NOT EXISTS "ref_kategori_berita_rs" (
 );
 
 -- Dumping data for table public.ref_kategori_berita_rs: 27 rows
-/*!40000 ALTER TABLE "ref_kategori_berita_rs" DISABLE KEYS */;
 INSERT INTO "ref_kategori_berita_rs" ("rkbrs_kode", "rkbrs_nama", "rkbrs_nourut", "rkbrs_isaktif", "rkbrs_default", "rkbrs_lastupdate", "rkbrs_userupdate", "rkbrs_parent") VALUES
 	('05', 'LEMBAR BALIK KEPERAWATAN', 5, '1', '0', '2023-01-17 16:25:18', 42, NULL),
 	('04', 'REGULASI SNARS 1.1', 1, '0', '0', '2020-03-02 09:25:24', 42, NULL),
@@ -85604,7 +85518,6 @@ INSERT INTO "ref_kategori_berita_rs" ("rkbrs_kode", "rkbrs_nama", "rkbrs_nourut"
 	('30', 'SURVEILANS', 8, '1', '0', '2025-10-31 10:56:31', 1499, NULL),
 	('29', '<strong><font color="blue">SURAT EDARAN OBAT</font></strong>', 2, '1', '0', '2025-03-07 14:41:26', 1499, NULL),
 	('31', '<strong><font color="black">KEBIJAKAN SISTEM INFORMASI</font></strong>', 0, '1', '0', '2025-11-03 13:59:17', 42, NULL);
-/*!40000 ALTER TABLE "ref_kategori_berita_rs" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kategori_uji_sample_uptd
 CREATE TABLE IF NOT EXISTS "ref_kategori_uji_sample_uptd" (
@@ -85619,7 +85532,6 @@ CREATE TABLE IF NOT EXISTS "ref_kategori_uji_sample_uptd" (
 );
 
 -- Dumping data for table public.ref_kategori_uji_sample_uptd: 7 rows
-/*!40000 ALTER TABLE "ref_kategori_uji_sample_uptd" DISABLE KEYS */;
 INSERT INTO "ref_kategori_uji_sample_uptd" ("rkusu_kode", "rkusu_nama", "rkusu_jenis", "rkusu_urutan", "rkusu_isaktif", "rkusu_lastupdate", "rkusu_userupdate") VALUES
 	('01', 'Sel Grouping', '1', 1, '1', '2016-12-19 00:00:00', 42),
 	('02', 'Serum Grouping', '1', 2, '1', '2016-12-19 00:00:00', 42),
@@ -85628,7 +85540,6 @@ INSERT INTO "ref_kategori_uji_sample_uptd" ("rkusu_kode", "rkusu_nama", "rkusu_j
 	('05', 'Mayor', '2', 1, '1', '2016-12-19 00:00:00', 42),
 	('06', 'Minor', '2', 2, '1', '2016-12-19 00:00:00', 42),
 	('07', 'Auto Control', '2', 3, '1', '2016-12-19 00:00:00', 42);
-/*!40000 ALTER TABLE "ref_kategori_uji_sample_uptd" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kecamatan
 CREATE TABLE IF NOT EXISTS "ref_kecamatan" (
@@ -85647,7 +85558,6 @@ CREATE TABLE IF NOT EXISTS "ref_kecamatan" (
 );
 
 -- Dumping data for table public.ref_kecamatan: 7.660 rows
-/*!40000 ALTER TABLE "ref_kecamatan" DISABLE KEYS */;
 INSERT INTO "ref_kecamatan" ("rkc_kode", "rkc_nama", "rkc_isaktif", "ref_kotakab_rko_kode", "rkc_lastupdate", "rkc_userupdate", "rkc_kode_lain", "rkc_kode_bps", "rkc_kode_kemendagri") VALUES
 	('3207301', 'Mangunjaya', '1', '3207', '2017-03-07 09:43:02', 1499, '', '', ''),
 	('1101010', 'Teupah Selatan', '1', '1101', '2013-09-19 14:07:59', 42, '1101010', '1101010', '11.09.07'),
@@ -93309,7 +93219,6 @@ INSERT INTO "ref_kecamatan" ("rkc_kode", "rkc_nama", "rkc_isaktif", "ref_kotakab
 	('9604099', 'Tidak Tahu', '1', '9604', '2024-09-19 11:37:32', 1324, '', '', ''),
 	('950301', 'Wamena', '1', '9503', '2025-05-11 17:07:26', 1322, '', '', ''),
 	('1676021', 'Belitang', '1', '1676', '2025-10-01 08:54:15', 1324, '', '', NULL);
-/*!40000 ALTER TABLE "ref_kecamatan" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kelas
 CREATE TABLE IF NOT EXISTS "ref_kelas" (
@@ -93329,7 +93238,6 @@ CREATE TABLE IF NOT EXISTS "ref_kelas" (
 );
 
 -- Dumping data for table public.ref_kelas: 90 rows
-/*!40000 ALTER TABLE "ref_kelas" DISABLE KEYS */;
 INSERT INTO "ref_kelas" ("rkls_kode", "rkls_nama", "rkls_tingkat", "rkls_parent", "rkls_level", "rkls_isaktif", "rkls_lastupdate", "rkls_userupdate", "rkls_intensif", "rkls_is_allow_titip", "rkls_kelompok_jasa", "ref_jns_kmr_kemk_rjkk_kode") VALUES
 	('01', 'Kelas III', '2', '0', 1, '1', '2013-07-08 17:55:10', 42, '0', '1', '2', NULL),
 	('02', 'Kelas III (ICU/ICCU)', '2', '01', 2, '1', '2013-07-08 17:55:34', 42, '1', '1', NULL, NULL),
@@ -93421,7 +93329,6 @@ INSERT INTO "ref_kelas" ("rkls_kode", "rkls_nama", "rkls_tingkat", "rkls_parent"
 	('90', 'Suite Room (Alamanda)', '7', '29', 2, '1', '2024-12-01 16:15:34', 761, '0', '0', NULL, NULL),
 	('86', 'VIP D Dewasa', '5', '18', 2, '1', '2024-11-20 15:59:13', 761, '0', '0', NULL, NULL),
 	('87', 'VIP A Anak', '5', '18', 2, '1', '2024-11-20 15:59:13', 761, '0', '0', NULL, NULL);
-/*!40000 ALTER TABLE "ref_kelas" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kelurahan
 CREATE TABLE IF NOT EXISTS "ref_kelurahan" (
@@ -93440,7 +93347,6 @@ CREATE TABLE IF NOT EXISTS "ref_kelurahan" (
 );
 
 -- Dumping data for table public.ref_kelurahan: 88.222 rows
-/*!40000 ALTER TABLE "ref_kelurahan" DISABLE KEYS */;
 INSERT INTO "ref_kelurahan" ("rkl_kode", "rkl_nama", "ref_kecamatan_rkc_kode", "rkl_isaktif", "rkl_lastupdate", "rkl_userupdate", "rkl_kodepos", "rkl_kode_lain", "rkl_kode_bps", "rkl_kode_kemendagri") VALUES
 	('5310040015', 'Talibura', '5310040', '1', '2013-09-19 14:22:43', 42, NULL, '5310040015', '5310040015', '53.07.08.2013'),
 	('5310040016', 'Darat Gunung', '5310040', '1', '2013-09-19 14:22:43', 42, NULL, '5310040016', '5310040016', '53.07.08.2001'),
@@ -181674,7 +181580,6 @@ INSERT INTO "ref_kelurahan" ("rkl_kode", "rkl_nama", "ref_kecamatan_rkc_kode", "
 	('6472060013', 'Sempaja Barat', '6472060', '1', '2023-08-30 08:37:25', 1324, NULL, '6472060013', '6472060013', '64.72.05.1012'),
 	('1101021022', 'Karang Tumaritis', '9112002', '1', '2024-09-03 11:57:22', 42, NULL, NULL, '9401011005', '94.01.01.1005'),
 	('1702042016', 'MOJOREJO', '1702042', '1', '2023-09-29 09:27:39', 6572, NULL, '1702042016', NULL, '1702112015');
-/*!40000 ALTER TABLE "ref_kelurahan" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kesadaran
 CREATE TABLE IF NOT EXISTS "ref_kesadaran" (
@@ -181687,8 +181592,6 @@ CREATE TABLE IF NOT EXISTS "ref_kesadaran" (
 );
 
 -- Dumping data for table public.ref_kesadaran: 0 rows
-/*!40000 ALTER TABLE "ref_kesadaran" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_kesadaran" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_klasifikasi_rs
 CREATE TABLE IF NOT EXISTS "ref_klasifikasi_rs" (
@@ -181701,8 +181604,6 @@ CREATE TABLE IF NOT EXISTS "ref_klasifikasi_rs" (
 );
 
 -- Dumping data for table public.ref_klasifikasi_rs: 0 rows
-/*!40000 ALTER TABLE "ref_klasifikasi_rs" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_klasifikasi_rs" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kode_kunj_berulang
 CREATE TABLE IF NOT EXISTS "ref_kode_kunj_berulang" (
@@ -181731,7 +181632,6 @@ CREATE TABLE IF NOT EXISTS "ref_kode_kunj_berulang" (
 );
 
 -- Dumping data for table public.ref_kode_kunj_berulang: 44 rows
-/*!40000 ALTER TABLE "ref_kode_kunj_berulang" DISABLE KEYS */;
 INSERT INTO "ref_kode_kunj_berulang" ("rkkber_kode", "rkkber_nama", "rkkber_isaktif", "rkkber_lastupdate", "rkkber_userupdate", "mst_instalasi_mins_kode", "rkkber_is_default", "rkkber_isi_pesan", "rkkber_is_tracer", "rkkber_kuota", "rkkber_grup", "rkkber_is_input_kunj_berulang", "rkkber_is_rencana_tindakan", "rkkber_kat_kode_kunj_ulang", "ref_jns_tind_rs_jdw_rjtrst_kod", "rkkber_is_akses_tertentu", "rkkber_kode_tind_lain", "rkkber_is_jenis_regio", "ref_jenis_detail_inst_rjdi_kod", "ref_frm_tnd_rftind_kd_plks") VALUES
 	('1', 'Kontrol Lanjutan', '1', '2016-02-29 14:56:49', 42, NULL, '1', 'Mohon untuk melakukan pemeriksaan kontrol lanjutan', '0', NULL, NULL, '1', '0', '4', NULL, '0', NULL, '0', NULL, NULL),
 	('2', 'Kemoterapi Dewasa', '1', '2017-03-14 11:39:12', 42, NULL, '1', 'Mohon untuk datang kemoterapi tepat waktu', '1', 100, 1, '1', '1', NULL, NULL, '0', NULL, '0', '2', NULL),
@@ -181777,7 +181677,6 @@ INSERT INTO "ref_kode_kunj_berulang" ("rkkber_kode", "rkkber_nama", "rkkber_isak
 	('29', 'Psikolog', '1', '2023-07-26 13:54:51', 358, '02', '1', 'Mohon untuk datang Psikolog tepat waktu', '1', 35, NULL, '1', '0', NULL, NULL, '0', NULL, '0', NULL, 'P1'),
 	('30', 'Terapi Wicara', '1', '2023-07-26 13:54:51', 358, '02', '1', 'Mohon untuk datang Terapi Wicara tepat waktu', '1', 47, NULL, '1', '0', NULL, NULL, '0', NULL, '0', NULL, 'TW'),
 	('31', 'Orthotik Prostetik', '1', '2023-07-26 13:54:51', 358, '02', '1', 'Mohon untuk datang Orthotik Prostetik tepat waktu', '1', 30, NULL, '1', '0', NULL, NULL, '0', NULL, '0', NULL, 'OP');
-/*!40000 ALTER TABLE "ref_kode_kunj_berulang" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_kotakab
 CREATE TABLE IF NOT EXISTS "ref_kotakab" (
@@ -181795,7 +181694,6 @@ CREATE TABLE IF NOT EXISTS "ref_kotakab" (
 );
 
 -- Dumping data for table public.ref_kotakab: 575 rows
-/*!40000 ALTER TABLE "ref_kotakab" DISABLE KEYS */;
 INSERT INTO "ref_kotakab" ("rko_kode", "rko_nama", "ref_propinsi_rpr_kode", "rko_isaktif", "rko_lastupdate", "rko_userupdate", "rko_kode_lain", "rko_kode_bps", "rko_kode_kemendagri") VALUES
 	('3371', 'Kota Magelang', '33', '1', '2013-09-19 13:58:02', 42, '3371', '3371', '33.71'),
 	('3372', 'Kota Surakarta', '33', '1', '2013-09-19 13:58:02', 42, '3372', '3372', '33.72'),
@@ -182372,7 +182270,6 @@ INSERT INTO "ref_kotakab" ("rko_kode", "rko_nama", "ref_propinsi_rpr_kode", "rko
 	('9303', 'Mappi', '93', '1', '2023-09-22 10:33:09', 1324, NULL, '9303', '-'),
 	('9113', 'Kab. Nabire', '96', '1', '2024-01-11 08:26:53', 1324, NULL, NULL, '9104'),
 	('9114', 'Tidak tahu', '96', '1', '2024-01-11 08:26:57', 1324, NULL, NULL, NULL);
-/*!40000 ALTER TABLE "ref_kotakab" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_lokasi_proses_uptd
 CREATE TABLE IF NOT EXISTS "ref_lokasi_proses_uptd" (
@@ -182385,7 +182282,6 @@ CREATE TABLE IF NOT EXISTS "ref_lokasi_proses_uptd" (
 );
 
 -- Dumping data for table public.ref_lokasi_proses_uptd: 12 rows
-/*!40000 ALTER TABLE "ref_lokasi_proses_uptd" DISABLE KEYS */;
 INSERT INTO "ref_lokasi_proses_uptd" ("rlpu_kode", "rlpu_nama", "rlpu_isaktif", "rlpu_lastupdate", "rlpu_userupdate") VALUES
 	('12', 'PRODUK RELEASE', '1', '2021-06-23 15:35:06', 42),
 	('01', 'REGISTRASI', '1', '2021-03-10 16:02:39', 42),
@@ -182399,7 +182295,6 @@ INSERT INTO "ref_lokasi_proses_uptd" ("rlpu_kode", "rlpu_nama", "rlpu_isaktif", 
 	('09', 'CROSSMATCH', '1', '2021-03-10 16:02:39', 42),
 	('10', 'DISTRIBUSI', '1', '2021-03-10 16:02:39', 42),
 	('11', 'PELAYANAN', '1', '2021-03-10 16:02:39', 42);
-/*!40000 ALTER TABLE "ref_lokasi_proses_uptd" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_marital
 CREATE TABLE IF NOT EXISTS "ref_marital" (
@@ -182415,8 +182310,6 @@ CREATE TABLE IF NOT EXISTS "ref_marital" (
 );
 
 -- Dumping data for table public.ref_marital: 0 rows
-/*!40000 ALTER TABLE "ref_marital" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_marital" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_negara
 CREATE TABLE IF NOT EXISTS "ref_negara" (
@@ -182433,7 +182326,6 @@ CREATE TABLE IF NOT EXISTS "ref_negara" (
 );
 
 -- Dumping data for table public.ref_negara: 250 rows
-/*!40000 ALTER TABLE "ref_negara" DISABLE KEYS */;
 INSERT INTO "ref_negara" ("rne_kode", "rne_nama", "rne_isaktif", "rne_default", "rne_lastupdate", "rne_userupdate", "rne_kode_lain", "rne_is_luar_negeri", "rne_kode_bps") VALUES
 	('999', 'Tidak Tahu', '1', NULL, '2013-08-23 14:47:17', 42, NULL, '1', NULL),
 	('49', 'Germany', '1', NULL, '2013-08-23 14:47:17', 42, 'DE', '1', '10'),
@@ -182685,7 +182577,6 @@ INSERT INTO "ref_negara" ("rne_kode", "rne_nama", "rne_isaktif", "rne_default", 
 	('247', 'Zimbabwe', NULL, NULL, '2014-11-27 10:12:44', 42, 'ZW', '1', NULL),
 	('63', 'Timor Leste', '1', NULL, '2013-08-23 14:47:17', 42, 'TL', '1', NULL),
 	('248', 'Republic of Serbia', NULL, NULL, '2014-11-27 10:12:44', 42, 'RS', '1', NULL);
-/*!40000 ALTER TABLE "ref_negara" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_pekerjaan
 CREATE TABLE IF NOT EXISTS "ref_pekerjaan" (
@@ -182701,7 +182592,6 @@ CREATE TABLE IF NOT EXISTS "ref_pekerjaan" (
 );
 
 -- Dumping data for table public.ref_pekerjaan: 40 rows
-/*!40000 ALTER TABLE "ref_pekerjaan" DISABLE KEYS */;
 INSERT INTO "ref_pekerjaan" ("rpk_kode", "rpk_nama", "rpk_nourut", "rpk_isaktif", "rpk_lastupdate", "rpk_userupdate", "ref_status_rm_rsr_kode", "rpk_jenis_pekerjaan") VALUES
 	('01', 'Pegawai Swasta', 1, '1', '2013-10-31 14:11:08', 42, '20', NULL),
 	('02', 'Pegawai Negeri', 2, '1', '2013-10-31 14:11:08', 42, '20', NULL),
@@ -182743,7 +182633,6 @@ INSERT INTO "ref_pekerjaan" ("rpk_kode", "rpk_nama", "rpk_nourut", "rpk_isaktif"
 	('37', 'POLRI', 38, '1', '2024-01-30 11:38:05', 744, '20', NULL),
 	('38', 'Apoteker', 39, '1', '2024-09-07 10:31:38', 6571, '20', NULL),
 	('32', 'Notaris', 33, '1', '2022-09-06 12:01:36', 751, '44', NULL);
-/*!40000 ALTER TABLE "ref_pekerjaan" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_penangguhan_donor
 CREATE TABLE IF NOT EXISTS "ref_penangguhan_donor" (
@@ -182759,7 +182648,6 @@ CREATE TABLE IF NOT EXISTS "ref_penangguhan_donor" (
 );
 
 -- Dumping data for table public.ref_penangguhan_donor: 51 rows
-/*!40000 ALTER TABLE "ref_penangguhan_donor" DISABLE KEYS */;
 INSERT INTO "ref_penangguhan_donor" ("rpd_kode", "rpd_nama", "rpd_is_permanen", "rpd_durasi_penangguhan", "rpd_jenis_waktu", "rpd_isaktif", "rpd_lastupdate", "rpd_userupdate") VALUES
 	('001', 'Alergi dengan riwayat anafilaksis', '1', NULL, NULL, '1', '2024-02-19 13:37:51', 42),
 	('002', 'CJD (Creutzfeldt-Jakob Disease)', '1', NULL, NULL, '1', '2024-02-19 13:37:51', 42),
@@ -182812,7 +182700,6 @@ INSERT INTO "ref_penangguhan_donor" ("rpd_kode", "rpd_nama", "rpd_is_permanen", 
 	('049', 'Beda golongan darah', '0', 1, 'hari', '1', '2024-02-19 13:37:51', 42),
 	('050', 'Kurang tidur/istirahat', '0', 1, 'hari', '1', '2024-02-19 13:37:51', 42),
 	('999', 'Lainnya', '0', NULL, NULL, '1', '2024-02-19 13:37:51', 42);
-/*!40000 ALTER TABLE "ref_penangguhan_donor" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_pendidikan
 CREATE TABLE IF NOT EXISTS "ref_pendidikan" (
@@ -182829,8 +182716,6 @@ CREATE TABLE IF NOT EXISTS "ref_pendidikan" (
 );
 
 -- Dumping data for table public.ref_pendidikan: 0 rows
-/*!40000 ALTER TABLE "ref_pendidikan" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_pendidikan" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_printer
 CREATE TABLE IF NOT EXISTS "ref_printer" (
@@ -182853,8 +182738,6 @@ CREATE TABLE IF NOT EXISTS "ref_printer" (
 );
 
 -- Dumping data for table public.ref_printer: 0 rows
-/*!40000 ALTER TABLE "ref_printer" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_printer" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_propinsi
 CREATE TABLE IF NOT EXISTS "ref_propinsi" (
@@ -182872,7 +182755,6 @@ CREATE TABLE IF NOT EXISTS "ref_propinsi" (
 );
 
 -- Dumping data for table public.ref_propinsi: 39 rows
-/*!40000 ALTER TABLE "ref_propinsi" DISABLE KEYS */;
 INSERT INTO "ref_propinsi" ("rpr_kode", "rpr_nama", "ref_negara_rne_kode", "rpr_isaktif", "rpr_lastupdate", "rpr_userupdate", "rpr_kode_lain", "rpr_kode_bps", "rpr_kode_kemendagri") VALUES
 	('11', 'Aceh', '62', '1', '2013-09-19 13:39:58', 42, '11', '11', '11'),
 	('12', 'Sumatera Utara', '62', '1', '2013-09-19 13:39:58', 42, '12', '12', '12'),
@@ -182913,7 +182795,6 @@ INSERT INTO "ref_propinsi" ("rpr_kode", "rpr_nama", "ref_negara_rne_kode", "rpr_
 	('92', 'Papua Barat Daya', '62', '1', '2013-09-19 13:39:58', 42, NULL, NULL, NULL),
 	('93', 'Papua Selatan', '62', '1', '2023-09-22 10:30:41', 1324, NULL, '93', '-'),
 	('96', 'Papua Tengah', '62', '1', '2024-01-11 08:18:30', 1324, '96', '96', '91');
-/*!40000 ALTER TABLE "ref_propinsi" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_reagan_skrining_darah
 CREATE TABLE IF NOT EXISTS "ref_reagan_skrining_darah" (
@@ -182927,8 +182808,6 @@ CREATE TABLE IF NOT EXISTS "ref_reagan_skrining_darah" (
 );
 
 -- Dumping data for table public.ref_reagan_skrining_darah: 0 rows
-/*!40000 ALTER TABLE "ref_reagan_skrining_darah" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_reagan_skrining_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_reaksi_transfusi_darah
 CREATE TABLE IF NOT EXISTS "ref_reaksi_transfusi_darah" (
@@ -182941,7 +182820,6 @@ CREATE TABLE IF NOT EXISTS "ref_reaksi_transfusi_darah" (
 );
 
 -- Dumping data for table public.ref_reaksi_transfusi_darah: 24 rows
-/*!40000 ALTER TABLE "ref_reaksi_transfusi_darah" DISABLE KEYS */;
 INSERT INTO "ref_reaksi_transfusi_darah" ("rrtd_kode", "rrtd_nama", "rrtd_isaktif", "rrtd_lastupdate", "rrtd_userupdate") VALUES
 	('1', 'Alergi', '1', '2017-04-27 14:54:49', 358),
 	('2', 'Apnea, Bradikardi', '1', '2017-04-27 14:54:49', 358),
@@ -182967,7 +182845,6 @@ INSERT INTO "ref_reaksi_transfusi_darah" ("rrtd_kode", "rrtd_nama", "rrtd_isakti
 	('21', 'Suspek TRALI', '1', '2017-04-27 14:54:49', 358),
 	('22', 'Udema', '1', '2017-04-27 14:54:49', 358),
 	('23', 'Urtikaria', '1', '2017-04-27 14:54:49', 358);
-/*!40000 ALTER TABLE "ref_reaksi_transfusi_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_skrining_tes_darah
 CREATE TABLE IF NOT EXISTS "ref_skrining_tes_darah" (
@@ -182982,7 +182859,6 @@ CREATE TABLE IF NOT EXISTS "ref_skrining_tes_darah" (
 );
 
 -- Dumping data for table public.ref_skrining_tes_darah: 8 rows
-/*!40000 ALTER TABLE "ref_skrining_tes_darah" DISABLE KEYS */;
 INSERT INTO "ref_skrining_tes_darah" ("rstd_kode", "rstd_nama", "rstd_isaktif", "rstd_lastupdate", "rstd_userupdate", "rstd_tipe", "rstd_urut") VALUES
 	('05', 'Ultrio Elite', '1', '2021-03-15 10:22:54', 42, '2', 5),
 	('06', 'dHIV', '1', '2021-03-15 10:23:20', 42, '2', 8),
@@ -182992,7 +182868,6 @@ INSERT INTO "ref_skrining_tes_darah" ("rstd_kode", "rstd_nama", "rstd_isaktif", 
 	('02', 'HBsAg', '1', '2016-10-14 00:00:00', 42, '1', 2),
 	('03', 'HIV', '1', '2016-10-14 00:00:00', 42, '1', 4),
 	('04', 'SIFILIS', '1', '2016-10-14 00:00:00', 42, '1', 1);
-/*!40000 ALTER TABLE "ref_skrining_tes_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_status_kunj_pasien
 CREATE TABLE IF NOT EXISTS "ref_status_kunj_pasien" (
@@ -183006,7 +182881,6 @@ CREATE TABLE IF NOT EXISTS "ref_status_kunj_pasien" (
 );
 
 -- Dumping data for table public.ref_status_kunj_pasien: 18 rows
-/*!40000 ALTER TABLE "ref_status_kunj_pasien" DISABLE KEYS */;
 INSERT INTO "ref_status_kunj_pasien" ("rskpas_kode", "rskpas_kategori", "rskpas_nama", "rskpas_isaktif", "rskpas_lastupdate", "rskpas_userupdate") VALUES
 	('01', '1', 'Registrasi Masuk', '1', '2013-09-23 09:58:55', 42),
 	('02', '1', 'Registrasi Mutasi', '1', '2013-09-23 09:58:55', 42),
@@ -183026,7 +182900,6 @@ INSERT INTO "ref_status_kunj_pasien" ("rskpas_kode", "rskpas_kategori", "rskpas_
 	('16', '5', 'Pelunasan Piutang', '1', '2013-09-23 09:58:55', 42),
 	('17', '3', 'Bayar Pelunasan Sebagian', '1', '2013-09-23 09:58:55', 42),
 	('18', '3', 'Di Transfer', '1', '2013-12-17 08:18:13', 42);
-/*!40000 ALTER TABLE "ref_status_kunj_pasien" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_status_labu_uptd
 CREATE TABLE IF NOT EXISTS "ref_status_labu_uptd" (
@@ -183041,7 +182914,6 @@ CREATE TABLE IF NOT EXISTS "ref_status_labu_uptd" (
 );
 
 -- Dumping data for table public.ref_status_labu_uptd: 7 rows
-/*!40000 ALTER TABLE "ref_status_labu_uptd" DISABLE KEYS */;
 INSERT INTO "ref_status_labu_uptd" ("rslu_kode", "rslu_nama", "rslu_isaktif", "rslu_urut", "rslu_lastupdate", "rslu_userupdate") VALUES
 	('1', 'Baru', '1', 1, NULL, 42),
 	('2', 'Dimusnahkan', '1', 2, NULL, 42),
@@ -183050,7 +182922,6 @@ INSERT INTO "ref_status_labu_uptd" ("rslu_kode", "rslu_nama", "rslu_isaktif", "r
 	('5', 'Lain-lain', '1', 7, NULL, 42),
 	('6', 'Apheresis', '1', 5, NULL, 42),
 	('7', 'Release', '1', 6, NULL, 42);
-/*!40000 ALTER TABLE "ref_status_labu_uptd" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_status_pegawai
 CREATE TABLE IF NOT EXISTS "ref_status_pegawai" (
@@ -183070,7 +182941,6 @@ CREATE TABLE IF NOT EXISTS "ref_status_pegawai" (
 );
 
 -- Dumping data for table public.ref_status_pegawai: 38 rows
-/*!40000 ALTER TABLE "ref_status_pegawai" DISABLE KEYS */;
 INSERT INTO "ref_status_pegawai" ("rjpg_kode", "rjpg_nama", "rjpg_isaktif", "rjpg_lastupdate", "rjpg_userupdate", "rspg_is_swadana_rs", "rspg_is_outsourching", "rspg_status_tunjangan_lp", "rspg_kode_lain", "rspg_no_urut_tampil", "rspg_level", "mst_supplier_msupp_kode") VALUES
 	('1', 'BLU TETAP', '1', '2013-09-23 10:05:49', 42, '1', '0', '1', '20', 2, NULL, NULL),
 	('2', 'BLU TIDAK TETAP', '1', '2013-09-23 10:05:49', 42, '1', '0', '1', '22', 3, NULL, NULL),
@@ -183110,7 +182980,6 @@ INSERT INTO "ref_status_pegawai" ("rjpg_kode", "rjpg_nama", "rjpg_isaktif", "rjp
 	('34', 'OUTSOURCING ISS INDONESIA', '1', '2023-03-15 10:26:21', 42, '0', '1', '0', '0', 4, NULL, NULL),
 	('35', 'OUTSOURCING GARDA NUSA BANGSA', '1', '2023-03-15 10:26:21', 42, '0', '1', '0', '0', 4, NULL, NULL),
 	('36', 'OUTSOURCING DAYA DINAMKA NIAGA', '1', '2023-03-15 10:26:21', 42, '0', '1', '0', '0', 4, NULL, NULL);
-/*!40000 ALTER TABLE "ref_status_pegawai" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_suku
 CREATE TABLE IF NOT EXISTS "ref_suku" (
@@ -183123,8 +182992,6 @@ CREATE TABLE IF NOT EXISTS "ref_suku" (
 );
 
 -- Dumping data for table public.ref_suku: 0 rows
-/*!40000 ALTER TABLE "ref_suku" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_suku" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_tekanan_darah_basal
 CREATE TABLE IF NOT EXISTS "ref_tekanan_darah_basal" (
@@ -183138,8 +183005,6 @@ CREATE TABLE IF NOT EXISTS "ref_tekanan_darah_basal" (
 );
 
 -- Dumping data for table public.ref_tekanan_darah_basal: 0 rows
-/*!40000 ALTER TABLE "ref_tekanan_darah_basal" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_tekanan_darah_basal" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_tipe_transfusi_thalass
 CREATE TABLE IF NOT EXISTS "ref_tipe_transfusi_thalass" (
@@ -183153,8 +183018,6 @@ CREATE TABLE IF NOT EXISTS "ref_tipe_transfusi_thalass" (
 );
 
 -- Dumping data for table public.ref_tipe_transfusi_thalass: 0 rows
-/*!40000 ALTER TABLE "ref_tipe_transfusi_thalass" DISABLE KEYS */;
-/*!40000 ALTER TABLE "ref_tipe_transfusi_thalass" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_uji_golongan_darah_uptd
 CREATE TABLE IF NOT EXISTS "ref_uji_golongan_darah_uptd" (
@@ -183172,7 +183035,6 @@ CREATE TABLE IF NOT EXISTS "ref_uji_golongan_darah_uptd" (
 );
 
 -- Dumping data for table public.ref_uji_golongan_darah_uptd: 11 rows
-/*!40000 ALTER TABLE "ref_uji_golongan_darah_uptd" DISABLE KEYS */;
 INSERT INTO "ref_uji_golongan_darah_uptd" ("rugdu_kode", "rugdu_nama", "rugdu_uji_sample_1", "rugdu_uji_sample_2", "ref_kat_uji_sampl_rkusu_kode", "rugdu_urutan", "rugdu_isaktif", "rugdu_lastupdate", "rugdu_userupdate") VALUES
 	('01', 'Sel grouping1', '1 Tetes sel 5%', '1 Tetes anti-A', '01', 1, '1', '2016-12-19 00:00:00', 42),
 	('02', 'Sel grouping2', '1 Tetes sel 5%', '1 Tetes anti-B', '01', 2, '1', '2016-12-19 00:00:00', 42),
@@ -183185,7 +183047,6 @@ INSERT INTO "ref_uji_golongan_darah_uptd" ("rugdu_kode", "rugdu_nama", "rugdu_uj
 	('09', 'Mayor1', 'DN 50 ul sel 1%', 'OS 25 ul serum', '05', 1, '1', '2016-12-19 00:00:00', 42),
 	('10', 'Minor1', 'OS 50 ul sel 1%', 'DN 25 ul serum', '06', 1, '1', '2016-12-19 00:00:00', 42),
 	('11', 'Auto control uji serasi', '50 ul sel 1% OS', '25 ul serum OS', '07', 1, '1', '2016-12-19 00:00:00', 42);
-/*!40000 ALTER TABLE "ref_uji_golongan_darah_uptd" ENABLE KEYS */;
 
 -- Dumping structure for table public.ref_volume_labu_darah
 CREATE TABLE IF NOT EXISTS "ref_volume_labu_darah" (
@@ -183200,11 +183061,9 @@ CREATE TABLE IF NOT EXISTS "ref_volume_labu_darah" (
 );
 
 -- Dumping data for table public.ref_volume_labu_darah: 2 rows
-/*!40000 ALTER TABLE "ref_volume_labu_darah" DISABLE KEYS */;
 INSERT INTO "ref_volume_labu_darah" ("rvlb_kode", "rvlb_nama", "rvlb_volume", "rvlb_isaktif", "rvlb_is_default", "rvlb_lastupdate", "rvlb_userupdate") VALUES
 	('01', '350 ml', 350, '1', '1', '2016-10-20 09:33:56', 42),
 	('02', '450 ml', 450, '1', '0', '2024-02-20 13:14:08', 6742);
-/*!40000 ALTER TABLE "ref_volume_labu_darah" ENABLE KEYS */;
 
 -- Dumping structure for table public.set_default_ruang_karantina
 CREATE TABLE IF NOT EXISTS "set_default_ruang_karantina" (
@@ -183221,10 +183080,8 @@ CREATE TABLE IF NOT EXISTS "set_default_ruang_karantina" (
 );
 
 -- Dumping data for table public.set_default_ruang_karantina: 1 rows
-/*!40000 ALTER TABLE "set_default_ruang_karantina" DISABLE KEYS */;
 INSERT INTO "set_default_ruang_karantina" ("sdrk_kode", "sdrk_nama", "mst_ruang_rs_msrrs_kode", "sdrk_isdefault", "sdrk_isaktif", "sdrk_lastupdate", "sdrk_userupdate") VALUES
 	('1', 'Ruang Karantina', '7.1.5.3', '1', '1', '2016-10-20 09:26:58', 42);
-/*!40000 ALTER TABLE "set_default_ruang_karantina" ENABLE KEYS */;
 
 -- Dumping structure for table public.set_konstanta_tabel
 CREATE TABLE IF NOT EXISTS "set_konstanta_tabel" (
@@ -183240,7 +183097,6 @@ CREATE TABLE IF NOT EXISTS "set_konstanta_tabel" (
 );
 
 -- Dumping data for table public.set_konstanta_tabel: 175 rows
-/*!40000 ALTER TABLE "set_konstanta_tabel" DISABLE KEYS */;
 INSERT INTO "set_konstanta_tabel" ("sktbl_id", "sktbl_nama_tabel", "sktbl_field_tabel", "sktbl_value", "sktbl_lastupdate", "sktbl_userupdate", "sktbl_nama_var", "mst_rs_mrs_id") VALUES
 	(49, 'MST_UNIT_INSTALASI', 'MINS_KODE', '0401', '2013-12-05 08:15:15', 42, 'ibs', NULL),
 	(50, 'REF_FUNGSI_RUANG', 'RFR_JNS_RUANG_PLY', '0', '2013-12-06 08:57:24', 42, 'cari_jenis_ruang_pegawai', NULL),
@@ -183417,7 +183273,6 @@ INSERT INTO "set_konstanta_tabel" ("sktbl_id", "sktbl_nama_tabel", "sktbl_field_
 	(171, 'MST_PRODUK', 'MPRO_KODE', '01.09.004|01.09.005', '2023-05-08 11:18:29', 747, 'jenis_tindakan_visite_icu', NULL),
 	(180, 'MST_GROUP', 'MG_ID', '116', '2025-06-18 09:39:15', 42, 'GROUP_LAP_PENDAPATAN', NULL),
 	(179, 'REF_JENIS_JAB_STRUKTURAL', 'RJJABS_KODE', '417|431|01', '2024-02-19 13:50:45', 42, 'pejabat_vcr_payroll', NULL);
-/*!40000 ALTER TABLE "set_konstanta_tabel" ENABLE KEYS */;
 
 -- Dumping structure for table public.trans_action
 CREATE TABLE IF NOT EXISTS "trans_action" (
@@ -183427,7 +183282,6 @@ CREATE TABLE IF NOT EXISTS "trans_action" (
 );
 
 -- Dumping data for table public.trans_action: 62.115 rows
-/*!40000 ALTER TABLE "trans_action" DISABLE KEYS */;
 INSERT INTO "trans_action" ("mst_group_mg_id", "mst_privileges_mp_id") VALUES
 	(293, 17795),
 	(293, 17796),
@@ -245550,7 +245404,6 @@ INSERT INTO "trans_action" ("mst_group_mg_id", "mst_privileges_mp_id") VALUES
 	(406, 479520),
 	(406, 479521),
 	(406, 479523);
-/*!40000 ALTER TABLE "trans_action" ENABLE KEYS */;
 
 -- Dumping structure for table public.trans_privileges
 CREATE TABLE IF NOT EXISTS "trans_privileges" (
@@ -245560,7 +245413,6 @@ CREATE TABLE IF NOT EXISTS "trans_privileges" (
 );
 
 -- Dumping data for table public.trans_privileges: 38 rows
-/*!40000 ALTER TABLE "trans_privileges" DISABLE KEYS */;
 INSERT INTO "trans_privileges" ("mst_group_mg_id", "mst_application_ma_id") VALUES
 	(116, 1),
 	(116, 2),
@@ -245600,7 +245452,6 @@ INSERT INTO "trans_privileges" ("mst_group_mg_id", "mst_application_ma_id") VALU
 	(116, 40),
 	(116, 41),
 	(116, 42);
-/*!40000 ALTER TABLE "trans_privileges" ENABLE KEYS */;
 
 -- Dumping structure for table public.trans_unit_pegawai
 CREATE TABLE IF NOT EXISTS "trans_unit_pegawai" (
@@ -245632,7 +245483,6 @@ CREATE TABLE IF NOT EXISTS "trans_unit_pegawai" (
 );
 
 -- Dumping data for table public.trans_unit_pegawai: 20.689 rows
-/*!40000 ALTER TABLE "trans_unit_pegawai" DISABLE KEYS */;
 INSERT INTO "trans_unit_pegawai" ("tup_id", "mst_pegawai_mpg_kode", "mst_unit_msu_kode", "tup_no_sk", "tup_tgl_skmulai", "tup_tgl_skakhir", "tup_isaktif", "tup_lastupdate", "tup_userupdate", "tup_tgl_sk_ditetapkan", "mst_peg_mpg_kode_pengesah", "ref_jns_jabstruk_rjjabs_kode", "tup_file", "tup_jenis_penugasan", "tup_file_double_penempatan", "tup_keterangan", "set_file_shar_serv_sfsserv_kod") VALUES
 	(595, '1998', '0304', NULL, '2014-01-01 00:00:00', '2016-06-13 23:59:59', '0', '2014-01-28 17:05:10', 42, NULL, NULL, NULL, NULL, '3', NULL, NULL, NULL),
 	(596, '2066', '0304', '-', '2014-01-01 00:00:00', '2021-02-24 00:00:00', '0', '2021-09-09 16:44:25', 1499, NULL, NULL, NULL, NULL, '3', NULL, NULL, NULL),
@@ -266328,10 +266178,4 @@ INSERT INTO "trans_unit_pegawai" ("tup_id", "mst_pegawai_mpg_kode", "mst_unit_ms
 	(21369, '32600', '036301', '-', '2025-07-01 00:00:00', NULL, '1', '2025-08-01 14:23:42', 7043, '2025-07-07 00:00:00', NULL, NULL, NULL, '3', NULL, NULL, NULL),
 	(21374, '1896', '0505', 'KP.03.04/D.XI.2/20128/2025', '2025-07-11 00:00:00', NULL, '1', '2025-08-11 08:40:57', 4718, '2025-07-10 00:00:00', '18682', '416', '1754876457431_surat_perintah_pengembalian_operator_billing.pdf.pdf', '3', NULL, 'Verifikator Billing', NULL),
 	(21376, '91', '0505', 'KP.03.04/D.XI.2/20128/2025', '2025-07-11 00:00:00', NULL, '1', '2025-08-11 10:15:41', 4718, '2025-07-10 00:00:00', '18682', '416', '1754882140589_surat_perintah_pengembalian_operator_billing.pdf', '3', NULL, 'Verifikator Billing', NULL);
-/*!40000 ALTER TABLE "trans_unit_pegawai" ENABLE KEYS */;
-
-/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
-/*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
-/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
+SET session_replication_role = DEFAULT;
