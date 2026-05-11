@@ -158,7 +158,7 @@ class MX_Router extends CI_Router
 					else
 					{
 						
-						if (is_file($source.ucfirst($directory.'_child').$ext) && strpos($offset, $child_name) > -1)
+						if (is_file($source.ucfirst($directory.'_child').$ext) && ! empty($child_name) && strpos($offset, $child_name) > -1)
 						{
 							$this->located = 2;
 							$new_segments = array_slice($segments, 1);
@@ -166,7 +166,7 @@ class MX_Router extends CI_Router
 								$new_segments[0] = $new_segments[0].'_child';
 							}
 							return $new_segments;
-						} else if (is_file($source.ucfirst($directory).$ext) && strpos($offset, $child_name) === FALSE)
+						} else if (is_file($source.ucfirst($directory).$ext) && (empty($child_name) || strpos($offset, $child_name) === FALSE))
 						{
 							$this->located = 2;
 							return array_slice($segments, 1);
