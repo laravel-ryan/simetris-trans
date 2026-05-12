@@ -1,7 +1,7 @@
 # SIMETRISS TRANS 
 
 INSTALASI
-- Silahkan clone dari repo https://git.kemkes.go.id/uptd/sim-uptd.git
+- Silahkan clone dari repo ini
 - Buat branch sendiri dilocal dev
 - Buat merge request untuk merge perubahan ke main branch
 
