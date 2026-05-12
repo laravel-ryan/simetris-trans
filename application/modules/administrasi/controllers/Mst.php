@@ -65,6 +65,7 @@ class Mst extends MY_Controller {
     mengganti default value variable data yg semula $data = '' menjadi $data = array() (beda tipe data);
      */
     public function mst_user() {
+
         $data = array();
         $this->menu['active'] = 2;
         if (!empty($_POST['formaction'])) {
@@ -94,15 +95,11 @@ class Mst extends MY_Controller {
                 'mu_email' => $_POST['email']
             );
 
-            if ($is_residen) {
-                $params['mst_peg_mpg_kode'] = null;
-                $params['mst_peg_res_mpres_kode'] = !empty($_POST['pegawai']) ? $_POST['pegawai'] : '';
-                $params['mu_is_resident'] = '1';
-            } else {
-                $params['mst_peg_mpg_kode'] = !empty($_POST['pegawai']) ? $_POST['pegawai'] : '';
+
+                //$params['mst_peg_mpg_kode'] = !empty($_POST['pegawai']) ? $_POST['pegawai'] : '';
                 $params['mst_peg_res_mpres_kode'] = null;
                 $params['mu_is_resident'] = '0';
-            }
+
             
             if (!empty($_POST['password'])) {
                 $params['mu_password'] = $this->encryption->sha1($_POST['password']);

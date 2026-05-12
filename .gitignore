@@ -12,3 +12,5 @@ adminer-temp.php
 /application/.DS_Store
 .DS_Store
 /*.pptx
+/*.py
+/database/*.ps1

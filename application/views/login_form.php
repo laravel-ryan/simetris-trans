@@ -199,11 +199,11 @@
 
 
     function redirect_to_url () {
-        if (redirect_url) {
-            window.location.href = redirect_url;//"<?php echo site_url($url); ?>";
-        } else{
+        //if (redirect_url) {
+        //    window.location.href = redirect_url;//"<?php echo site_url($url); ?>";
+        //} else{
             window.location.href = "<?php echo site_url('main/info_rs'); ?>";
-        };
+        //};
     }
     var yesLogoutUserAktif =0;
     function doLogin(){
