@@ -41,6 +41,7 @@
         top: -4px;
         height: 24px;
     }
+
 </style>
 
 <form id="frmRegDonor" class="form-inline">
@@ -68,10 +69,28 @@
         <button id="btnRegBaru" type="button" class="btn btn-success" style="margin-top: -2px;"><i class="fa fa-lg fa-user"></i> Baru</button>
         <div class="input-prepend">
             <span class="add-on left-col">
+                <label for="cbWargaNegaraI">Kewarganegaraan</label>
+            </span>
+            <label class="checkbox">
+                <input id="cbWargaNegaraI" type="radio" name="wargaNegara" value="0" checked> WNI
+            </label>
+            <label class="checkbox">
+                <input id="cbWargaNegaraA" type="radio" name="wargaNegara" value="1"> WNA
+            </label>
+        </div>
+        <div class="input-prepend">
+            <span class="add-on left-col">
+                <label for="inputNoIdentitas" id=indentitaslabel>No. KTP / SIM</label>
+            </span>
+            <input id="inputNoIdentitas" type="text" name="noIdentitas" required style="width: 190px">
+        </div>
+        <div class="input-prepend">
+            <span class="add-on left-col">
                 <label for="inputNamaDonor">Nama Donor</label>
             </span>
             <input id="inputNamaDonor" type="text" name="namaDonor" required style="width: 190px">
         </div>
+        
         <div class="input-prepend">
             <span class="add-on left-col">
                 <label>Jenis Kelamin</label>
@@ -84,24 +103,9 @@
             </label>
         </div>
 
-        <div class="input-prepend">
-            <span class="add-on left-col">
-                <label for="selectGolonganDarah">Golongan Darah</label>
-            </span>
-            <?php showDropdownGolongandarah('name="golonganDarah" id="selectGolongandarah" class="input-date" required style="width: 100px"'); ?>
-            <select name="golonganDarahRhesus" id="selectGolongandarahRhesus"   style="width: 100px">
-                <option value="">...</option>
-                <option value="1">Positif</option>
-                <option value="2">Negatif</option>
-            </select>
-        </div>
+        
 
-        <div class="input-prepend">
-            <span class="add-on left-col">
-                <label for="inputUmurDonor">Agama</label>
-            </span>
-            <?php showDropdownAgama('name="agama" id="selectAgama" class="input-small" required style="width: 200px"'); ?>
-        </div>
+        
 
         <div class="input-prepend">
             <span class="add-on left-col">
@@ -122,7 +126,6 @@
             </div>
         </div>
 
-
         <div class="input-prepend">
             <span class="add-on left-col">
                 <label for="inputUmurDonor">Umur</label>
@@ -130,33 +133,39 @@
             <input id="inputUmurDonor" type="text" name="umurDonor" class="input-date" readonly>
         </div>
 
+
+       
+
     </div>
 
     <!-- middle column -->
+     
     <div class="span3">
         <div class="input-prepend">
             <span class="add-on left-col">
-                <label for="cbWargaNegaraI">Kewarganegaraan</label>
+                <label for="selectGolonganDarah">Golongan Darah</label>
             </span>
-            <label class="checkbox">
-                <input id="cbWargaNegaraI" type="radio" name="wargaNegara" value="0" checked> WNI
-            </label>
-            <label class="checkbox">
-                <input id="cbWargaNegaraA" type="radio" name="wargaNegara" value="1"> WNA
-            </label>
+            <?php showDropdownGolongandarah('name="golonganDarah" id="selectGolongandarah" class="input-date" required style="width: 100px"'); ?>
+            <select name="golonganDarahRhesus" id="selectGolongandarahRhesus"   style="width: 100px">
+                <option value="">...</option>
+                <option value="1">Positif</option>
+                <option value="2">Negatif</option>
+            </select>
         </div>
+        <div class="input-prepend">
+            <span class="add-on left-col">
+                <label for="inputUmurDonor">Agama</label>
+            </span>
+            <?php showDropdownAgama('name="agama" id="selectAgama" class="input-small" required style="width: 200px"'); ?>
+        </div>
+        
         <div class="input-prepend">
             <span class="add-on left-col">
                 <label for="selectNegara">Negara</label>
             </span>
             <?php showDropdownReferensiNegara('name="negara" id="selectNegara" style="width: 200px"'); ?>
         </div>
-        <div class="input-prepend">
-            <span class="add-on left-col">
-                <label for="inputNoIdentitas" id=indentitaslabel>No. KTP / SIM</label>
-            </span>
-            <input id="inputNoIdentitas" type="text" name="noIdentitas" required style="width: 190px">
-        </div>
+        
         <div class="input-prepend">
             <span class="add-on left-col add-on-textarea">
                 <label for="txtAlamatRumah">Alamat Rumah</label>
@@ -327,6 +336,8 @@
             }
         });
 
+
+
         $('.noHpMasked').inputmask({
             mask: "9",
             repeat: "15",
@@ -345,6 +356,54 @@
         });
 
         $('#inputNoKartuDonor').focus();
+
+        $(document).on('change', '#inputNoIdentitas', function () {
+            var $this = $(this)
+                    , noIdentitas = $this.val()
+                    ;
+            var isWni = $('#cbWargaNegaraI').is(':checked');
+            // Validasi hanya angka dan minimal 16 digit
+            if (noIdentitas && isWni) {
+                if (!/^\d+$/.test(noIdentitas)) {
+                    bootbox.alert('No. KTP / SIM harus berisi angka saja', function(){
+                        $this.focus();
+                        $this.val('');
+                    });
+                    return false;
+                }
+                if (noIdentitas.length < 16) {
+                    bootbox.alert('No. KTP / SIM harus minimal 16 digit', function(){
+                        $this.focus();
+                    });
+                    return false;
+                }
+            }
+
+            // Cek duplikasi data pendonor
+            if (noIdentitas) {
+                $.ajax({
+                    url: '<?php echo site_url('uptd/trans_reg_donor/check_duplicate_donor'); ?>',
+                    type: 'post',
+                    dataType: 'json',
+                    data: {
+                        nik: noIdentitas
+                    },
+                    success: function (response) {
+                        if (response.status && response.is_duplicate) {
+                            bootbox.alert('Data pendonor dengan No. Identitas ini sudah terdaftar', function(){
+                                $this.focus();
+                            });
+                        }
+                    },
+                    error: function () {
+                        console.log("Error checking duplicate donor data");
+                    },
+                    complete: function () {
+
+                    }
+                });
+            }
+        });
 
         $(document).on('change', '#selectPropinsi', function () {
             var $this = $(this)
@@ -396,10 +455,12 @@
 
         $(document).on('click', '#cbWargaNegaraI', function () {
             $("#indentitaslabel").text("No. KTP / SIM");
+            $('#inputNoIdentitas').val('');
         });
 
         $(document).on('click', '#cbWargaNegaraA', function () {
             $("#indentitaslabel").text("No. Passpor");
+            $('#inputNoIdentitas').val('');
         });
 
         $(document).on('click', '#btnCariRiwayatDonor', function () {
@@ -573,7 +634,7 @@
         // $('#inputStatusCekal').prop('disabled', true);
 
         resetValidationForm('frmRegDonor');
-        $('#inputNamaDonor').focus();
+        $('#inputNoIdentitas').focus();
         $('#btnSimpan').prop('disabled', false);
         $('#btnUbah').prop('disabled', false);
         $('#cbWargaNegaraI').prop('checked', true);

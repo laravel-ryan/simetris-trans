@@ -2474,6 +2474,7 @@ define('PPK_PNS_KONTRAK_KINERJA', '06');
 define('IWL', '72');
 define('URINE', '73');
 
+define('JENIS_DARAH_DEFAULT_AFTAP', '0');
 
 /* Jenis Prosedur Askep */
 define('JENIS_PROSEDUR_IRJ', 'PROSEDUR'); // PROSEDUR_ICD9, PROSEDUR

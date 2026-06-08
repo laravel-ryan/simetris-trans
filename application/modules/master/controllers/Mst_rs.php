@@ -9,25 +9,33 @@ class Mst_rs extends MY_Controller
 		$this->load->model('master/mst_profile_rs');
 	}
 
+	public function index2(){
+		$this->menu['active'] = 3;
+		$data = array();
+        $this->render('master/view_konfigurasi', $data, $this->menu);
+	}
+
 	public function index(){
 		$this->menu['active'] = 3;
 
 		$rs = $this->mst_profile_rs->getProfileRs();
-		$pegawai = $this->mst_profile_rs->getPegawaiByKode( $rs->MST_PEGAWAI_MPG_KODE );
+
 		$kodeJenisRS = $this->mst_profile_rs->getKodeJenisRs();
 		$klasifikasiRs = $this->mst_profile_rs->getKlasifikasiRs();
 
-		if( $rs->REF_KELURAHAN_RKL_KODE ){
-			$obj = $this->mst_profile_rs->getKelurahanByKode($rs->REF_KELURAHAN_RKL_KODE);
-			$namaKelurahan = $obj->RKL_NAMA;
+		if( $rs->ref_kelurahan_rkl_kode ){
+			$obj = $this->mst_profile_rs->getKelurahanByKode($rs->ref_kelurahan_rkl_kode);
+			$namaKelurahan = $obj->rkl_nama;
+			$kodeKecamatan = $obj->ref_kecamatan_rkc_kode;
 		}else{
 			$namaKelurahan = '';
+			$kodeKecamatan = '';
 		}
 
 		$dataKota = array();
 		$dbkota = $this->mst_profile_rs->getKota();
 		foreach($dbkota->result() as $kota){
-			$dataKota[] = array("id" => $kota->RKO_KODE, "label" => $kota->RKO_NAMA, "id_propinsi" => $kota->REF_PROPINSI_RPR_KODE);
+			$dataKota[] = array("id" => $kota->rko_kode, "label" => $kota->rko_nama, "id_propinsi" => $kota->ref_propinsi_rpr_kode);
 		}
 
 
@@ -37,59 +45,58 @@ class Mst_rs extends MY_Controller
 		$data['dataKota'] = $dataKota;
 		$data['kodeJenisRS'] = $kodeJenisRS;
 		$data['klasifikasiRs'] = $klasifikasiRs;
-		$data['pegawai'] = $pegawai;
 		$data['nmKel'] = $namaKelurahan;
-		$data['jenisKamar']= $this->getOptionRefJenisKamarKemkes();
-		$data['jenisAkreditasi']= $this->getOptionRefJenisAkreditasi();
-        $this->render('master/mst_rs', $data, $this->menu);
+		$data['selectedKecamatan'] = $kodeKecamatan;
+        $this->render('master/view_mst_rs', $data, $this->menu);
 	}
 
 	public function save()
 	{
 		$profileRs = $this->mst_profile_rs->getProfileRs();
-		$response['status'] = 0;
+		$response = array(
+			'status' => 0,
+			'msg' => 'Permintaan tidak valid'
+		);
 		if( $_POST )
 		{
-			// $tglSkRs = str_replace("-","/",$_POST['inputTglSKRs']);
-			// $tglSkDir = str_replace("-","/",$_POST['inputTglSKPengangkatanDir']);
-			$tglSkRs = date('d-m-Y', strtotime($_POST['inputTglSKRs']));
-			$tglSkDir = date('d-m-Y', strtotime($_POST['inputTglSKPengangkatanDir']));
+			$tglSkRs = trim($this->input->post('inputTglSKRs', TRUE));
 
 			$var = array();
-			$var['MRS_KODE']               =  ($_POST['inputKodeRumahSakit'])?$_POST['inputKodeRumahSakit']: NULL;
-			$var['MRS_KODE_LAIN']          =  ($_POST['inputKodeLainRumahSakit'])?$_POST['inputKodeLainRumahSakit']: NULL;
-			$var['MRS_NAMA']               = ($_POST['inputNamaRumahSakit'])?$_POST['inputNamaRumahSakit']: NULL;
-			$var['MRS_ALAMAT']             =
-			($_POST['inputAlamatRumahSakit'])?$_POST['inputAlamatRumahSakit']: NULL;
-			$var['MRS_KOTA']               = ($_POST['inputKotaRumahSakit'])?$_POST['inputKotaRumahSakit']: NULL;
-			$var['REF_KELURAHAN_RKL_KODE'] = ($_POST['inputKelurahanRumahSakit'])?$_POST['inputKelurahanRumahSakit']: NULL;
-			$var['MRS_TELP1']              = ($_POST['inputNoTelp1'])?$_POST['inputNoTelp1']: NULL;
-			$var['MRS_TELP2']              = ($_POST['inputNoTelp2'])?$_POST['inputNoTelp2']: NULL;
-			$var['MRS_FAX1']               = ($_POST['inputFax1'])?$_POST['inputFax1']: NULL;
-			$var['MRS_FAX2']               = ($_POST['inputFax2'])?$_POST['inputFax2']: NULL;
-			$var['MRS_EMAIL']              = $_POST['inputEmail'];
-			$var['MRS_WEBSITE']            = $_POST['inputWebsite'];
-			$var['MRS_SK_RS']              = $_POST['inputSKRs'];
-			// $var['MRS_TGL_SKRS']           = "TO_DATE('$tglSkRs','dd/mm/yyyy')";
-			$var['MRS_TGL_SKRS']           =  $tglSkRs;
-			$var['MST_PEGAWAI_MPG_KODE']   = $_POST['inputPegawaiId'];
-			$var['MRS_SK_DIR']             = $_POST['inputSKPengangkatanDir'];
-			// $var['MRS_TGL_SKDIR']          = "TO_DATE('$tglSkDir','dd/mm/yyyy')";
-			$var['MRS_TGL_SKDIR']          =  $tglSkDir;
-			$var['REF_JENIS_RS_RJRS_KODE'] = $_POST['inputKodeJenisRS'];
-			$var['REF_KELAS_RS_RKRS_KODE'] = $_POST['inputKodeKlasifikasiRS'];
-			$var['MRS_JML_SMF']            = $_POST['inputJmlSMF'];
-			$var['MRS_JML_INSTALASI']      =  ($_POST['inputJmlInstalasi'])?$_POST['inputJmlInstalasi']: NULL;
-			$var['REF_PROPINSI_RPR_KODE']  = $_POST['inputPropinsi'];
-			$var['REF_KOTAKAB_RKO_KODE']   = $_POST['inputKota'];
-			$var['MRS_SK_MASA_BERLAKU']    = ($_POST['inputSKBerlaku'])?$_POST['inputSKBerlaku']: NULL;
-			$var['MRS_SK_SIFAT']           = ($_POST['inputSKSifat'])?$_POST['inputSKSifat']: NULL;
-			$var['MRS_SK_OLEH']            = ($_POST['inputSKOleh'])?$_POST['inputSKOleh']: NULL;
-			$var['MRS_TELP_HUMAS']         = ($_POST['inputTlpHumas'])?$_POST['inputTlpHumas']: NULL;
-			$var['MRS_LUAS_TANAH']  	   	 = ($_POST['inputLuasTanah'])?$_POST['inputLuasTanah']: NULL;
-			$var['MRS_LUAS_BANGUNAN']      = ($_POST['inputLuasBangunan'])?$_POST['inputLuasBangunan']: NULL;
+			$var['mrs_kode'] = ($this->input->post('inputKodeRumahSakit', TRUE) !== '') ? $this->input->post('inputKodeRumahSakit', TRUE) : NULL;
+			$var['mrs_nama'] = ($this->input->post('inputNamaRumahSakit', TRUE) !== '') ? $this->input->post('inputNamaRumahSakit', TRUE) : NULL;
+			$var['mrs_alamat'] = ($this->input->post('inputAlamatRumahSakit', TRUE) !== '') ? $this->input->post('inputAlamatRumahSakit', TRUE) : NULL;
+			$var['mrs_telp1'] = ($this->input->post('inputNoTelp1', TRUE) !== '') ? $this->input->post('inputNoTelp1', TRUE) : NULL;
+			$var['mrs_telp2'] = ($this->input->post('inputNoTelp2', TRUE) !== '') ? $this->input->post('inputNoTelp2', TRUE) : NULL;
+			$var['mrs_fax1'] = ($this->input->post('inputFax1', TRUE) !== '') ? $this->input->post('inputFax1', TRUE) : NULL;
+			$var['mrs_fax2'] = ($this->input->post('inputFax2', TRUE) !== '') ? $this->input->post('inputFax2', TRUE) : NULL;
+			$var['mrs_email'] = ($this->input->post('inputEmail', TRUE) !== '') ? $this->input->post('inputEmail', TRUE) : NULL;
+			$var['mrs_website'] = ($this->input->post('inputWebsite', TRUE) !== '') ? $this->input->post('inputWebsite', TRUE) : NULL;
+			$var['mrs_sk_rs'] = ($this->input->post('inputSKRs', TRUE) !== '') ? $this->input->post('inputSKRs', TRUE) : NULL;
+			$var['mrs_nama_direktur'] = ($this->input->post('inputNamaDirektur', TRUE) !== '') ? $this->input->post('inputNamaDirektur', TRUE) : NULL;
+			$var['ref_jenis_rs_rjrs_kode'] = ($this->input->post('inputKodeJenisRS', TRUE) !== '') ? $this->input->post('inputKodeJenisRS', TRUE) : NULL;
+			$var['ref_kelas_rs_rkrs_kode'] = ($this->input->post('inputKodeKelasRS', TRUE) !== '') ? $this->input->post('inputKodeKelasRS', TRUE) : NULL;
+			$var['mrs_isaktif'] = ($this->input->post('inputStatusAktif', TRUE) !== '') ? $this->input->post('inputStatusAktif', TRUE) : NULL;
+			$var['mrs_kota'] = ($this->input->post('inputKotaRumahSakit', TRUE) !== '') ? $this->input->post('inputKotaRumahSakit', TRUE) : NULL;
+			$var['mrs_kota_lain'] = ($this->input->post('inputKotaLainRumahSakit', TRUE) !== '') ? $this->input->post('inputKotaLainRumahSakit', TRUE) : NULL;
+			$var['ref_propinsi_rpr_kode'] = ($this->input->post('inputPropinsi', TRUE) !== '') ? $this->input->post('inputPropinsi', TRUE) : NULL;
+			$var['ref_kotakab_rko_kode'] = ($this->input->post('inputKota', TRUE) !== '') ? $this->input->post('inputKota', TRUE) : NULL;
+			$var['ref_kelurahan_rkl_kode'] = ($this->input->post('inputKelurahanRumahSakit', TRUE) !== '') ? $this->input->post('inputKelurahanRumahSakit', TRUE) : NULL;
+			$var['mrs_userupdate'] = $this->session->userdata('userid') ? $this->session->userdata('userid') : NULL;
+			$var['mrs_lastupdate'] = 'CURRENT_TIMESTAMP';
 
-			$newname = $profileRs->MRS_FILE_LOGO;
+			if ($tglSkRs !== '') {
+				$var['mrs_tgl_skrs'] = "TO_TIMESTAMP('" . $tglSkRs . "', 'DD-MM-YYYY')";
+			} else {
+				$var['mrs_tgl_skrs'] = NULL;
+			}
+
+			if ($var['mrs_kode'] === NULL || $var['mrs_nama'] === NULL || $var['mrs_alamat'] === NULL) {
+				$response['msg'] = 'Kode, nama, dan alamat rumah sakit wajib diisi';
+				echo json_encode($response);
+				exit();
+			}
+
+			$newname = $profileRs->mrs_file_logo;
 			if( isset($_FILES['inputLogoRumahSakit']) && !empty($_FILES['inputLogoRumahSakit']['name']) )
 			{
 
@@ -98,14 +105,14 @@ class Mst_rs extends MY_Controller
 
 				$fileinfo = pathinfo($_FILES['inputLogoRumahSakit']['name']);
 				$extension = strtolower($fileinfo['extension']);
-				$newname = "logo_rs.".$extension;
+				$newname = "logo_rs_" . date('YmdHis') . ".".$extension;
 				if( in_array($extension,$allowed_extension) )
 				{
 
-					if( $profileRs->MRS_FILE_LOGO && file_exists("assets/img/{$profileRs->MRS_FILE_LOGO}") )
+					if( $profileRs->mrs_file_logo && file_exists("assets/img/{$profileRs->mrs_file_logo}") )
 					{
 						try{
-							unlink("assets/img/{$profileRs->MRS_FILE_LOGO}");
+							unlink("assets/img/{$profileRs->mrs_file_logo}");
 						}catch( Exception $e){
 							$response['status'] = 0;
 							$response['msg'] = 'Gagal hapus gambar';
@@ -117,7 +124,7 @@ class Mst_rs extends MY_Controller
 					if( move_uploaded_file($tmpname, "assets/img/$newname") )
 					{
 						$newfile = true;
-						$var['MRS_FILE_LOGO'] = $newname;
+						$var['mrs_file_logo'] = $newname;
 					}
 				}else{
 					$response['status'] = 0;
@@ -126,44 +133,8 @@ class Mst_rs extends MY_Controller
 					exit();
 				}
 			}
-			$rs = $this->mst_profile_rs->getProfileRsForCompare();
-			$dataUbah = array_diff_assoc($var, $rs[0]);
-			$skubah = array();
-			//After Check data
-			$var['MRS_TGL_SKRS']           = "TO_DATE('$tglSkRs','dd/mm/yyyy')";
-			$var['MRS_TGL_SKDIR']          = "TO_DATE('$tglSkDir','dd/mm/yyyy')";
-			if($dataUbah){
-				$response['data'] = $var;
-				$response['datadb'] = $rs;
-				$response['compare'] = $dataUbah;				
-				$response['param'] = $_POST;
-
-				
-				$skubah['TUMRS_SK_UBAH']        = $_POST['noSKUbah'];
-				$skubah['TUMRS_TGL_SK_UBAH']    = ($_POST['tglSKUbah'])?	"TO_DATE('" . $_POST['tglSKUbah']. "', 'DD-MM-YYYY HH24:MI:SS')": NULL;
-
-				$skubah['TUMRS_KET_SK_UBAH']       = $_POST['ketSKUbah'];
-				//file sk ubah_data_rs
-				$filename = NULL;
-				$purename = NULL;
-				if(!empty($_FILES['fileSKUbah']['name'])){
-						$path  = $_FILES['fileSKUbah']['name'];
-						$cleanpath = str_replace(' ', '', $path);
-						$ext = pathinfo($cleanpath, PATHINFO_EXTENSION);
-						$purename = str_replace( ".".$ext,"",$cleanpath).'_'. date('Ymd');
-						$filename =  $purename.'.'.$ext;
-				}
-				$skubah['TUMRS_FILE_SK_UBAH']        = 	$filename;
-				$skubah['purename']        = 	$purename;
-			}
-
-
 			$save = $this->mst_profile_rs->updateProfileRumahSakit($var);
-			$response['skubah'] = $skubah;
 			if( $save ){
-				if($dataUbah){
-					$this->mst_profile_rs->addLogTransUbahRS($dataUbah, $skubah,$rs[0] );
-				}
 				$response['status'] = 1;
 				$response['msg'] = 'Data berhasil disimpan';
 				$response['logo'] = base_url().'assets/img/'.$newname.'?'.rand(1000,9999999);
@@ -192,6 +163,63 @@ class Mst_rs extends MY_Controller
 	        	echo '<div class="result_suggest">Data tidak ditemukan</div>';
 	        }
 		}
+	}
+
+	public function get_kecamatan_by_kota()
+	{
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => ''
+		);
+
+		$kodeKota = $this->input->post('kode_kota', TRUE);
+		if (!empty($kodeKota)) {
+			$data = $this->mst_profile_rs->getKecamatanByKota($kodeKota);
+			$response['status'] = true;
+			$response['data'] = $data->result_array();
+		}
+
+		echo json_encode($response);
+		exit();
+	}
+
+	public function get_kelurahan_by_kecamatan()
+	{
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => ''
+		);
+
+		$kodeKecamatan = $this->input->post('kode_kecamatan', TRUE);
+		if (!empty($kodeKecamatan)) {
+			$data = $this->mst_profile_rs->getKelurahanByKecamatan($kodeKecamatan);
+			$response['status'] = true;
+			$response['data'] = $data->result_array();
+		}
+
+		echo json_encode($response);
+		exit();
+	}
+
+	public function get_kota_by_propinsi()
+	{
+		$response = array(
+			'status' => false,
+			'data' => array(),
+			'msg' => ''
+		);
+
+		$kodePropinsi = $this->input->post('kode_propinsi', TRUE);
+		if (!empty($kodePropinsi)) {
+			$data = $this->mst_profile_rs->getKota($kodePropinsi);
+			$response['status'] = true;
+			$response['data'] = $data->result_array();
+		}
+
+		echo json_encode($response);
+		exit();
 	}
 
 	public function suggest_pegawai()

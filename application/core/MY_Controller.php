@@ -205,7 +205,7 @@ class MY_Controller extends CI_Controller {
 
 		// CRITICAL: Close session immediately after all reads/writes to minimize lock time
 		// This allows concurrent AJAX requests to proceed without waiting
-		session_write_close();
+		// session_write_close();
 			$this->_format_printer = array(
 				'initialize' => chr(27) . chr(64),
 				'clear_buffer' => chr(127),

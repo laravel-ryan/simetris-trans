@@ -61,6 +61,13 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 			if ($dataDonor->num_rows() > 0) {
 				$donor = $dataDonor->row();
 
+				if(!empty($donor->barcodeKantongDarah)) {
+					$response['msg'] = 'Data pemeriksaan darah tidak dapat diubah.<br>Kantong darah sudah terdaftar pada transaksi aftap dengan barcode: ' . $donor->barcodeKantongDarah . '.';
+					echo json_encode($response);
+					return;
+
+				}
+
 				// validasi jika belum diisi di pemeriksaan awal, tidak dapat dilanjutkan di transaksi pemeriksaan dokter
 				if(empty($donor->golongan_darah_periksa_kode) || empty($donor->rhesus) || empty($donor->golongan_darah_kode) || empty($donor->hb)) {
 					$response['msg'] = "Data belum melalui proses pemeriksaan awal.<br>Silakan lengkapi data melalui transaksi pemeriksaan awal lebih dahulu. ";
@@ -184,16 +191,17 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 			
 			$dataAftap = $this->trans_aftap_model->dbGetDataPendonorPeriksaDarahById($arrParamsPeriksaDarah);
 			$dataAftapArray = $dataAftap->row();
+
 			$dataOnline = array();
-			if($dataAftapArray->trIdPendonorOnline){
-				$dataOnlineDonor = $this->trans_reg_donor_model->db_get_data_reg_online_donor_by_params(array('trIdPendonorOnline'=>$dataAftapArray->trIdPendonorOnline));
+			if($dataAftapArray->tr_id_pendonor_online){
+				$dataOnlineDonor = $this->trans_reg_donor_model->dbGetDataRegOnlineDonorByParams(array('trIdPendonorOnline'=>$dataAftapArray->tr_id_pendonor_online));
 				$dataOnline = $dataOnlineDonor->row();
 			}else if($IdPendonorOnline){
-				$dataOnlineDonor = $this->trans_reg_donor_model->db_get_data_reg_online_donor_by_params(array('trIdPendonorOnline'=>$IdPendonorOnline));
+				$dataOnlineDonor = $this->trans_reg_donor_model->dbGetDataRegOnlineDonorByParams(array('trIdPendonorOnline'=>$IdPendonorOnline));
 				$dataOnline = $dataOnlineDonor->row();
 			}
-			if($dataAftapArray->tglCheckUp){
-				$input = $dataAftapArray->tglCheckUp;
+			if($dataAftapArray->tgl_check_up){
+				$input = $dataAftapArray->tgl_check_up;
 				$date = strtotime($input);
 				$formatDate = date('Y-m-d', $date);
 				$today = date("Y-m-d");
@@ -209,11 +217,15 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 				"status" 		=> $proccess,
 				"donor" 		=> $dataAftapArray,
 				"rs"			=> $rs->row(),
+				"version" 		=> 'standard',
 				'pageRegister'	=> boolval($inPageRegistration)
 			);
 			// echo json_encode($response);
-			// exit();
+			// exit();MU80mm
 			if($kertas === '80mm'){
+				$this->load->view('uptd/view_cetak_pdf_bukti_registrasi_donor_80mm', $response);
+			}else if($kertas === 'MU80mm'){ 
+				$response['version'] =  'simplified';
 				$this->load->view('uptd/view_cetak_pdf_bukti_registrasi_donor_80mm', $response);
 			}else {
 				$this->load->view('uptd/view_cetak_pdf_bukti_registrasi_donor', $response);
@@ -223,7 +235,7 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 			$dataOnline = array();
 			$dataOnlineDonor = $this->trans_reg_donor_model->db_get_data_reg_online_donor_by_params(array('trIdPendonorOnline'=>$IdPendonorOnline));
 			$dataOnline = $dataOnlineDonor->row();
-			if( $dataOnline){ if($dataOnline->idRegisterOnline){$isOnline = true;}}
+			if( $dataOnline){ if($dataOnline->id_register_online){$isOnline = true;}}
 			$response = array(
 				"is_online" 	=> $isOnline,
 				"online" 		=> $dataOnline,
@@ -231,11 +243,15 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 				"status" 		=> false,
 				"donor" 		=> array(),
 				"rs"			=> $rs->row(),
+				"version" 		=> 'standard',
 				'pageRegister'	=> boolval($inPageRegistration)
 			);
 			// echo json_encode($response);
 			// exit();
 			if($kertas === '80mm'){
+				$this->load->view('uptd/view_cetak_pdf_bukti_registrasi_donor_80mm', $response);
+			}else if($kertas === 'MU80mm'){ 
+				$response['version'] =  'simplified';
 				$this->load->view('uptd/view_cetak_pdf_bukti_registrasi_donor_80mm', $response);
 			}else {
 				$this->load->view('uptd/view_cetak_pdf_bukti_registrasi_donor', $response);
@@ -250,6 +266,7 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 		);
 
 		$barcodeKantongDarah = $this->input->post('barcodeKantongDarah');
+		$jumlahCetak = $this->input->post('jumlahCetak');
 		$ip = $_SERVER['REMOTE_ADDR'];
 		$kodeCetak = 'CETAK_LABEL_KECIL_LABU_DARAH_UPTD';
 
@@ -263,9 +280,13 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 			$rhesus = $data->row()->rhesusKode;
 			if (!empty($rhesus)) {
 				if ($data->num_rows() > 0) {
-					//$getSettingJmlCetak = getStatusSettingGeneral('jumlah_cetak_label_kecil_labu_darah_aftap');
-					$getSettingJmlCetak = 1;
-					$jmlCetak = !empty($getSettingJmlCetak) ? $getSettingJmlCetak : 1;
+					if (!empty($jumlahCetak) && is_numeric($jumlahCetak) && $jumlahCetak > 0 && $jumlahCetak <= 8) {
+						$jmlCetak = (int)$jumlahCetak;
+					} else {
+						//$getSettingJmlCetak = getStatusSettingGeneral('jumlah_cetak_label_kecil_labu_darah_aftap');
+						$getSettingJmlCetak = 1;
+						$jmlCetak = !empty($getSettingJmlCetak) ? $getSettingJmlCetak : 1;
+					}					
 					$content = $this->labelKecilSampelApheresis($data->row_array(), $jmlCetak);
 
 					$ret = $this->sendToNetworkPrinter($printer['ip_printer'], $printer['nama_printer'], $content);
@@ -329,6 +350,113 @@ class Trans_pemeriksaan_dokter extends MY_Controller {
 		$content .= 'PRINT 1,' . $qty . "\n";
 
 		return $content;
+	}
+
+	function cetakLabelKecilSampelApheresisPdf() {
+		$barcodeKantongDarah = $this->input->get('barcodeKantongDarah');
+		
+		// Validate input
+		if (empty($barcodeKantongDarah)) {
+			show_error('No. labu darah tidak ditemukan.', 404);
+			return;
+		}
+
+		$params = array(
+			'barcodeKantongDarah' => $barcodeKantongDarah
+		);
+		$data = $this->trans_pemeriksaan_dokter_model->dbGetDataLabuDarahSampelApheresis($params);
+		
+		if ($data->num_rows() == 0) {
+			show_error('Tidak ada data ditemukan untuk dicetak. Cetak label ini khusus untuk jenis donor apheresis.', 404);
+			return;
+		}
+
+		$rhesus = $data->row()->rhesusKode;
+		if (empty($rhesus)) {
+			show_error('Rhesus belum ditentukan, tidak dapat melakukan cetak.', 400);
+			return;
+		}
+
+		// Load PDF library
+		$this->load->library('pdf');
+		
+		$rowData = $data->row();
+		
+		// Prepare data for PDF
+		$golonganDarahNama = $rowData->golonganDarahNama;
+		$rhesusSimbol = ($rowData->rhesusKode == '1') ? '(+)' : (($rowData->rhesusKode == '2') ? '(-)' : '');
+		$namaDonor = $rowData->namaDonor;
+		$tglLahir = $rowData->tglLahir;
+		$tglDaftar = $rowData->tglDaftar;
+		
+		// Create new PDF document with custom page size (52mm x 25mm)
+		$customPageSize = array(25, 52); // width x height in mm
+		$pdf = new TCPDF('L', 'mm', $customPageSize, true, 'UTF-8', false);
+		
+		// Set document information
+		$pdf->SetCreator(PDF_CREATOR);
+		$pdf->SetAuthor('SIMRS UPTD');
+		$pdf->SetTitle('Label Sampel Apheresis');
+		$pdf->SetSubject('Label Sampel Apheresis - ' . $barcodeKantongDarah);
+		
+		// Remove header and footer for small label
+		$pdf->setPrintHeader(false);
+		$pdf->setPrintFooter(false);
+		
+		// Set margins - very small for label printing
+		$pdf->SetMargins(1, 1, 1); // left, top, right margins 1mm
+		$pdf->SetAutoPageBreak(FALSE); // Disable auto page break for small labels
+		
+		// Set image scale factor
+		$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
+		
+
+		// Add a page
+		$pdf->AddPage();
+		
+		// Barcode text at top left (like TSC format - TEXT 20,30)
+		$pdf->SetFont('helvetica', 'B', 10);
+		$pdf->SetXY(2, 2);
+		$pdf->Cell(25, 4, $barcodeKantongDarah, 0, 0, 'L');
+		
+		// Generate barcode (like TSC format - BARCODE 20,58)
+		$pdf->SetXY(2, 6);
+		ini_set('display_errors', 0);
+		$style = array(
+			'position' => '',
+			'bgcolor' => false,
+			'text' => false, // Don't show text below barcode
+		);
+		$pdf->write1DBarcode($barcodeKantongDarah, 'C128', 3, 6, 25, 6, 0.6, $style, 'N');
+		
+		// "Gol, Rh. D:" label at top right (like TSC format - TEXT 260,40)
+		$pdf->SetFont('helvetica', 'B', 7);
+		$pdf->SetXY(32, 4);
+		$pdf->Cell(15, 3, 'Gol, Rh. D:', 0, 0, 'L');
+		
+		// Blood type value at right (large, bold) (like TSC format - TEXT 260,70)
+		$pdf->SetFont('helvetica', 'B', 12);
+		$pdf->SetXY(32, 7);
+		$pdf->Cell(15, 4, $golonganDarahNama . $rhesusSimbol, 0, 0, 'L');
+		
+		// Donor information at bottom (like TSC format - TEXT 20,125, TEXT 20,150, TEXT 20,175)
+		$pdf->SetFont('helvetica', 'B', 7);
+		
+		// NAMA
+		$pdf->SetXY(2, 13);
+		$pdf->Cell(35, 2, 'NAMA : ' . $namaDonor, 0, 0, 'L');
+		
+		// TGL. LAHIR
+		$pdf->SetXY(2, 16);
+		$pdf->Cell(35, 2, 'TGL. LAHIR : ' . $tglLahir, 0, 0, 'L');
+		
+		// TGL. DAFTAR
+		$pdf->SetXY(2, 19);
+		$pdf->Cell(35, 2, 'TGL. DAFTAR : ' . $tglDaftar, 0, 0, 'L');
+		
+		// Output PDF
+		$filename = 'Label_Sampel_Apheresis_' . $barcodeKantongDarah . '_' . date('YmdHis') . '.pdf';
+		$pdf->Output($filename, 'I'); // 'I' = Inline display in browser
 	}
 }
 

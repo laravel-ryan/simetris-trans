@@ -16,10 +16,10 @@
 
 		function updateNewPassword($userId, $password){
 			if(!empty($userId) && !empty($password)){
-				$this->db->set('MU_NEW_PASSWORD', password_hash($password, PASSWORD_BCRYPT, array('cost' => 13)));
-				$this->db->set('MU_LASTUPDATE_PASSWORD', 'SYSDATE', FALSE);
-				$this->db->where('MU_USERID', $userId);
-				$this->db->update('MST_USER');
+				$this->db->set('mu_new_password', password_hash($password, PASSWORD_BCRYPT, array('cost' => 13)));
+				$this->db->set('mu_lastupdate_password', 'current_date', FALSE);
+				$this->db->where('mu_userid', $userId);
+				$this->db->update('mst_user');
 				return TRUE;
 			}else{
 				return FALSE;
@@ -28,9 +28,9 @@
 
 		public function checkUserPassword($username,$password){
 			$this->db->select('*');
-			$this->db->from('MST_USER');
-			$this->db->where('MU_USERID',$username);
-			$this->db->where('MU_PASSWORD',$password);
+			$this->db->from('mst_user');
+			$this->db->where('mu_userid',$username);
+			$this->db->where('mu_password',$password);
 			$sql = $this->db->get()->result();
 			return $sql;
 		}

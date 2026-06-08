@@ -20,17 +20,23 @@ CREATE TABLE IF NOT EXISTS "ref_status_pegawai" (
 	"rjpg_isaktif" CHAR(1) NULL DEFAULT NULL::bpchar,
 	"rjpg_lastupdate" TIMESTAMP NULL DEFAULT NULL,
 	"rjpg_userupdate" BIGINT NULL DEFAULT NULL,
-	"rspg_is_swadana_rs" CHAR(1) NOT NULL,
 	"rspg_is_outsourching" CHAR(1) NOT NULL,
-	"rspg_status_tunjangan_lp" CHAR(1) NOT NULL,
-	"rspg_kode_lain" VARCHAR(5) NULL DEFAULT NULL::character varying,
 	"rspg_no_urut_tampil" BIGINT NULL DEFAULT NULL,
 	"rspg_level" BIGINT NULL DEFAULT NULL,
-	"mst_supplier_msupp_kode" VARCHAR(15) NULL DEFAULT NULL::character varying,
 	PRIMARY KEY ("rjpg_kode")
 );
 
--- Dumping data for table public.ref_status_pegawai: -1 rows
+
+
+
+-- Dumping data for table public.ref_status_pegawai: 2 rows
+INSERT INTO "ref_status_pegawai" ("rjpg_kode", "rjpg_nama", "rjpg_isaktif", "rjpg_lastupdate", "rjpg_userupdate", "rspg_is_outsourching", "rspg_no_urut_tampil", "rspg_level") VALUES
+('1', 'PNS', '1', NOW(), 1, '0', 1, 1),
+('2', 'PPPK', '1', NOW(), 1, '1', 2, 2),
+('3', 'Pegawai BLU', '1', NOW(), 1, '1', 2, 2),
+('4', 'Pegawai Kontrak', '1', NOW(), 1, '1', 2, 2),
+('5', 'Pegawai Magang', '1', NOW(), 1, '1', 2, 2),
+('6', 'Pegawai Outsourcing', '1', NOW(), 1, '1', 2, 2);
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;

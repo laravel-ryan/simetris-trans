@@ -109,7 +109,7 @@ class Penerimaan_labu_darah_model extends MY_Model {
 
 	public function savePenerimaanKantongDarah( $postdata = array() )
 	{	
-
+		pr($postdata);
 		$listLabuDiterima = array();
 		if( !empty($postdata['data_kantong']) ){
 			foreach($postdata['data_kantong'] as $kantong){

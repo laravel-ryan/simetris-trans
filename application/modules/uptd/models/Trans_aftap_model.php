@@ -63,7 +63,7 @@ class Trans_aftap_model extends MY_Model {
 	}
 
 	public function dbInsertTransPenerimaanLabuDarah($params) {
-		$refJenisDarahDefault = get_konstanta_string('jenis_darah_default_aftap');
+		$refJenisDarahDefault = empty(JENIS_DARAH_DEFAULT_AFTAP) ? 0 : JENIS_DARAH_DEFAULT_AFTAP;
 		$noKantongDarah = trim(strtoupper($params['noKantongDarah']));
 		//$ruangSimpanDarah = $params['ruangSimpanDarahKode'];
 		$volumeLabuDarah = !empty($params['volumeLabuDarah']) ? $params['volumeLabuDarah'] : NULL;

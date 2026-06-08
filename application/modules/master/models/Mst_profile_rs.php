@@ -7,18 +7,62 @@ class Mst_profile_rs extends My_Model
 	}
 
 	public function getProfileRs(){
-		$this->db->select("MRS_ID,MRS_KODE,MRS_KODE_LAIN,MRS_NAMA,MRS_ALAMAT,MRS_KOTA,REF_KELURAHAN_RKL_KODE,MRS_TELP1,MRS_TELP2,MRS_FAX1,MRS_FAX2,MRS_EMAIL,MRS_WEBSITE,MRS_SK_RS,MRS_TGL_SKRS,MST_PEGAWAI_MPG_KODE,MRS_SK_DIR,MRS_TGL_SKDIR,REF_JENIS_RS_RJRS_KODE,REF_KELAS_RS_RKRS_KODE,MRS_JMLBED_VVIP,MRS_JMLBED_VIP,MRS_JMLBED_UTAMA,MRS_JMLBED_I,MRS_JMLBED_II,MRS_JMLBED_III,MRS_JML_SMF,MRS_JML_INSTALASI,MRS_FILE_LOGO,REF_PROPINSI_RPR_KODE, REF_KOTAKAB_RKO_KODE, MRS_LUAS_TANAH, MRS_LUAS_BANGUNAN,MRS_TELP_HUMAS, MRS_SK_OLEH,MRS_SK_SIFAT,MRS_SK_MASA_BERLAKU");
+		$this->db->select("mrs_id,
+			mrs_kode,
+			mrs_nama,
+			mrs_alamat,
+			mrs_telp1,
+			mrs_telp2,
+			mrs_fax1,
+			mrs_fax2,
+			mrs_email,
+			mrs_website,
+			mrs_sk_rs,
+			mrs_tgl_skrs,
+			mrs_nama_direktur,
+			ref_jenis_rs_rjrs_kode,
+			ref_kelas_rs_rkrs_kode,
+			mrs_isaktif,
+			mrs_lastupdate,
+			mrs_userupdate,
+			mrs_kota,
+			mrs_kota_lain,
+			mrs_file_logo,
+			ref_propinsi_rpr_kode,
+			ref_kotakab_rko_kode,
+			ref_kelurahan_rkl_kode,
+			TO_CHAR(mrs_tgl_skrs, 'DD-MM-YYYY') AS mrs_tgl_skrs_formatted", FALSE);
 		if (defined('MRS_ID')) {
-			$this->db->where("MRS_ID", MRS_ID);
+			$this->db->where("mrs_id", MRS_ID);
 		} else {
-			$this->db->where("MRS_ID", 1);
+			$this->db->where("mrs_id", 1);
 		}
 
-		$data = $this->db->get('MST_RS');
+		$data = $this->db->get('mst_rs');
 		return $data->row();
 	}
 	public function getProfileRsForCompare(){
-		$this->db->select("MRS_KODE,MRS_KODE_LAIN,MRS_NAMA,MRS_ALAMAT,MRS_KOTA,REF_KELURAHAN_RKL_KODE,MRS_TELP1,MRS_TELP2,MRS_FAX1,MRS_FAX2,MRS_EMAIL,MRS_WEBSITE,MRS_SK_RS,MST_PEGAWAI_MPG_KODE,MRS_SK_DIR,REF_JENIS_RS_RJRS_KODE,REF_KELAS_RS_RKRS_KODE,MRS_JML_SMF,MRS_JML_INSTALASI,REF_PROPINSI_RPR_KODE, REF_KOTAKAB_RKO_KODE, MRS_LUAS_TANAH, MRS_LUAS_BANGUNAN,MRS_TELP_HUMAS, MRS_SK_OLEH,MRS_SK_SIFAT,MRS_SK_MASA_BERLAKU,TO_CHAR(MRS_TGL_SKDIR, 'DD-MM-YYYY') AS MRS_TGL_SKDIR,TO_CHAR(MRS_TGL_SKRS, 'DD-MM-YYYY') AS MRS_TGL_SKRS,MRS_FILE_LOGO");
+		$this->db->select("MRS_KODE,
+			MRS_NAMA,
+			MRS_ALAMAT,
+			MRS_TELP1,
+			MRS_TELP2,
+			MRS_FAX1,
+			MRS_FAX2,
+			MRS_EMAIL,
+			MRS_WEBSITE,
+			MRS_SK_RS,
+			TO_CHAR(MRS_TGL_SKRS, 'DD-MM-YYYY') AS MRS_TGL_SKRS,
+			MRS_NAMA_DIREKTUR,
+			REF_JENIS_RS_RJRS_KODE,
+			REF_KELAS_RS_RKRS_KODE,
+			MRS_ISAKTIF,
+			MRS_KOTA,
+			MRS_KOTA_LAIN,
+			MRS_FILE_LOGO,
+			REF_PROPINSI_RPR_KODE,
+			REF_KOTAKAB_RKO_KODE,
+			REF_KELURAHAN_RKL_KODE", FALSE);
 		if (defined('MRS_ID')) {
 			$this->db->where("MRS_ID", MRS_ID);
 		} else {
@@ -31,10 +75,10 @@ class Mst_profile_rs extends My_Model
 
 	public function getSuggestKelurahan( $key )
 	{
-		$this->db->select('RKL_KODE,RKL_NAMA');
-        $this->db->from('REF_KELURAHAN');
-        $this->db->where('LOWER(RKL_NAMA) LIKE', "%$key%");
-        $this->db->order_by("RKL_NAMA", "ASC");
+		$this->db->select('rkl_kode,rkl_nama');
+        $this->db->from('ref_kelurahan');
+        $this->db->where('lower(rkl_nama) like', "%$key%");
+        $this->db->order_by("rkl_nama", "asc");
         $this->db->limit("20");
         return $this->db->get();
 	}
@@ -42,37 +86,65 @@ class Mst_profile_rs extends My_Model
 	public function getSuggestPegawai($key)
 	{
 
-		$this->db->select('MPG_KODE,MPG_NAMA');
-        $this->db->from('MST_PEGAWAI');
-        $this->db->where('LOWER(MPG_NAMA) LIKE', "%$key%");
-        $this->db->order_by("MPG_NAMA", "ASC");
+		$this->db->select('mpg_kode,mpg_nama');
+        $this->db->from('mst_pegawai');
+        $this->db->where('lower(mpg_nama) like', "%$key%");
+        $this->db->order_by("mpg_nama", "asc");
         $this->db->limit("20");
         return $this->db->get();
 	}
 
 	public function getKelurahanByKode($kode)
 	{
-		$this->db->select('RKL_KODE,RKL_NAMA');
-        $this->db->where('RKL_KODE', $kode);
-        $data = $this->db->get('REF_KELURAHAN')->row();
+		$this->db->select('rkl_kode,rkl_nama,ref_kecamatan_rkc_kode');
+        $this->db->where('rkl_kode', $kode);
+        $data = $this->db->get('ref_kelurahan')->row();
         return $data;
+	}
+
+	public function getKecamatanByKode($kode)
+	{
+		$this->db->select('rkc_kode, rkc_nama, ref_kotakab_rko_kode');
+		$this->db->where('rkc_kode', $kode);
+		$data = $this->db->get('ref_kecamatan')->row();
+		return $data;
+	}
+
+	public function getKecamatanByKota($kode)
+	{
+		$this->db->select('rkc_kode, rkc_nama');
+		$this->db->from('ref_kecamatan');
+		$this->db->where('ref_kotakab_rko_kode', $kode);
+		$this->db->where("coalesce(rkc_isaktif,'0')", '1');
+		$this->db->order_by('rkc_nama', 'asc');
+		return $this->db->get();
+	}
+
+	public function getKelurahanByKecamatan($kode)
+	{
+		$this->db->select('rkl_kode, rkl_nama');
+		$this->db->from('ref_kelurahan');
+		$this->db->where('ref_kecamatan_rkc_kode', $kode);
+		$this->db->order_by('rkl_nama', 'asc');
+		return $this->db->get();
 	}
 
 	public function getPegawaiByKode($kode)
 	{
-		$query = "SELECT MPG_KODE,MPG_NAMA FROM MST_PEGAWAI WHERE MPG_KODE = '$kode'";
-        $data = $this->db->query($query)->row();
+		$this->db->select('mpg_kode,mpg_nama');
+        $this->db->where('mpg_kode', $kode);
+        $data = $this->db->get('mst_pegawai')->row();
         return $data;
 	}
 
 	public function getKodeJenisRs()
 	{
 		$kodeRs = array();
-		$this->db->select('RJRS_KODE,RJRS_NAMA');
-		$result = $this->db->get('REF_JENIS_RS')->result();
+		$this->db->select('rjrs_kode,rjrs_nama');
+		$result = $this->db->get('ref_jenis_rs')->result();
 
 		foreach($result as $row){
-			$kodeRs[$row->RJRS_KODE] = $row->RJRS_NAMA;
+			$kodeRs[$row->rjrs_kode] = $row->rjrs_nama;
 		}
 
 		return $kodeRs;
@@ -81,8 +153,8 @@ class Mst_profile_rs extends My_Model
 	public function getKlasifikasiRs()
 	{
 		$klasRs = array();
-		$this->db->select('RKRS_KODE,RKRS_NAMA');
-		$result = $this->db->get('REF_KLASIFIKASI_RS')->result();
+		$this->db->select('rkrs_kode,rkrs_nama');
+		$result = $this->db->get('ref_klasifikasi_rs')->result();
 
 		foreach($result as $row){
 			$klasRs[$row->RKRS_KODE] = $row->RKRS_NAMA;
@@ -98,7 +170,7 @@ class Mst_profile_rs extends My_Model
 
 			foreach((array)$arr as $field=>$value)
 			{
-				if( in_array($field, array('MRS_TGL_SKRS','MRS_TGL_SKDIR')) ){
+				if( in_array($field, array('mrs_tgl_skrs','mrs_lastupdate')) && $value !== NULL ){
 					$bool = false;
 				}else{
 					$bool = true;
@@ -106,11 +178,11 @@ class Mst_profile_rs extends My_Model
 				$this->db->set($field,$value,$bool);
 			}
 			if (defined('MRS_ID')) {
-				$this->db->where("MRS_ID", MRS_ID);
+				$this->db->where("mrs_id", MRS_ID);
 			} else {
-				$this->db->where("MRS_ID", 1);
+				$this->db->where("mrs_id", 1);
 			}
-			$update = $this->db->update('MST_RS');
+			$update = $this->db->update('mst_rs');
 
 			return $update;
 		}
@@ -196,72 +268,73 @@ class Mst_profile_rs extends My_Model
 
 	public function getPropinsi()
 	{
-		$query = $this->db->query("SELECT RPR_KODE, RPR_NAMA FROM REF_PROPINSI WHERE NVL(RPR_ISAKTIF,0) = 1 ORDER BY RPR_NAMA ASC");
+		$query = $this->db->query("select rpr_kode, rpr_nama from ref_propinsi where coalesce(rpr_isaktif,'0') = '1' order by rpr_nama asc");
 		return $query;
 	}
 
 	public function getKota( $propinsiId = null )
 	{
-		$where = ( $propinsiId )? " AND REF_PROPINSI_RPR_KODE = '{$propinsiId}'" : "";
-		$query = $this->db->query("SELECT RKO_KODE, RKO_NAMA, REF_PROPINSI_RPR_KODE FROM REF_KOTAKAB WHERE NVL(RKO_ISAKTIF,0) = 1 {$where} ORDER BY REF_PROPINSI_RPR_KODE, RKO_NAMA");
+		$where = ( $propinsiId )? " and ref_propinsi_rpr_kode = '{$propinsiId}'" : "";
+		$query = $this->db->query("SELECT rko_kode, rko_nama, ref_propinsi_rpr_kode FROM ref_kotakab WHERE coalesce(rko_isaktif,'0') = '1' {$where} ORDER BY ref_propinsi_rpr_kode, rko_nama");
 		return $query;
 	}
 	public function getRefJenisKamarKemkes(){
-		$this->db->select('RJKK_KODE,RJKK_NAMA');
-    $this->db->where('RJKK_ISAKTIF = 1');
-    $data = $this->db->get('REF_JENIS_KAMAR_KEMKES')->result();
+		$this->db->select('rjkk_kode,rjkk_nama');
+    $this->db->where("coalesce(rjkk_isaktif,'0') = '1'");
+    $data = $this->db->get('ref_jenis_kamar_kemkes')->result();
     return $data;
 	}
 
 	public function getRefJenisAkreditasi(){
-		$this->db->select('RJARS_KODE,RJARS_NAMA');
-    $data = $this->db->get('REF_JENIS_AKREDITASI_RS')->result();
+		$this->db->select('rjars_kode,rjars_nama');
+    $this->db->where("coalesce(rjars_isaktif,'0') = '1'");
+    $data = $this->db->get('ref_jenis_akreditasi_rs')->result();
     return $data;
 	}
 	public function getHistoryUbah(){
 		$this->db->select('*');
-		$this->db->order_by('TUMRS_LASTUPDATE DESC');
-		$data = $this->db->get('TRANS_UBAH_MST_RS')->result();
+		$this->db->order_by('tumrs_lastupdate DESC');
+		$data = $this->db->get('trans_ubah_mst_rs')->result();
 		return $data;
 	}
 	public function getHistoryUbahDetail($id){
 		if($id){
 			$this->db->select('*');
-			$this->db->where('TRANS_UBAH_MST_RS_TUMRS_ID', $id);
-			$data = $this->db->get('DET_TRANS_UBAH_MST_RS')->result();
+			$this->db->where('trans_ubah_mst_rs_tumrs_id', $id);
+			$data = $this->db->get('det_trans_ubah_mst_rs')->result();
 			return $data;
 		}
 		return false;
 	}
 	public function getMstRuangRS(){
-		$this->db->select('MSR_KODE,MSR_NAMA,MSR_ISAKTIF');
-		$this->db->where("REF_FUNGSI_RUANG_RFR_KODE IN (1,2)");
-		$this->db->order_by('MSR_ISAKTIF DESC,MSR_NAMA ASC ');
-		$data = $this->db->get('MST_RUANG')->result();
+		$this->db->select('msr_kode,msr_nama,msr_isaktif');
+		$this->db->where("ref_fungsi_ruang_rfr_kode IN (1,2)");
+		$this->db->order_by('msr_isaktif DESC,msr_nama ASC ');
+		$data = $this->db->get('mst_ruang')->result();
 		return $data;
 	}
 	public function getMstRuang(){
 		$this->db->select('*');
-		$this->db->where("MSR_ISAKTIF ='1' ");
-		$data = $this->db->get('MST_RUANG')->result();
+		$this->db->where("msr_isaktif ='1' ");
+		$data = $this->db->get('mst_ruang')->result();
 		return $data;
 	}
 
 	public function getAkreditasiRS(){
-		$this->db->select('MARS.MARS_ID AS ID');
-		$this->db->select('MARS.REF_JENIS_AKREDI_RS_RJARS_KODE AS RJARS_KODE');
-		$this->db->select('RJARS.RJARS_NAMA AS JENIS_AKREDITASI');
-		$this->db->select('MARS.MARS_NAMA_AKREDITASI AS NAMA_AKREDITASI');
-		$this->db->select("TO_CHAR(MARS.MARS_TAHUN, 'YYYY') AS TAHUN");
-		$this->db->select("TO_CHAR(MARS.MARS_TGL_AWAL, 'DD-MM-YYYY') AS TGL_AWAL ");
-		$this->db->select("TO_CHAR(MARS.MARS_TGL_AKHIR, 'DD-MM-YYYY') AS TGL_AKHIR");
-		$this->db->select("TO_CHAR(MARS.MARS_TGL_AKHIR_SK_PENETAPAN, 'DD-MM-YYYY') AS TGL_AKHIR_SK_PENETAPAN");
-		$this->db->select('MARS.MARS_NO_PENETAPAN AS NO_PENETAPAN');
-		$this->db->select('MARS.MARS_STATUS_PENETAPAN AS STATUS_PENETAPAN');
-		$this->db->select('MARS.MARS_FILE_AKREDITASI AS FILE_AKREDITASI ');
-		$this->db->select("CASE WHEN MARS.MARS_STATUS_PENETAPAN = '1' THEN 'Penuh' WHEN MARS.MARS_STATUS_PENETAPAN = '2' THEN 'Bersyarat' ELSE 'Gagal' END STATUS  ");
-		$this->db->join('REF_JENIS_AKREDITASI_RS RJARS', 'RJARS.RJARS_KODE = MARS.REF_JENIS_AKREDI_RS_RJARS_KODE', 'LEFT');
-        $data = $this->db->get('MST_AKREDITASI_RS MARS');
+		$this->db->select('mars.mars_id AS ID');
+		$this->db->select('mars.ref_jenis_akredi_rs_rjars_kode AS RJARS_KODE');
+		$this->db->select('rjars.rjars_nama AS JENIS_AKREDITASI');
+		$this->db->select('mars.mars_nama_akreditasi AS NAMA_AKREDITASI');
+		$this->db->select("TO_CHAR(mars.mars_tahun, 'YYYY') AS TAHUN");
+		$this->db->select("TO_CHAR(mars.mars_tgl_awal, 'DD-MM-YYYY') AS TGL_AWAL ");
+		$this->db->select("TO_CHAR(mars.mars_tgl_akhir, 'DD-MM-YYYY') AS TGL_AKHIR");
+		$this->db->select("TO_CHAR(mars.mars_tgl_akhir_sk_penetapan, 'DD-MM-YYYY') AS TGL_AKHIR_SK_PENETAPAN");
+		$this->db->select('mars.mars_no_penetapan AS NO_PENETAPAN');
+		$this->db->select('mars.mars_status_penetapan AS STATUS_PENETAPAN');
+		$this->db->select('mars.mars_file_akreditasi AS FILE_AKREDITASI ');
+		$this->db->select("CASE WHEN mars.mars_status_penetapan = '1' THEN 'Penuh' WHEN mars.mars_status_penetapan = '2' THEN 'Bersyarat' ELSE 'Gagal' END STATUS  ");
+		$this->db->join('ref_jenis_akreditasi_rs rjars', 'rjars.rjars_kode = mars.ref_jenis_akredi_rs_rjars_kode', 'LEFT');
+        $data = $this->db->get('mst_akreditasi_rs mars');
         return $data->result();
 	}
 	public function getSKTempatTidurRS(){

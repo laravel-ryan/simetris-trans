@@ -138,9 +138,9 @@ class Trans_pemeriksaan_dokter_model extends MY_Model {
 			$response['msg'] = '';
 
 			if ($postData['aksi'] == 'create') {
-				$response['msg'] = 'Data pemeriksaan darah berhasil disimpan.';
+				$response['msg'] = 'Data pemeriksaan dokter berhasil disimpan.';
 			} else if ($postData['aksi'] == 'update') {
-				$response['msg'] = 'Data pemeriksaan darah berhasil diubah.';
+				$response['msg'] = 'Data pemeriksaan dokter berhasil diubah.';
 			}
 
 			$statusDiterima = '0';

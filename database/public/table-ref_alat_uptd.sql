@@ -24,6 +24,15 @@ CREATE TABLE IF NOT EXISTS "ref_alat_uptd" (
 	PRIMARY KEY ("rau_kode")
 );
 
+INSERT INTO ref_alat_uptd (rau_kode, rau_nama, rau_isaktif, rau_lastupdate, rau_userupdate, rau_tipe) 
+VALUES (
+	'01', 'Architect i2000SR', '0', now(), 1, '1'), 
+	('03', 'QWALYS 3', '1', now(), 1, '3'), 
+	('02', 'Procleix Panther System', '1', now(), 1, '2'), 
+	('04', 'Alinity i', '1', now(), 1, '1');
+
+
+
 -- Dumping data for table public.ref_alat_uptd: -1 rows
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;

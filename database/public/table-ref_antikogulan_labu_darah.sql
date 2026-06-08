@@ -24,6 +24,80 @@ CREATE TABLE IF NOT EXISTS "ref_antikogulan_labu_darah" (
 );
 
 -- Dumping data for table public.ref_antikogulan_labu_darah: -1 rows
+INSERT INTO ref_antikogulan_labu_darah (
+	rald_kode
+	,rald_nama
+	,rald_isaktif
+	,rald_lastupdate
+	,rald_userupdate
+	)
+VALUES (
+	'1'
+	,'CPDA-1'
+	,'1'
+	,TO_TIMESTAMP('2025-04-25 08:55:13', 'YYYY-MM-DD HH24:MI:SS')
+	,1
+	);
+
+INSERT INTO ref_antikogulan_labu_darah (
+	rald_kode
+	,rald_nama
+	,rald_isaktif
+	,rald_lastupdate
+	,rald_userupdate
+	)
+VALUES (
+	'2'
+	,'ACD-A'
+	,'1'
+	,TO_TIMESTAMP('2025-04-25 08:55:13', 'YYYY-MM-DD HH24:MI:SS')
+	,1
+	);
+
+INSERT INTO ref_antikogulan_labu_darah (
+	rald_kode
+	,rald_nama
+	,rald_isaktif
+	,rald_lastupdate
+	,rald_userupdate
+	)
+VALUES (
+	'3'
+	,'CPD'
+	,'1'
+	,TO_TIMESTAMP('2025-04-25 08:55:13', 'YYYY-MM-DD HH24:MI:SS')
+	,1
+	);
+
+INSERT INTO ref_antikogulan_labu_darah (
+	rald_kode
+	,rald_nama
+	,rald_isaktif
+	,rald_lastupdate
+	,rald_userupdate
+	)
+VALUES (
+	'4'
+	,'CP2D'
+	,'1'
+	,TO_TIMESTAMP('2025-04-25 08:55:13', 'YYYY-MM-DD HH24:MI:SS')
+	,1
+	);
+
+INSERT INTO ref_antikogulan_labu_darah (
+	rald_kode
+	,rald_nama
+	,rald_isaktif
+	,rald_lastupdate
+	,rald_userupdate
+	)
+VALUES (
+	'5'
+	,'Sodium Citrate (4%)'
+	,'1'
+	,TO_TIMESTAMP('2025-04-25 08:55:13', 'YYYY-MM-DD HH24:MI:SS')
+	,1
+	);
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;

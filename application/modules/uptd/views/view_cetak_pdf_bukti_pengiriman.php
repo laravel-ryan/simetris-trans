@@ -18,11 +18,11 @@ class MYPDF extends PDF {
 	}
 
 	public function Header() {
-		$info = (isset($this->param['rs']->ALAMAT_RS) ? $this->param['rs']->ALAMAT_RS : 'Alamat RS');
-		$info .= ' Telepon ' . (isset($this->param['rs']->NO_TELP_1_RS) ? $this->param['rs']->NO_TELP_1_RS : 'Telepon RS');
-		$info .= ' Faksimile ' . (isset($this->param['rs']->NO_FAX_1_RS) ? $this->param['rs']->NO_FAX_1_RS : 'Faksimile RS') . '<br>';
-		$info .= ' Pos-El :' . (isset($this->param['rs']->EMAIL_RS) ? $this->param['rs']->EMAIL_RS : 'Pos-El RS');
-		$info .= ' Laman :' . (isset($this->param['rs']->WEBSITE_RS) ? $this->param['rs']->WEBSITE_RS : 'Laman RS');
+		$info = (isset($this->param['rs']->alamat_rs) ? $this->param['rs']->alamat_rs : 'Alamat RS');
+		$info .= ' Telepon ' . (isset($this->param['rs']->no_telp_1_rs) ? $this->param['rs']->no_telp_1_rs : 'Telepon RS');
+		$info .= ' Faksimile ' . (isset($this->param['rs']->no_fax_1_rs) ? $this->param['rs']->no_fax_1_rs : 'Faksimile RS') . '<br>';
+		$info .= ' Pos-El :' . (isset($this->param['rs']->email_rs) ? $this->param['rs']->email_rs : 'Pos-El RS');
+		$info .= ' Laman :' . (isset($this->param['rs']->website_rs) ? $this->param['rs']->website_rs : 'Laman RS');
 
 		$this->SetFont('times', '', 10);
 		$this->MultiCell(40, 30, '<img src="' . base_url('/assets/img/' . APP_LOGO2) . '" height="70" width="70" >', 0, 'L', 0, 1, 10, 10, true, 0, true, true, 0, 'B', false);
@@ -30,7 +30,7 @@ class MYPDF extends PDF {
 			$this->MultiCell(120, 30, '<h3>' .strtoupper(RS_INSTITUSI). '</h3>', 0, 'C', 0, 1, 50, 10, true, 0, true, true, 0, '', false);
 		}
 		$this->MultiCell(120, 30, strtoupper(RS_UNIT_ORG), 0, 'C', 0, 1, 50, 15, true, 0, true, true, 0, '', false);
-		$this->MultiCell(120, 30, strtoupper(isset($this->param['rs']->NAMA_RS) ? $this->param['rs']->NAMA_RS : 'Nama RS') . ' ' . strtoupper(isset($this->param['rs']->NAMA_KOTA) ? $this->param['rs']->NAMA_KOTA : 'Nama Kota'), 0, 'C', 0, 1, 50, 20, true, 0, true, true, 0, '', false);
+		$this->MultiCell(120, 30, strtoupper(isset($this->param['rs']->nama_rs) ? $this->param['rs']->nama_rs : 'Nama RS') . ' ' . strtoupper(isset($this->param['rs']->nama_kota) ? $this->param['rs']->nama_kota : 'Nama Kota'), 0, 'C', 0, 1, 50, 20, true, 0, true, true, 0, '', false);
 		$this->MultiCell(40, 30, '<img src="' . base_url('/assets/img/'.APP_LOGO) . '" height="70" width="70" >', 0, 'L', 0, 1, 180, 10, true, 0, true, true, 0, 'B', false);
 		$this->SetFont('times', '', 8);
 		$this->MultiCell(200, 30, $info, 0, 'C', 0, 1, '', 25, true, 0, true, true, 0, '', false);
@@ -42,7 +42,7 @@ class MYPDF extends PDF {
 
 }
 
-$this->load->model("pelayanan_penunjang/reg_penunjang_model");
+
 
 $pdf = new MYPDF(array('rs' => $rs));
 $pdf->SetAuthor(APP_NAME);
@@ -170,18 +170,18 @@ ob_start();
 	<tbody>
 		<?php foreach($row_labu as $labu): ?>
 			<?php 
-			list($kodeLokasiKirim, $namaLokasiKirim) = explode("~", $labu->LOKASI_KIRIM);
+			list($kodeLokasiKirim, $namaLokasiKirim) = explode("~", $labu->lokasi_kirim);
 			?>
 			<tr>
-				<td class="no"><?php echo $labu->NO;?></td>
-				<td class="barcode"><?php echo $labu->NO_BARCODE;?></td>
-				<td class="kantong"><?php echo $labu->NO_KANTONG;?></td>
-				<td class="goldar"><?php echo $labu->GOLONGAN_DARAH;?></td>
-				<td class="jenis_komp_darah"><?php echo $labu->JENIS_DARAH;?></td>
-				<td class="jenis_kantong"><?php echo $labu->JENIS_KANTONG;?></td>
-				<td class="volume_darah"><?php echo $labu->VOLUME_DARAH;?></td>
-				<td class="kondisi_kantong"><?php echo $labu->KONDISI_KANTONG;?></td>
-				<td class="suhu_kantong"><?php echo $labu->SUHU_KANTONG;?></td>
+				<td class="no"><?php echo $labu->no;?></td>
+				<td class="barcode"><?php echo $labu->no_barcode;?></td>
+				<td class="kantong"><?php echo $labu->no_kantong;?></td>
+				<td class="goldar"><?php echo $labu->golongan_darah;?></td>
+				<td class="jenis_komp_darah"><?php echo $labu->jenis_darah;?></td>
+				<td class="jenis_kantong"><?php echo $labu->jenis_kantong;?></td>
+				<td class="volume_darah"><?php echo $labu->volume_darah;?></td>
+				<td class="kondisi_kantong"><?php echo $labu->kondisi_kantong;?></td>
+				<td class="suhu_kantong"><?php echo $labu->suhu_kantong;?></td>
 				<td class="lokasi_kirim"><?php echo $namaLokasiKirim;?></td>
 			</tr>
 		<?php endforeach; ?>
@@ -204,16 +204,16 @@ ob_start();
 	<tbody>
 		<?php foreach($row_sample as $sample): ?>
 			<?php 
-			list($kodeLokasiKirimSample, $namaLokasiKirimSample) = explode("~", $sample->LOKASI_KIRIM);
+			list($kodeLokasiKirimSample, $namaLokasiKirimSample) = explode("~", $sample->lokasi_kirim);
 			?>
 			<tr>
-				<td class="no"><?php echo $sample->NO;?></td>
-				<td class="barcode"><?php echo $sample->NO_BARCODE;?></td>
-				<td class="kantong"><?php echo $sample->NO_KANTONG;?></td>
-				<td class="sample_edta"><?php echo $sample->SAMPLE_EDTA;?></td>
-				<td class="volume_darah"><?php echo $sample->VOLUME_SAMPLE;?></td>
+				<td class="no"><?php echo $sample->no;?></td>
+				<td class="barcode"><?php echo $sample->no_barcode;?></td>
+				<td class="kantong"><?php echo $sample->no_kantong;?></td>
+				<td class="sample_edta"><?php echo $sample->sample_edta;?></td>
+				<td class="volume_darah"><?php echo $sample->volume_sample;?></td>
 				<td style="width: 140px;"><?php echo $namaLokasiKirimSample;?></td>
-				<td class="jml_sample"><?php echo $sample->JML_TABUNG_SAMPLE;?></td>
+				<td class="jml_sample"><?php echo $sample->jml_tabung_sample;?></td>
 			</tr>
 		<?php endforeach; ?>
 	</tbody>

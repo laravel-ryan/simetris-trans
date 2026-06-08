@@ -168,7 +168,7 @@ class Trans_product_release_model extends MY_Model {
 			    LEFT JOIN ref_goldar rgd_inner2 ON rgd_inner2.rgd_kode = tpld2.ref_goldar_rgd_kode
 
 			    WHERE COALESCE(tpld.tpld_is_batal, '0') = '0'
-			        AND tpld.tpld_kode_labu_asal IS NULL
+			        -- AND tpld.tpld_kode_labu_asal IS NULL
 			        $where
 			    ORDER BY tpld.tpld_id DESC
 			");

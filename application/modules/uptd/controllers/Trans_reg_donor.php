@@ -630,6 +630,42 @@ class Trans_reg_donor extends MY_Controller {
 		echo json_encode($response);
 	}
 
+	public function check_duplicate_donor() {
+		@header('Content-Type: application/json');
+
+		$response = array(
+			'status' => false,
+			'isDuplicate' => false,
+			'data' => array(),
+			'msg' => "parameter yang dikirim tidak valid!",
+		);
+
+		$post = $this->input->post();
+
+		// Check berdasarkan NIK
+		if (!empty($post['nik'])) {
+			$nik = $post['nik'];
+			$data = $this->trans_reg_donor_model->dbGetDataDonorByNik($nik);
+			
+			if ($data->num_rows() > 0) {
+				$response['status'] = true;
+				$response['isDuplicate'] = true;
+				$response['data'] = $data->row_array();
+				$response['msg'] = "Data pendonor dengan NIK ini sudah terdaftar.";
+			} else {
+				$response['status'] = true;
+				$response['isDuplicate'] = false;
+				$response['msg'] = "Data pendonor tidak ditemukan.";
+			}
+		}
+		
+
+		echo json_encode($response);
+		exit();
+	}
+
+	
+
 }
 
 /*

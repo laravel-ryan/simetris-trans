@@ -137,8 +137,8 @@ class Trans_permintaan extends MY_Controller {
 		$post = $this->input->post();
 
 		if (!empty($post['idKunj'])) {
-			$this->load->model('pelayanan/pelayanan_irna_model');
-			$data = $this->pelayanan_irna_model->getDataWOLabuDarah(array('kode_kunjungan' => $post['idKunj']));
+
+			$data = $this->trans_permintaan_model->getDataWOLabuDarah(array('kode_kunjungan' => $post['idKunj']));
 
 			if ($data->num_rows() > 0) {
 				$resp = array();
@@ -332,7 +332,7 @@ class Trans_permintaan extends MY_Controller {
 		if ($idLabuDarah) {
 			$this->load->library('pdf');
 			$this->load->model('pelayanan/pelayanan_irna_model');
-			$dataWoLabuDarah = $this->trans_permintaan_model->get_data_wo_labu_darah_cetak_spkd($idLabuDarah);
+			$dataWoLabuDarah = $this->trans_permintaan_model->getDataWoLabuDarahCetakSpkd($idLabuDarah);
 			if($dataWoLabuDarah->num_rows() > 0) {
 				$detailWo = $dataWoLabuDarah->row();
 				$detailLabu = array();
@@ -462,6 +462,65 @@ class Trans_permintaan extends MY_Controller {
     	header('Content-Type: application/json');
         echo json_encode($response);
     }
+
+	public function cetak_label_sample_darah_single($idLabuDarah = "", $noSampel = "") {
+		$response = array(
+			'status' => FALSE,
+			'msg' => 'No. labu darah tidak ditemukan.'
+		);
+
+		$ip = $_SERVER['REMOTE_ADDR'];
+		$kodeCetak = 'CETAK_SAMPEL_PERMINTAAN_DARAH';
+		$printer = $this->getKodePrinterByKodeCetakDok($ip, $kodeCetak, true);
+		if ($printer) {
+			if (empty($idLabuDarah)) {
+				$idLabuDarah = !empty($_POST['kode_labu_darah']) ? $_POST['kode_labu_darah'] : '';
+			}
+			if (empty($noSampel)) {
+				$noSampel = !empty($_POST['no_sampel']) ? $_POST['no_sampel'] : '';
+			}
+			if (!empty($idLabuDarah) AND !empty($noSampel)) {
+				$labuDarah = $this->pelayanan_irna_model->getDataCetakRequestKomponenDarah($idLabuDarah);
+				$sampleWoLabuDarahs = $this->pelayanan_irna_model->getDataSampleWOLabuDarah2($idLabuDarah,$noSampel)->result();
+				if (!empty($sampleWoLabuDarahs)) {
+					foreach ($sampleWoLabuDarahs as $sampleWoLabuDarah) {
+						$content = '';
+						$content .= 'SIZE 52 mm,25 mm' . "\n"; //ukuran kertas
+						$content .= 'DIRECTION 1' . "\n";
+
+						$content .= 'CLS' . "\n";
+						$content .= 'TEXT 20,28,"0",0,10,10,"SOD:' . strval($sampleWoLabuDarah->TSPLD_NO_SAMPLE) . '"' . "\n";
+						$content .= 'TEXT 275,28,"0",0,10,10,"UPTD"' . "\n";
+						$content .= 'BARCODE 20,56,"128",70,0,0,2,2,"' . strval($sampleWoLabuDarah->TSPLD_NO_SAMPLE) . '"' . "\n";
+						$content .= 'TEXT 275,56,"0",0,22,22,"' . strval($labuDarah->GOLDAR_RHESUS) . '"' . "\n";
+						$content .= 'TEXT 325,56,"0",0,30,30,""' . "\n";
+						$content .= 'TEXT 20,130,"0",0,8,8,"RM:' . strval($labuDarah->TKPAS_NOMR) . '"' . "\n";
+						$content .= 'TEXT 210,130,"0",0,8,8,"' . substr(strval($labuDarah->TGL_REQ), 0, 18) . '"' . "\n";
+						$content .= 'TEXT 20,152,"0",0,10,10,"' . strval($labuDarah->MPAS_NAMA) . '"' . "\n";
+						$content .= 'TEXT 20,181,"0",0,8,8,"Lahir:' . strval($labuDarah->TGL_LAHIR) . '"' . "\n";
+
+						$content .= 'PRINT 1,1' . "\n";
+
+						$ret = $this->sendToNetworkPrinter($printer['ip_printer'], $printer['nama_printer'], $content);
+						if ($ret) {
+							$response['status'] = TRUE;
+							$response['msg'] = "Label berhasil dicetak";
+						} else {
+							$response['msg'] = "Terjadi kesalahan saat mengirim perintah cetak ke printer.";
+						}
+					}
+				} else {
+					$response['msg'] = "Sample darah tidak ditemukan.";
+				}
+			} else {
+				$response['msg'] = 'Parameter tidak valid.';
+			}
+		} else {
+			$response['msg'] = "Komputer yang digunakan (IP: $ip) belum terdaftar untuk melakukan cetak label.";
+		}
+
+		echo json_encode($response);
+	}
 }
 
 /*

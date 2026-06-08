@@ -1279,6 +1279,14 @@
                 $('.show-data').val('');
                 formCount =0;
                 arrayMasukkanData = [];
+
+                if(response['valid'] == false){
+                    bootbox.alert("Data tidak ditemukan, pastikan No. Kantong Darah atau No. Barcode benar dan sesuai");
+                    return false;
+                }
+
+
+                $("#loading").modal('hide');
                 
                 if(!response['data']['skrinning']){
                     if(response['data']['pendonor']){

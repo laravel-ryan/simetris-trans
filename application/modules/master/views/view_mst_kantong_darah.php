@@ -93,15 +93,9 @@
 				</div>
 			</div>
 			<div class="control-group">
-				<label class="control-label" for="input_barang">Master Barang</label>
-				<div class="controls">
-					<input type="text" id="input_barang" name="barang">
-				</div>
-			</div>
-			<div class="control-group">
 				<label class="control-label" for="input_pabrikan">Pabrikan</label>
 				<div class="controls">
-					<input type="text" id="input_pabrikan" name="pabrikan">
+					<input type="text" id="input_pabrikan" name="pabrikan" readonly>
 				</div>
 			</div>
 			<div class="control-group">
@@ -378,23 +372,7 @@
 				}
 			}
 		});
-		$('#input_pabrikan').select2({
-			allowClear: true,
-			placeholder: 'Pilih Pabrikan',
-			minimumInputLength: 2,
-			ajax: {
-				url: "<?php echo site_url('master/mst_kantong_darah/get_pabrikan'); ?>",
-				dataType: 'json',
-				data: function (term, page) {
-					return {kode: term};
-				},
-				results: function (data, page) {
-					return {results: data};
-				}
-			}
-		});
-		$('#input_barang').select2('enable', false);
-		$('#input_pabrikan').select2('enable', false);
+		
 		$(document).on('change', '#checkbox_berat_sel_darah_merah', function() {
 			if ($(this).prop('checked')) {
 				$('#input_berat_sel_darah_merah').prop('readonly', false);
@@ -573,8 +551,7 @@
 		$('#' + form).find('select').val('').trigger('change');
 
 		if (form === 'form_master_merk_kantong_darah') {
-			$('#input_barang').select2('data', null);
-			$('#input_pabrikan').select2('data', null);
+			$('#input_pabrikan').val('');
 		}
 	}
 	function toggle_form_master_merk_kantong_darah(state) {
@@ -582,8 +559,7 @@
 			$('#input_merk_kode').prop('readonly', true);
 
 			$('#input_merk').prop('readonly', false);
-			$('#input_barang').select2('enable', true);
-			$('#input_pabrikan').select2('enable', true);
+			$('#input_pabrikan').prop('readonly', false);
 			$('#select_antikoagulan').prop('disabled', false);
 			$('#input_no_ce').prop('readonly', false);
 			$('#input_no_reg_akl').prop('readonly', false);
@@ -612,8 +588,7 @@
 			$('#input_merk_kode').prop('readonly', true);
 
 			$('#input_merk').prop('readonly', true);
-			$('#input_barang').select2('enable', false);
-			$('#input_pabrikan').select2('enable', false);
+			$('#input_pabrikan').prop('readonly', true);
 			$('#select_antikoagulan').prop('disabled', true);
 			$('#input_no_ce').prop('readonly', true);
 			$('#input_no_reg_akl').prop('readonly', true);
@@ -704,8 +679,7 @@
 					if (response.status) {
 						$('#input_merk_kode').val(response.data.merk_kode);
 						$('#input_merk').val(response.data.merk);
-						$('#input_barang').select2('data', {id: response.data.barang_kode, text: response.data.barang});
-						$('#input_pabrikan').select2('data', {id: response.data.pabrikan_kode, text: response.data.pabrikan});
+						$('#input_pabrikan').val(response.data.pabrikan);
 						$('#select_antikoagulan').val(response.data.antikoagulan_kode);
 						$('#input_no_ce').val(response.data.no_ce);
 						$('#input_no_reg_akl').val(response.data.no_reg_akl);

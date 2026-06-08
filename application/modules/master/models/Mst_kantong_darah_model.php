@@ -94,9 +94,7 @@ class Mst_kantong_darah_model extends MY_Model {
 				mkld.mkld_kode as \"merk_kode\",
 				mkld.mkld_nama_barang as \"merk\",
 				mkld.mst_barang_mb_kode as \"barang_kode\",
-				mb.mb_nama as \"barang\",
-				mkld.mst_pabrik_mpbrk_kode as \"pabrikan_kode\",
-				mpbrk.mpbrk_nama as \"pabrikan\",
+				mkld.mkld_pabrik as \"pabrikan\",
 				mkld.ref_antikog_labu_darah_rald_kd as \"antikoagulan_kode\",
 				rald.rald_nama as \"antikoagulan\",
 				mkld.mkld_no_ce as \"no_ce\",
@@ -111,8 +109,6 @@ class Mst_kantong_darah_model extends MY_Model {
 				case when trim(mkld.mkld_is_aktif) = '1' then 'Aktif'
 					else 'Nonaktif' end as \"status_aktif\"
 			from mst_kantong_labu_darah mkld
-			left join mst_barang mb on mb.mb_kode = mkld.mst_barang_mb_kode
-			left join mst_pabrik mpbrk on mpbrk.mpbrk_kode = mkld.mst_pabrik_mpbrk_kode
 			join ref_antikogulan_labu_darah rald on rald.rald_kode = mkld.ref_antikog_labu_darah_rald_kd
 			left join ref_jenis_kantong_uptd rjku on rjku.rjku_kode = mkld.ref_jns_kant_uptd_rjku_kode
 			where trim(coalesce(mkld.mkld_is_batal, '0')) != '1'
@@ -134,8 +130,8 @@ class Mst_kantong_darah_model extends MY_Model {
 		}
 		$this->db->trans_start();
 		$this->db->set('mkld_nama_barang', $param['merk']);
-		$this->db->set('mst_barang_mb_kode', $param['barang']);
-		$this->db->set('mst_pabrik_mpbrk_kode', $param['pabrikan']);
+		//$this->db->set('mst_barang_mb_kode', $param['barang']);
+		$this->db->set('mkld_pabrik', $param['pabrikan']);
 		$this->db->set('ref_antikog_labu_darah_rald_kd', $param['antikoagulan']);
 		$this->db->set('mkld_no_ce', $param['no_ce']);
 		$this->db->set('mkld_no_reg_akl', $param['no_reg_akl']);

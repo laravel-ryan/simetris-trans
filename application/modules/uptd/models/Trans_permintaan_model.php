@@ -303,11 +303,10 @@ class Trans_permintaan_model extends MY_Model {
             trim( concat(mpg_gelar_depan,' ',initcap(mpg_nama),' ', mpg_gelar_belakang)) as nama_pegawai,
             ref_status_peg_rspg_kode
         FROM mst_pegawai WHERE mpg_isaktif = '1' 
-            AND mpg_tipe_pegawai = '1' 
-            AND ref_status_peg_rspg_kode = '38' 
+            AND mpg_tipe_pegawai = '1'  
             {$where}
             ORDER BY mpg_nama ASC");
-        
+
         if ($query->num_rows() > 0) {
             return $query->result();
         } else {
@@ -633,7 +632,7 @@ class Trans_permintaan_model extends MY_Model {
                     rjd.rjdrh_kode_wash,
                     case when tl.mst_pegawai_mpg_kode is null then 1 else 0 end is_residen,
                     tl.mst_pegawai_mpg_kode,
-                    trim(mp.mpg_gelar_depan || ' ' || initcap(mp.mpg_nama) || mp.mpg_gelar_belakang) as nama_pegawai,
+                    trim(concat(mp.mpg_gelar_depan,' ',initcap(mp.mpg_nama),' ',mp.mpg_gelar_belakang)) as nama_pegawai,
                     tl.mst_peg_res_mpres_kode,
                     NULL::TEXT nama_residen_nim,
                     NULL::TEXT nama_residen,
@@ -740,6 +739,7 @@ class Trans_permintaan_model extends MY_Model {
             WHERE 1 = 1
                 {$addWhereOuter}
         ");
+
 		return $data;
 	}
 
@@ -1079,7 +1079,7 @@ class Trans_permintaan_model extends MY_Model {
 		return $id;
 	}
 
-    public function get_data_wo_labu_darah_cetak_spkd($idLabuDarah) {
+    public function getDataWoLabuDarahCetakSpkd($idLabuDarah) {
 		$data = $this->db->query("select
                 tl.tlabudrh_nomr \"noRm\",
                 mpas.mpas_nama \"nama\",
@@ -1205,6 +1205,134 @@ class Trans_permintaan_model extends MY_Model {
         
     }
     
+    public function getDataWOLabuDarah($params) {
+		$where = "";
+		if (!empty($params['id_rencana'])) {
+			$where .= " and tl.trans_emr_rencana_tind_tert_id = '" . $params['id_rencana'] . "' ";
+		}
+		$data = $this->db->query("
+                select
+                    (select count(*) from det_trans_labu_darah where trans_labu_darah_tlabudrh_id = tl.tlabudrh_id and dtlabudrh_is_retur = '0') as jumlah_labu,
+                    tl.ref_jenis_darah_rjdrh_kode as kode_jenis_darah,
+                    rjdrh_nama as nama_jenis_darah,
+                    tl.tlabudrh_is_wash,
+                    rjd.rjdrh_kode_wash,
+                    case when tl.mst_pegawai_mpg_kode is null then 1 else 0 end is_residen,
+                    tl.mst_pegawai_mpg_kode,
+                    trim(concat(mp.mpg_gelar_depan,' ',initcap(mp.mpg_nama),' ',mp.mpg_gelar_belakang)) as nama_pegawai,
+                    tl.mst_peg_res_mpres_kode,
+                    null::text nama_residen,
+                    tl.tlabudrh_nama_peminta nama_residen_manual,
+                    tl.tlabudrh_id,
+                    tl.tlabudrh_noreg,
+                    to_char(tl.tlabudrh_tgl_req, 'dd-mm-yyyy hh24:mi') as tgl_req,
+                    to_char(tl.tlabudrh_tgl_pakai, 'dd-mm-yyyy hh24:mi') as tgl_pakai,
+                    case when tl.trans_ruang_rawat_trrwt_id is not null then trr.mst_ruang_msr_kode else tl.mst_unit_instalasi_mins_kode end as kode_ruang,
+                    case when tl.trans_ruang_rawat_trrwt_id is not null then mr.msr_nama else mi.mins_nama end as nama_ruang,
+                    tl.tlabudrh_no,
+                    tl.ref_goldar_rgd_kode,
+                    rg.rgd_nama,
+                    tl.tlabudrh_rhesus,
+                    tl.ref_goldar_rgd_kode_konf,
+                    rg2.rgd_nama rgd_nama_konf,
+                    tl.tlabudrh_rhesus_konf,
+                    tl.mst_pegawai_mpg_kode,
+                    mp.mpg_gelar_depan,
+                    initcap(mp.mpg_nama) mpg_nama,
+                    mp.mpg_gelar_belakang,
+                    tl.tlabudrh_pengambil,
+                    tl.mst_unit_instalasi_mins_kode,
+                    initcap(mi.mins_nama) mins_nama,
+                    tpp.mst_produk_mpro_kode,
+                    mpro.mpro_nama,
+                    tlabudrh_jumlah_permintaan,
+                    tlabudrh_keterangan,
+                    tlabudrh_ket_diag,
+                    (case when tlabudrh_status_verif = '1' then 'On Process' when tlabudrh_status_verif = '2' then 'Ditolak' when tlabudrh_status_verif = '3' then 'Selesai' else 'Work Order' end) as status_verif,
+                    coalesce(tlabudrh_status_verif, '0') kode_status_verif,
+                    tlabudrh_no_wo no_wo_labu,
+                    coalesce(tl.tlabudrh_isbatal, '0') tlabudrh_isbatal,
+                    tl.ref_alasan_rals_kode,
+                    rals.rals_nama,
+                    tl.tlabudrh_ket_batal,
+                    tl.tlabudrh_bataldate,
+                    tl.tlabudrh_userbatal,
+                    tl.tlabudrh_keterangan,
+                    tl.tlabudrh_keterangan_uptd,
+                    tl.ref_jns_indik_transf_rjit_kode,
+                    rjit.rjit_nama,
+                    tl.tlabudrh_jns_satuan_kantong,
+                    tl.tlabudrh_volume_kantong,
+                    tl.tlabudrh_is_cito,
+                    tl.tlabudrh_jenis_pemeriksaan_drh,
+                    (
+                        select count(tmcp.tmcp_id) ct
+                        from trans_med_check_pendonor tmcp
+                        where tmcp.trans_labu_darah_tlabudrh_id = tl.tlabudrh_id
+                            and tmcp.tmcp_isbatal = '0'
+                    ) jml_donor_pengganti,
+                    (
+                        select string_agg(tskp.ref_status_kunj_kode_byr::text, '|' order by tskp.tskpas_lastupdate desc)
+                        from trans_status_kunj_pasien tskp
+                        where tskpas_noreg = tl.tlabudrh_noreg
+                    ) str_kode_bayar
+                from trans_labu_darah tl
+                left join trans_pelayanan_pasien tpp on tpp.tppas_id = tl.tlabudrh_tppas_id
+                left join mst_produk mpro on mpro.mpro_kode = tpp.mst_produk_mpro_kode
+                left join trans_ruang_rawat trr on trr.trrwt_id = tl.trans_ruang_rawat_trrwt_id
+                left join mst_ruang mr on mr.msr_kode = trr.mst_ruang_msr_kode
+                left join ref_goldar rg on rg.rgd_kode = tl.ref_goldar_rgd_kode
+                left join ref_goldar rg2 on rg2.rgd_kode = tl.ref_goldar_rgd_kode_konf
+                left join mst_pegawai mp on mp.mpg_kode = tl.mst_pegawai_mpg_kode
+                left join mst_unit_instalasi mi on mi.mins_kode = tl.mst_unit_instalasi_mins_kode
+                --left join mst_peg_resident mpres on mpres.mpres_kode = tl.mst_peg_res_mpres_kode
+                left join ref_jenis_darah rjd on rjd.rjdrh_kode = tl.ref_jenis_darah_rjdrh_kode
+                left join ref_jenis_indikasi_transfusi rjit on rjit.rjit_kode = tl.ref_jns_indik_transf_rjit_kode
+                left join ref_alasan rals on rals.rals_kode = tl.ref_alasan_rals_kode
+                where tl.trans_kunj_pasien_tkpas_id = '" . $params['kode_kunjungan'] . "'
+                    --and coalesce(tl.tlabudrh_isbatal, '0') = '0'
+                    and tl.tlabudrh_is_komponen = '1'
+                    " . $where . "
+                order by tlabudrh_no_wo, tl.tlabudrh_id");
+		return $data;
+	}
+
+    public function getDataCetakRequestKomponenDarah($idLabuDarah = '') {
+                $sql = "select
+                            tld.tlabudrh_id,
+                            trim(coalesce(mpg.mpg_gelar_depan,'') || ' ' || coalesce(mpg.mpg_nama,'') || ' ' || coalesce(mpg.mpg_gelar_belakang,'')) as dokter,
+                            tkp.tkpas_nomr,
+                            mp.mpas_nama,
+                            mp.mpas_alamat,
+                            rkl.rkl_nama,
+                            rkc.rkc_nama,
+                            rko.rko_nama,
+                            to_char(tld.tlabudrh_tgl_req,'DD-MM-YYYY HH24:MI') as tgl_req,
+                            to_char(mp.mpas_tgl_lhr,'DD-MM-YYYY') as tgl_lahir,
+                            to_char(mp.mpas_tgl_lhr,'YYYY-MM-DD') as tgl_lahir_reverse,
+                            (select msr_nama from mst_ruang where msr_kode = (select mst_ruang_msr_kode from trans_ruang_rawat where trrwt_id = tld.trans_ruang_rawat_trrwt_id)) as ruang,
+                            (select mst_icd10cd_micd10_kd from trans_mr_diagnosa where tr_kunj_pas_tkpas_id = tkp.tkpas_id and ref_jns_dgns_rjdg_kd = '01' limit 1) as kode_diagnosa_masuk,
+                            (select mst_icd10cd_micd10_kd from trans_mr_diagnosa where tr_kunj_pas_tkpas_id = tkp.tkpas_id and ref_jns_dgns_rjdg_kd = '02' limit 1) as kode_diagnosa_utama,
+                            (select micd10_penyakit from mst_icd10code where micd10_kode = (select mst_icd10cd_micd10_kd from trans_mr_diagnosa where tr_kunj_pas_tkpas_id = tkp.tkpas_id and ref_jns_dgns_rjdg_kd = '01' limit 1) limit 1) as diagnosa_masuk,
+                            (select micd10_penyakit from mst_icd10code where micd10_kode = (select mst_icd10cd_micd10_kd from trans_mr_diagnosa where tr_kunj_pas_tkpas_id = tkp.tkpas_id and ref_jns_dgns_rjdg_kd = '02' limit 1) limit 1) as diagnosa_utama,
+                            rgd.rgd_nama ||
+                            case when rgd.rgd_nama is not null then
+                                case when tld.tlabudrh_rhesus_konf = '1' then '+'
+                                     when tld.tlabudrh_rhesus_konf = '2' then '-'
+                                end
+                            end as goldar_rhesus
+                        from trans_labu_darah tld
+                        left join trans_kunj_pasien tkp on tkp.tkpas_id = tld.trans_kunj_pasien_tkpas_id
+                        left join mst_pegawai mpg on mpg.mpg_kode = tld.mst_pegawai_mpg_kode
+                        left join mst_pasien mp on mp.mpas_norm = tkp.tkpas_nomr
+                        left join ref_kelurahan rkl on rkl.rkl_kode = mp.ref_kelurahan_rkl_kode
+                        left join ref_kecamatan rkc on rkc.rkc_kode = mp.ref_kecamatan_rkc_kode
+                        left join ref_kotakab rko on rko.rko_kode = mp.ref_kotakab_rko_kode
+                        left join ref_goldar rgd on rgd.rgd_kode = tld.ref_goldar_rgd_kode_konf
+                        where tld.tlabudrh_id = $idLabuDarah";
+		$res = $this->db->query($sql)->row();
+		return $res;
+	}
 
 }
 

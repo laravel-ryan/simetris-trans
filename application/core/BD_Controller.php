@@ -15,9 +15,9 @@ class BD_Controller extends REST_Controller
     public function __construct() {
         parent::__construct();
         // Load sensitive values from config
-        $this->jwt_key = config_item('jwt_key') ?: 'change_me';
+        $this->jwt_key = config_item('jwt_key') ?: 'JORksTpZVUJxCzs7dw4Zk1vhK6P1aqSSkYIXekmW7ma80eK6GwJlL';
         $this->username_RestApi = config_item('api_username') ?: 'userapi';
-        $this->password_RestApi = config_item('api_password') ?: 's1metr1sap1';
+        $this->password_RestApi = config_item('api_password') ?: 's1metr1str4nsap1';
     }
 
 	private $user_credential;
@@ -93,6 +93,18 @@ class BD_Controller extends REST_Controller
             $invalid = ['message' => 'Access Denied', 'code' => 403]; 
             $this->response($invalid, 403);
         }
+    }
+
+    protected function generateToken() {
+        $key = $this->jwt_key;
+        $payload = [
+            "sub" => "userapi",
+            "exp" => 1790332800,
+            "iss" => site_url(),
+            "aud" => site_url()
+        ];
+        $jwt = JWT::encode($payload, $key);
+        echo $jwt;
     }
  
 }

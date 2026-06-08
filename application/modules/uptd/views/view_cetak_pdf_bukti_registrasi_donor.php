@@ -32,7 +32,7 @@ class MYPDF extends PDF {
 
 }
 
-$this->load->model("pelayanan_penunjang/reg_penunjang_model");
+//$this->load->model("pelayanan_penunjang/reg_penunjang_model");
 
 $pdf = new MYPDF(array('rs' => $rs));
 $pdf->SetAuthor(APP_NAME);
@@ -87,6 +87,7 @@ ob_start();
 
 
 </style>
+<?php if (isset($_GET['d'])) pr($donor); ?>
   <table border="0" cellpadding="1" cellspacing="1">
       <tbody>
           <tr>
@@ -96,44 +97,44 @@ ob_start();
 					<table width="100%" border="0">
 						<tr>
 							<td style="width: 100px;">No Antrian</td>
-							<td style="width: 400px;">:	<?php if($is_online){ echo $online->noAntrian; }?></td>
+							<td style="width: 400px;">:	<?php if($is_online){ echo $online->no_antrian; }?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Tanggal daftar</td>
-							<td style="width: 400px;">: <?php if($process && !$is_online){ echo $donor->tglRegKunjungan;}else{echo $online->tglRegistrasiOnline;} ?></td>
+							<td style="width: 400px;">: <?php if($process && !$is_online){ echo $donor->tgl_reg_kunjungan;}else{echo $online->tgl_register_donor_online;} ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Agenda</td>
-							<?php $namaAgendanUPTD = wordwrap($online->namaAgendanUPTD, 38, "<br />\n", false);?>
+							<?php $namaAgendanUPTD = wordwrap($online->nama_agenda_uptd, 38, "<br />\n", false);?>
 							<td style="width: 400px;word-wrap: break-word;">: <?php if($is_online){echo $namaAgendanUPTD;} ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Lokasi</td>
-							<?php $lokasiAgendaUPTD = wordwrap($online->lokasiAgendaUPTD, 50, "<br />\n", false);?>
+							<?php $lokasiAgendaUPTD = wordwrap($online->lokasi_agenda_uptd, 50, "<br />\n", false);?>
 							<td style="width: 400px;word-wrap: break-word;">: <?php if($is_online){echo $lokasiAgendaUPTD;} ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">NIK/pasport</td>
-							<td style="width: 400px;">: <?php if($process && !$is_online){echo $donor->noIdentitas;}else{ echo $online->noIdentitas;} ?></td>
+							<td style="width: 400px;">: <?php if($process && !$is_online){echo $donor->no_identitas;}else{ echo $online->no_identitas;} ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Nama</td>
 							<?php 
-							$namaDonor = wordwrap(rtrim($donor->namaDonor), 35, "<br />\n", false);
-							 $namaDonorOnline = wordwrap(rtrim($online->namaDonor), 35, "<br />\n", false);
+							$namaDonor = wordwrap(rtrim($donor->nama_donor), 35, "<br />\n", false);
+							 $namaDonorOnline = wordwrap(rtrim($online->nama_donor), 35, "<br />\n", false);
 							 ?>
 							<td style="width: 400px;word-wrap: break-word;">: <span style="text-transform:uppercase;font-weight: bold;"><?php if($process && !$is_online){echo $namaDonor;}else{ echo $namaDonorOnline;} ?></span></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">TTL</td>
-							<td style="width: 400px;">: <?php if($process && !$is_online){ if(!empty($donor->tempatLahir)){ echo $donor->tempatLahir; echo ", ";} ?> <?php echo $donor->sortTglLahir;}else{ if(!empty($online->tempatLahir)){ echo $online->tempatLahir; echo ", ";} ?> <?php echo $online->sortTglLahir; } ?></td>
+							<td style="width: 400px;">: <?php if($process && !$is_online){ if(!empty($donor->tempat_lahir)){ echo $donor->tempat_lahir; echo ", ";} ?> <?php echo $donor->sort_tgl_lahir;}else{ if(!empty($online->tempat_lahir)){ echo $online->tempat_lahir; echo ", ";} ?> <?php echo $online->sort_tgl_lahir; } ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Jenis kelamin</td>
 							<?php if($process && !$is_online){?>
-							<td style="width: 400px;">: <span style="<?php if(!empty($donor->jenisKelamin)&&$donor->jenisKelamin != 'L'){echo 'text-decoration: line-through;'; }?>"> L </span> / <span style="<?php if(!empty($donor->jenisKelamin)&&$donor->jenisKelamin != 'P'){echo 'text-decoration: line-through;'; }?>"> P </span></td>
+							<td style="width: 400px;">: <span style="<?php if(!empty($donor->jenis_kelamin)&&$donor->jenis_kelamin != 'L'){echo 'text-decoration: line-through;'; }?>"> L </span> / <span style="<?php if(!empty($donor->jenis_kelamin)&&$donor->jenis_kelamin != 'P'){echo 'text-decoration: line-through;'; }?>"> P </span></td>
 							<?php }else{ ?>
-								<td style="width: 400px;">: <span style="<?php if(!empty($online->jenisKelamin)&&$online->jenisKelamin != 'L'){echo 'text-decoration: line-through;'; }?>"> L </span> / <span style="<?php if(!empty($online->jenisKelamin)&&$donor->jenisKelamin != 'P'){echo 'text-decoration: line-through;'; }?>"> P </span></td>
+								<td style="width: 400px;">: <span style="<?php if(!empty($online->jenis_kelamin)&&$online->jenis_kelamin != 'L'){echo 'text-decoration: line-through;'; }?>"> L </span> / <span style="<?php if(!empty($online->jenis_kelamin)&&$online->jenis_kelamin != 'P'){echo 'text-decoration: line-through;'; }?>"> P </span></td>
 							<?php } ?>
 						</tr>
 						<tr>
@@ -145,30 +146,30 @@ ob_start();
 						<tr>
 							<td style="width: 100px;">Jenis Donor</td>
 							<?php if($status && !$is_online){   ?>
-							<td style="width: 400px;">:   <span style="<?php if(!empty($donor->jenisDonor)&&$donor->jenisDonor != '1'){echo 'text-decoration: line-through;'; }?>"> Sukarela </span> / <span style="<?php if(!empty($donor->jenisDonor)&&$donor->jenisDonor != '2'){echo 'text-decoration: line-through;'; }?>"> Pengganti </span></td>
+							<td style="width: 400px;">:   <span style="<?php if(!empty($donor->jenis_donor)&&$donor->jenis_donor != '1'){echo 'text-decoration: line-through;'; }?>"> Sukarela </span> / <span style="<?php if(!empty($donor->jenis_donor)&&$donor->jenis_donor != '2'){echo 'text-decoration: line-through;'; }?>"> Pengganti </span></td>
 							<?php }else{?>
 								<td style="width: 400px;">: <span  >Sukarela</span> / <span  >Pengganti</span></td>
 							<?php } ?>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Nama pasien</td>
-							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){  echo $donor->namaPasien; } ?></td>
+							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){  echo $donor->nama_pasien; } ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">No RM</td>
-							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){ echo $donor->noRmPasien;} ?></td>
+							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){ echo $donor->no_rm_pasien;} ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Bangsal</td>
-							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){  $donor->namaPasien;} ?></td>
+							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){  echo $donor->bangsal;} ?></td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Goldar</td>
-							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){  $donor->golonganDarahNama; } ?>A B O AB</td>
+							<td style="width: 400px;">: <?php if(!$is_online && $pageRegister === false){  echo $donor->golongan_darah_nama; } ?>A B O AB</td>
 						</tr>
 						<tr>
 							<td style="width: 100px;">Jenis Komponen</td>
-							<td style="width: 400px;">: <?php  if(!$is_online && $pageRegister === false){ $donor->namaPasien;} ?></td>
+							<td style="width: 400px;">: <?php  if(!$is_online && $pageRegister === false){ echo $donor->jenis_komponen;} ?></td>
 						</tr>
 					</table>
 				</td>
@@ -199,7 +200,7 @@ ob_start();
 						<tr>
 							<td style="width: 100px;">Alasan</td>
 							<?php if($status){   ?>
-							<td style="width: 400px;">: <?php  $donor->namaDonor; ?></td>
+							<td style="width: 400px;">: <?php  echo $donor->alasan; ?></td>
 								<?php }else{?>
 								<td style="width: 400px;">: </td>
 							<?php } ?>
@@ -207,7 +208,7 @@ ob_start();
 						<tr>
 							<td style="width: 100px;">Dokter periksa</td>
 								<?php if($status){   ?>
-							<td style="width: 400px;">: <?php echo $donor->namaDokterPeriksaDarah; ?></td>
+							<td style="width: 400px;">: <?php echo $donor->nama_dokter_periksa_darah; ?></td>
 								<?php }else{?>
 								<td style="width: 400px;">: </td>
 							<?php } ?>
@@ -223,7 +224,7 @@ ob_start();
 						<tr>
 							<td style="width: 100px;">Goldar</td>
 							<?php if($status){   ?>
-							<td style="width: 400px;">: <span style="<?php if(!empty($donor->golonganDarahNama)&&$donor->golonganDarahNama != 'A'){echo 'text-decoration: line-through;'; }?>"> A </span><span style="<?php if(!empty($donor->golonganDarahNama)&&$donor->golonganDarahNama != 'B'){echo 'text-decoration: line-through;'; }?>"> B </span><span style="<?php if(!empty($donor->golonganDarahNama)&&$donor->golonganDarahNama != 'O'){echo 'text-decoration: line-through;'; }?>"> O </span><span style="<?php if(!empty($donor->golonganDarahNama)&&$donor->golonganDarahNama != 'AB'){echo 'text-decoration: line-through;'; }?>"> AB </span></td>
+							<td style="width: 400px;">: <span style="<?php if(!empty($donor->golongan_darah_nama)&&$donor->golongan_darah_nama != 'A'){echo 'text-decoration: line-through;'; }?>"> A </span><span style="<?php if(!empty($donor->golongan_darah_nama)&&$donor->golongan_darah_nama != 'B'){echo 'text-decoration: line-through;'; }?>"> B </span><span style="<?php if(!empty($donor->golongan_darah_nama)&&$donor->golongan_darah_nama != 'O'){echo 'text-decoration: line-through;'; }?>"> O </span><span style="<?php if(!empty($donor->golongan_darah_nama)&&$donor->golongan_darah_nama != 'AB'){echo 'text-decoration: line-through;'; }?>"> AB </span></td>
 							
 						<?php }else{?>
 								<td style="width: 400px;">: <span > A </span><span> B </span><span > O </span><span> AB </span></td>
@@ -248,7 +249,7 @@ ob_start();
 						<tr>
 							<td style="width: 100px;">Status</td>
 							<?php if($status){   ?>
-							<td style="width: 400px;">: <span style="<?php if(!empty($donor->statusDiterimaTeks)&&$donor->statusDiterimaTeks != 'Diterima' &&$donor->statusDiterimaTeks != 'Belum Diproses'){echo 'text-decoration: line-through;'; }?>">Diterima </span> / <span style="<?php if(!empty($donor->statusDiterimaTeks)&&$donor->statusDiterimaTeks != 'Ditolak'&&$donor->statusDiterimaTeks != 'Belum Diproses'){echo 'text-decoration: line-through;'; }?>"> Ditolak</span> </td>
+							<td style="width: 400px;">: <span style="<?php if(!empty($donor->status_diterima_teks)&&$donor->status_diterima_teks != 'Diterima' &&$donor->status_diterima_teks != 'Belum Diproses'){echo 'text-decoration: line-through;'; }?>">Diterima </span> / <span style="<?php if(!empty($donor->status_diterima_teks)&&$donor->status_diterima_teks != 'Ditolak'&&$donor->status_diterima_teks != 'Belum Diproses'){echo 'text-decoration: line-through;'; }?>"> Ditolak</span> </td>
 							<?php }else{?>
 								<td style="width: 400px;">: <span > Diterima </span> / <span> Ditolak </span></td>
 							<?php } ?>
@@ -256,7 +257,7 @@ ob_start();
 						<tr>
 							<td style="width: 100px;">Petugas</td>
 							<?php if($status){   ?>
-							<td style="width: 400px;">: <?php echo $donor->namaPetugasHB; ?></td>
+							<td style="width: 400px;">: <?php echo $donor->nama_petugas_hb; ?></td>
 									<?php }else{?>
 								<td style="width: 400px;">: </td>
 							<?php } ?>
@@ -266,7 +267,7 @@ ob_start();
 				<td>
 					<h4 style="text-align: left;">PENGAMBILAN DARAH</h4>
 					<h4 style="text-align: left;">BARCODE</h4>
-					<?php  $donor->barcodeKantongDarah; ?>
+					<?php  $donor->barcode_kantong_darah; ?>
 					<table width="100%" border="1">
 						<tr>
 							<td style="width: 300px;height: 100px;"></td>
@@ -278,7 +279,7 @@ ob_start();
 						<tr>
 							<td style="width: 100px;">Petugas Aftap</td>
 								<?php if($status){   ?>
-							<td style="width: 400px;">: <?php echo $donor->namaPetugasNama; ?></td>
+							<td style="width: 400px;">: <?php echo $donor->nama_petugas_nama; ?></td>
 							<?php }else{?>
 								<td style="width: 400px;">: </td>
 							<?php } ?>

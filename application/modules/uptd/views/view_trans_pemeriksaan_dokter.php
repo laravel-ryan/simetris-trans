@@ -179,8 +179,21 @@
         <button type="button" id="btnSimpan" class="btn btn-success" disabled><i class="fa fa-lg fa-save"></i> Simpan</button>
         <button type="button" id="btnBatal" class="btn btn-danger" disabled><i class="fa fa-lg fa-times"></i> Batal</button>
         <button id="btnCetakFormDonor" type="button" class="btn btn-primary btn-sm" disabled> <i class="fa fa-print" ></i><span class="d-none d-sm-inline-block"> Cetak Form </span></button>
-        <button id="btnCetakBarcodeKantongDarah" type="button" class="btn btn-warning" disabled><i class="fa fa-print"></i> Cetak Label Apheresis</button>
     </div>
+        <span style="display: inline-block; border-left: 1px solid #ccc; height: 20px; margin: 0 12px 0 8px; vertical-align: middle;"></span>
+        <span style="margin-right: 5px; display: inline-block; vertical-align: middle; font-weight: normal;">Jumlah Cetak</span>
+        <select id="jumlahCetak" name="jumlahCetak" class="input-small" disabled>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+        </select>
+        <button id="btnCetakBarcodeKantongDarah" type="button" class="btn btn-warning" disabled><i class="fa fa-print"></i> Cetak Label Apheresis</button>
+        <button id="btnCetakBarcodeKantongDarahPdf" type="button" class="btn btn-info" disabled><i class="fa fa-file-pdf-o"></i> Cetak Label PDF</button>
     </div>
 
     <div class="row-fluid well">
@@ -490,11 +503,14 @@
                     <tr>
                         <th>No.</th>
                         <th>Waktu Registrasi</th>
+                        <th>Waktu Pemeriksaan</th>
                         <th>No. Kartu Donor</th>
                         <th>Nama</th>
                         <th>Jenis Kelamin</th>
                         <th>Golongan Darah</th>
                         <th>Tanggal Lahir / Umur</th>
+                        <th>Kegiatan</th>
+                        <th>No. Antrean</th>
                         <th>Status Periksa Hb</th>
                         <th>Status Periksa Dokter</th>
                         <th>Alasan Ditolak</th>
@@ -596,6 +612,8 @@
             $('#btnBatal').prop('disabled', true);
             $('#btnCetakFormDonor').prop('disabled', true);
             $('#btnCetakBarcodeKantongDarah').prop('disabled', true);
+            $('#btnCetakBarcodeKantongDarahPdf').prop('disabled', true);
+            $('#jumlahCetak').prop('disabled', true);
             var $selectJenisDarah = $('#selectJenisDarah');
             var $selectJenisDarahOption = $('#selectJenisDarah').find('option');
 
@@ -626,11 +644,14 @@
             columns: [
                 {data: null, name: "no"},
                 {data: "tgl_reg_kunjungan", className: 'col-center nowrap'},
+                {data: "tgl_check_up", className: 'col-center'},
                 {data: "no_kartu", className: 'col-center'},
                 {data: "nama_donor", className: 'nowrap'},
                 {data: "jenis_kelamin"},
                 {data: "golongan_darah_nama"},
                 {data: "tgl_lahir_umur", className: 'nowrap'},
+                {data: "nama_agenda_uptd"},
+                {data: "no_antrian"},
 				{
 					data: null,
 					name: 'status_periksa_hb',
@@ -640,7 +661,7 @@
 						let text = '';
 
 						if (data.hb) {
-							if(data.hb >= 12.5 && data.hb <= 17.9) {
+							if(parseFloat(data.hb) >= 12.5 && parseFloat(data.hb) <= 17.9) {
 								addClass = 'label-success';
 								text = 'Lolos';
 							} else {
@@ -771,6 +792,14 @@
                         var urldownload = "<?php echo site_url('uptd/trans_pemeriksaan_dokter/print_bukti_registrasi/') ?>".trim()  + trIdPeriksaDarah+ "/0/80mm";
                         window.open(urldownload, '_blank', 'width=800,height=600,location=no,menubar=no,status=no,titlebar=no,resizable=no');
                     }
+                },
+                {
+                    "label": "MU ver 80 mm ",
+                    "class": "btn-primary",
+                    "callback": function() {
+                        var urldownload = "<?php echo site_url('uptd/trans_pemeriksaan_dokter/print_bukti_registrasi/') ?>".trim()  + trIdPeriksaDarah + "/0/MU80mm";
+                        window.open(urldownload, '_blank', 'width=800,height=600,location=no,menubar=no,status=no,titlebar=no,resizable=no');
+                    }
                 }
             ], {
                 "header": "Cetak Form"
@@ -883,6 +912,8 @@
         });
 
         function ajaxLoadDataPendonorPeriksaDarah(trIdPeriksaDarah) {
+            _mPeriksaDokter.data_periksa = {};
+
             $.ajax({
                 url: '<?php echo site_url('uptd/trans_pemeriksaan_dokter/loadDataPendonorPeriksaDarahById'); ?>',
                 type: 'post',
@@ -954,14 +985,24 @@
                             }
                         }
 
+                        if(response.data.isHbDiterima == '0') {
+                            $('[name="statusDiterima"]').prop('disabled', true);
+                        } else {
+                            $('[name="statusDiterima"]').prop('disabled', false);
+                        }
+
                         $('#btnBatal').prop('disabled', false);
                         $('#btnCetakFormDonor').prop('disabled', false);
 
                         _mPeriksaDokter.data_periksa = { barcodeKantongDarah: '' };
                         $('#btnCetakBarcodeKantongDarah').prop('disabled', true);
+                        $('#btnCetakBarcodeKantongDarahPdf').prop('disabled', true);
+                        $('#jumlahCetak').prop('disabled', true);
                         if(response.data.statusApheresis == '1') {
                             $('#btnCetakBarcodeKantongDarah').prop('disabled', false);
-                            _mPeriksaDokter.data_periksa = { barcodeKantongDarah: response.data.barcode_kantong_darah };
+                            $('#btnCetakBarcodeKantongDarahPdf').prop('disabled', false);
+                            $('#jumlahCetak').prop('disabled', false);
+                            _mPeriksaDokter.data_periksa = { barcodeKantongDarah: response.data.barcodeKantongDarah };
                         }
                     } else {
                         $('.bootbox div.modal-body').before('<div class="modal-header btn-warning manual-header blinkHeader"><h4 class=""></h4></div>');
@@ -1272,12 +1313,19 @@
                 return false;
             }
 
+            let jumlahCetak = parseInt($('#jumlahCetak').val());
+            if (!jumlahCetak || jumlahCetak < 1 || jumlahCetak > 8) {
+                bootbox.alert('Jumlah cetak harus antara 1-8.');
+                return;
+            }
+
             $.ajax({
                 url: '<?php echo site_url('uptd/trans_pemeriksaan_dokter/cetakLabelKecilSampelApheresis'); ?>',
                 type: 'post',
                 dataType: 'json',
                 data: {
-                    barcodeKantongDarah: _mPeriksaDokter.data_periksa.barcodeKantongDarah
+                    barcodeKantongDarah: _mPeriksaDokter.data_periksa.barcodeKantongDarah,
+                    jumlahCetak: jumlahCetak
                 },
                 beforeSend: function () {
                     showLoadingNotification("Sedang memuat data. Mohon tunggu..");
@@ -1297,6 +1345,20 @@
                     hideLoadingNotification();
                 }
             });
+        })
+
+        $(document).on('click', '#btnCetakBarcodeKantongDarahPdf', function () {
+            if(!_mPeriksaDokter.data_periksa.barcodeKantongDarah) {
+                bootbox.alert('Tidak ditemukan data barcode apheresis. Proses cetak tidak dapat dilakukan.');
+
+                return false;
+            }
+
+            var barcodeKantongDarah = _mPeriksaDokter.data_periksa.barcodeKantongDarah;
+            
+            // Open PDF in new window
+            var url = '<?php echo site_url('uptd/trans_pemeriksaan_dokter/cetakLabelKecilSampelApheresisPdf'); ?>?barcodeKantongDarah=' + encodeURIComponent(barcodeKantongDarah);
+            window.open(url, 'PrintPDF', 'width=800,height=600,scrollbars=yes,resizable=yes');
         })
 
         $(document).on("change","#selectAlasanCekal",function(){

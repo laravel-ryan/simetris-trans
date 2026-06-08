@@ -68,17 +68,17 @@ class Trans_reg_donor_model extends MY_Model {
                     ,to_char(mpd_tgl_lhr, \'dd-mm-yyyy\') as "tgl_lahir"
                     ,to_char(mpd_tgl_lhr, \'yyyy-mm-dd\') as "sort_tgl_lahir"
                     ,(
-                        EXTRACT(YEAR FROM age(current_date, mpd_tgl_lhr)) || \' th \' ||
-                        EXTRACT(MONTH FROM age(current_date, mpd_tgl_lhr)) || \' bl \' ||
-                        EXTRACT(DAY FROM age(current_date, mpd_tgl_lhr)) || \' hari\'
-                    ) AS umur
+                        extract(year from age(current_date, mpd_tgl_lhr)) || \' th \' ||
+                        extract(month from age(current_date, mpd_tgl_lhr)) || \' bl \' ||
+                        extract(day from age(current_date, mpd_tgl_lhr)) || \' hari\'
+                    ) as umur
 
-                    ,to_char(mpd_tgl_lhr, \'DD-MM-YYYY \') || \' / \' ||
+                    ,to_char(mpd_tgl_lhr, \'dd-mm-yyyy\') || \' / \' ||
                     (
-                        EXTRACT(YEAR FROM age(current_date, mpd_tgl_lhr)) || \' th \' ||
-                        EXTRACT(MONTH FROM age(current_date, mpd_tgl_lhr)) || \' bl \' ||
-                        EXTRACT(DAY FROM age(current_date, mpd_tgl_lhr)) || \' hari\'
-                    ) AS tgl_lahir_umur
+                        extract(year from age(current_date, mpd_tgl_lhr)) || \' th \' ||
+                        extract(month from age(current_date, mpd_tgl_lhr)) || \' bl \' ||
+                        extract(day from age(current_date, mpd_tgl_lhr)) || \' hari\'
+                    ) as tgl_lahir_umur
                     ,upper(mpd_gender) as "jenis_kelamin"
                     ,mpd_notelp as "no_hp"
                     ,mpd_noident as "no_identitas"
@@ -87,18 +87,18 @@ class Trans_reg_donor_model extends MY_Model {
                     ,mpd_rt as "rt"
                     ,mpd_rw as "rw"
                     ,mpd_kodepos as "kode_pos"
-                    ,mpd.ref_goldar_rgd_kode  as  "golongan_darah_kode"
-                    ,rg.rgd_nama  as  "golongan_darah_nama"
-                    ,ref_negara_rne_kode as "negara_kode"
-                    ,ref_propinsi_rpr_kode as "propinsi_kode"
-                    ,ref_kotakab_rko_kode as "kota_kode"
-                    ,ref_kecamatan_rkc_kode as "kecamatan_kode"
-                    ,ref_kelurahan_rkl_kode as "kelurahan_kode"
-                    ,ref_pekerjaan_rpk_kode as "pekerjaan_kode"
+                    ,mpd.ref_goldar_rgd_kode as "golongan_darah_kode"
+                    ,rg.rgd_nama as "golongan_darah_nama"
+                    ,mpd.ref_negara_rne_kode as "negara_kode"
+                    ,mpd.ref_propinsi_rpr_kode as "propinsi_kode"
+                    ,mpd.ref_kotakab_rko_kode as "kota_kode"
+                    ,mpd.ref_kecamatan_rkc_kode as "kecamatan_kode"
+                    ,mpd.ref_kelurahan_rkl_kode as "kelurahan_kode"
+                    ,mpd.ref_pekerjaan_rpk_kode as "pekerjaan_kode"
                     ,mpd_lastupdate as "last_update"
                     ,mpd_userupdate as "user_update"
-                    ,tmcp.tmcp_id "tr_id_periksa_darah"
-                    ,tmcp.trans_req_donor_darah_trdd_id  as "tr_id_pendonor_online"
+                    ,tmcp.tmcp_id as "tr_id_periksa_darah"
+                    ,tmcp.trans_req_donor_darah_trdd_id as "tr_id_pendonor_online"
                     ,to_char(tmcp_tgl_med_check, \'dd-mm-yyyy hh24:mi:ss\') as "tgl_check_up"
                     ,to_char(tmcp_tgl_med_check, \'yyyy-mm-dd hh24:mi:ss\') as "sort_tgl_check_up"
                     ,to_char(tmcp_tgl_registrasi, \'dd-mm-yyyy hh24:mi:ss\') as "tgl_reg_kunjungan"
@@ -110,6 +110,16 @@ class Trans_reg_donor_model extends MY_Model {
                     ,tmcp.tmcp_bb as "berat_badan"
                     ,tmcp.tmcp_tb as "tinggi_badan"
                     ,tmcp.tmcp_hb as "hb"
+                    ,case 
+                        when tmcp.tmcp_hb is not null then
+                            (case when cast(tmcp.tmcp_hb as numeric) between 12.5 and 17.9 then
+                                    \'1\'
+                                else
+                                    \'0\'
+                            end)
+                        else
+                            null
+                    end as "isHbDiterima"
                     ,tmcp.tmcp_tekanan_darah_atas as "sistole"
                     ,tmcp.tmcp_tekanan_darah_bawah as "diastole"
                     ,tmcp.tmcp_jenis_donor as "jenis_donor"
@@ -122,55 +132,56 @@ class Trans_reg_donor_model extends MY_Model {
                     ,tmcp.tmcp_status_diterima as "status_diterima_kode"
                     ,case when tmcp.tmcp_status_diterima is not null then
                             (case when tmcp.tmcp_status_diterima = \'1\' then
-                                    \'diterima\'
+                                    \'Diterima\'
                                 else
-                                    \'ditolak\'
+                                    \'Ditolak\'
                             end)
                         else
-                            \'belum diproses\'
+                            \'Belum Diproses\'
                     end as "status_diterima_teks"
                     ,tmcp.tmcp_alasan as "keterangan_ditolak"
                     ,tmcp.ref_alasan_rals_kode_med_check as "alasan_ditolak"
                     ,tmcp.tmcp_is_resident as "is_residen_periksa_darah"
-               
+                    --,case when coalesce(tmcp.tmcp_is_resident, \'0\') = \'0\'
+                    --        then tmcp.mst_pegawai_mpg_kode_dkt
+                    --    else tmcp.mst_peg_resident_mpres_kode
+                    --end as "kode_dokter_periksa_darah"
                     ,tmcp.mst_pegawai_mpg_kode_dkt as "kode_dokter_periksa_darah"
-                    ,initcap(tmcp_nama_petugas_dkt) as "nama_dokter_periksa_darah"
+                    ,initcap(tmcp.tmcp_nama_petugas_dkt) as "nama_dokter_periksa_darah"
                     ,tpld.tpld_kode_labu as "barcode_kantong_darah"
                     ,tpld.tpld_kode_fisik as "no_kantong_darah"
-                    ,tpld.mst_ruang_rs_msrrs_kode "ruang_simpan_darah_kode"
-                    ,tpld.tpld_norak "no_rak_simpan_darah"
-                    ,tpld.ref_volume_labu_drh_rvlb_kd "volume_labu_darah"
-                    ,tpld.tpld_status_apheresis "status_apheresis"
-                    ,tpld.tpld_volume_lain "volume_apheresis"
-                    ,tpld.ref_jns_kant_uptd_rjku_kode "jenis_kantong_darah_kode"
-                    ,tmcp.tmcp_status_diterima_labu "status_labu_darah"
-                    ,tmcp.ref_alasan_rals_kode "alasan_ditolak_labu"
-                    ,tmcp.tmcp_alasan_labu "keterangan_ditolak_labu"
-					,rag.rag_kode "agama_kode"
-					,rag.rag_nama "agama_teks"
+                    ,tpld.mst_ruang_rs_msrrs_kode as "ruang_simpan_darah_kode"
+                    ,tpld.tpld_norak as "no_rak_simpan_darah"
+                    ,tpld.ref_volume_labu_drh_rvlb_kd as "volume_labu_darah"
+                    ,tpld.tpld_status_apheresis as "status_apheresis"
+                    ,tpld.tpld_volume_lain as "volume_apheresis"
+                    ,tpld.ref_jns_kant_uptd_rjku_kode as "jenis_kantong_darah_kode"
+                    ,tmcp.tmcp_status_diterima_labu as "status_labu_darah"
+                    ,tmcp.ref_alasan_rals_kode as "alasan_ditolak_labu"
+                    ,tmcp.tmcp_alasan_labu as "keterangan_ditolak_labu"
+                    ,rag.rag_kode as "agama_kode"
+                    ,rag.rag_nama as "agama_teks"
+                    ,trdd.trdd_no_antrian_kegiatan as "no_antrian"
+                    ,taum.taum_nama_agenda as "nama_agenda_uptd"
                 from mst_pendonor_darah mpd
-               LEFT JOIN (
-                    SELECT 
-                        ROW_NUMBER() OVER (PARTITION BY mst_pend_drh_mpd_no_kartu ORDER BY sub_tmcp.tmcp_tgl_registrasi DESC) AS rn,
-                        sub_tmcp.*
-                    FROM trans_med_check_pendonor sub_tmcp
-                    WHERE COALESCE(sub_tmcp.tmcp_isbatal, \'0\') = \'0\'
-                ) tmcp 
-                ON tmcp.mst_pend_drh_mpd_no_kartu = mpd.mpd_no_kartu 
-                AND tmcp.rn = \'1\'
-
-               LEFT JOIN (
-                    SELECT 
-                        ROW_NUMBER() OVER (PARTITION BY trans_med_checkup_tmcp_id ORDER BY sub_tpld.tpld_id ASC) AS rn,
-                        sub_tpld.*
-                    FROM trans_penerimaan_labu_darah sub_tpld
-                ) tpld 
-                ON tmcp.tmcp_id = tpld.trans_med_checkup_tmcp_id 
-                AND tpld.rn = 1
-
+                left join (
+                        select  row_number()
+                                over (partition by mst_pend_drh_mpd_no_kartu order by sub_tmcp.tmcp_id desc) as rn
+                                , sub_tmcp.*
+                        from trans_med_check_pendonor sub_tmcp
+                        where coalesce(sub_tmcp.tmcp_isbatal, \'0\') = \'0\'
+                ) tmcp on tmcp.mst_pend_drh_mpd_no_kartu = mpd.mpd_no_kartu and tmcp.rn = \'1\'
+                left join (
+                        select  row_number()
+                                over (partition by trans_med_checkup_tmcp_id order by sub_tpld.tpld_id asc) as rn
+                                , sub_tpld.*
+						from trans_penerimaan_labu_darah sub_tpld				
+				) tpld on tmcp.tmcp_id = tpld.trans_med_checkup_tmcp_id and tpld.rn = \'1\'
                 left join ref_goldar rg on rg.rgd_kode = mpd.ref_goldar_rgd_kode
 				left join ref_agama rag on rag.rag_kode = mpd.ref_agama_rag_kode
-                ' . $str_where . '
+                left join trans_request_donor_darah trdd on trdd.trdd_id = tmcp.trans_req_donor_darah_trdd_id
+                left join trans_agenda_uptd_mobile taum on taum.taum_id = trdd.trans_agenda_uptd_taum_id
+                ' . $strWhere . '
 
         ';
 
@@ -180,6 +191,7 @@ class Trans_reg_donor_model extends MY_Model {
     public function sqlListDataDonor($str_where, $arr_value = array()) {
         $tr_id_periksa_darah = '';
         $no_kartu_donor = '';
+
 
         if (key_exists('no_kartu_donor', $arr_value)) {
             $no_kartu_donor = $arr_value['no_kartu_donor'];
@@ -195,6 +207,8 @@ class Trans_reg_donor_model extends MY_Model {
                 $and_first_rn_tpld = "and tpld.rn = '1'";
             }
         }
+
+
 
         $sql = '
                 select
@@ -240,7 +254,9 @@ class Trans_reg_donor_model extends MY_Model {
                     ,tmcp.tmcp_id "tr_id_periksa_darah"
                     ,tmcp.trans_req_donor_darah_trdd_id  as "tr_id_pendonor_online"
                     ,case when tmcp.trans_req_donor_darah_trdd_id is not null then (select to_char(trdd.trdd_tgl_request, \'DD Month YYYY\') from trans_request_donor_darah trdd where trdd.trdd_id = tmcp.trans_req_donor_darah_trdd_id) else null end as "tgl_register_donor_online"
-                    ,to_char(tmcp_tgl_med_check, \'dd-mm-yyyy hh24:mi:ss\') as "tgl_check_up"
+                    ,trdd_agenda.trdd_no_antrian_kegiatan as "no_antrian"
+                    ,taum_agenda.taum_nama_agenda as "nama_agenda_uptd"
+		            ,to_char(tmcp_tgl_med_check, \'dd-mm-yyyy hh24:mi:ss\') as "tgl_check_up"
                     ,to_char(tmcp_tgl_med_check, \'yyyy-mm-dd hh24:mi:ss\') as "sort_tgl_check_up"
                     ,to_char(tmcp_tgl_registrasi, \'dd-mm-yyyy hh24:mi:ss\') as "tgl_reg_kunjungan"
                     ,to_char(tmcp_tgl_registrasi, \'yyyy-mm-dd hh24:mi:ss\') as "sort_tgl_reg_kunjungan"
@@ -251,6 +267,16 @@ class Trans_reg_donor_model extends MY_Model {
                     ,tmcp.tmcp_bb as "berat_badan"
                     ,tmcp.tmcp_tb as "tinggi_badan"
                     ,tmcp.tmcp_hb as "hb"
+                    ,case 
+                        when tmcp.tmcp_hb is not null then
+                            (case when tmcp.tmcp_hb between 12.5 and 17.9 then
+                                    \'1\'
+                                else
+                                    \'0\'
+                            end)
+                        else
+                            null
+                    end as "is_hb_diterima"
                     ,tmcp.tmcp_tekanan_darah_atas as "sistole"
                     ,tmcp.tmcp_tekanan_darah_bawah as "diastole"
                     ,tmcp.tmcp_jenis_donor as "jenis_donor"
@@ -271,12 +297,12 @@ class Trans_reg_donor_model extends MY_Model {
                     ,tmcp.tmcp_anamnesa as "anamneses"
                     ,case when tmcp.tmcp_status_diterima is not null then
                             (case when tmcp.tmcp_status_diterima = \'1\' then
-                                    \'diterima\'
+                                    \'Diterima\'
                                 else
-                                    \'ditolak\'
+                                    \'Ditolak\'
                             end)
                         else
-                            \'belum diproses\'
+                            \'Belum Diproses\'
                     end as "status_diterima_teks"
                     ,tmcp.tmcp_alasan as "keterangan_ditolak"
                     ,tmcp.ref_alasan_rals_kode_med_check as "alasan_ditolak"
@@ -361,8 +387,10 @@ class Trans_reg_donor_model extends MY_Model {
                 left join ref_agama rag on rag.rag_kode = mpd.ref_agama_rag_kode
                 left join ref_kotakab rkokab on rkokab.rko_kode = mpd.ref_kotakab_rko_kode
                 left join ref_alasan_cekal_donor_darah racd on racd.racdd_kode = tmcp.ref_als_cekal_dnr_drh_racdd_kd
-                left join det_mst_kantong_labu_darah dmkld on dmkld.dmkld_kode = tpld.det_mst_kant_labu_drh_dmkld_kd
+                left join det_mst_kantong_labu_darah dmkld on dmkld.dmkld_kode = tpld.det_mst_kant_labu_drh_dmkld_kd and dmkld_is_batal = \'0\'
                 left join mst_kantong_labu_darah mkld on mkld.mkld_kode = dmkld.mst_kant_labu_darah_mkld_kd
+                left join trans_request_donor_darah trdd_agenda on trdd_agenda.trdd_id = tmcp.trans_req_donor_darah_trdd_id
+                left join trans_agenda_uptd_mobile taum_agenda on taum_agenda.taum_id = trdd_agenda.trans_agenda_uptd_taum_id
                 ' . $str_where . '
 
         ';
@@ -487,7 +515,7 @@ class Trans_reg_donor_model extends MY_Model {
                                 over (partition by mst_pend_drh_mpd_no_kartu order by sub_tmcp.tmcp_id desc) as rn
                                 , sub_tmcp.*
                         from trans_med_check_pendonor sub_tmcp
-                        where nvl(sub_tmcp.tmcp_isbatal, \'0\') = \'0\'
+                        where coalesce(sub_tmcp.tmcp_isbatal, \'0\') = \'0\'
                         
                             /** kondisi status  = 1 tidak diaktifkan untuk keperluan ubah data di registrasi **/
                             --and tmcp_status_diterima = \'1\'
