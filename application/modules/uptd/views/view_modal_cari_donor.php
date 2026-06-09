@@ -17,7 +17,16 @@
                         </div>
                     </div>
                     <div class="inputContainer">
-                        <input type="checkbox" id="cb_cari_nama_donor" name="cb_cari_nama_donor" checked>
+                        <input type="checkbox" id="cbCariNik" name="cbCariNik">
+                        <div class="input-prepend">
+                            <span class="add-on left-col">
+                                <label for="inputCariNik">NIK</label>
+                            </span>
+                            <input id="inputCariNik" type="text" name="cari_nik" class="number-masked">
+                        </div>
+                    </div>
+                    <div class="inputContainer">
+                        <input type="checkbox" id="cbCariNamaDonor" name="cbCariNamaDonor" checked>
                         <div class="input-prepend">
                             <span class="add-on left-col">
                                 <label for="inputCariNamaDonor">Nama Donor</label>
@@ -137,9 +146,8 @@
     $(document).ready(function () {
 
         // LAZY INIT: Only initialize DataTable when modal is shown for first time
-        $('#mdlCariDonor').on('shown.bs.modal', function () {
+        //$('.number-masked', '#mdlCariDonor').inputmask('integer', {rightAlign: false});
             if (!window.$tblHasilCariDonor) {
-                console.log('[LAZY] Initializing tblHasilCariDonor on modal open');
                 window.$tblHasilCariDonor = $('#tblHasilCariDonor').DataTable({
                     scrollY: "400px",
                     scrollX: false,
@@ -154,16 +162,16 @@
                             return $('#frmCariDonor').serializeObject();
                         }
                     },
-            columns: [
-                {data: null, name: "no"},
-                {data: "no_kartu", className: 'col-center'},
-                {data: "nama_donor"},
-                {data: "jenis_kelamin"},
-                {data: "golongan_darah_nama"},
-                {data: "tgl_lahir_umur"},
-                {data: "alamat"},
-                {data: "no_hp"}
-            ],
+                    columns: [
+                        {data: null, name: "no"},
+                        {data: "no_kartu", className: 'col-center'},
+                        {data: "nama_donor"},
+                        {data: "jenis_kelamin"},
+                        {data: "golongan_darah_nama"},
+                        {data: "tgl_lahir_umur"},
+                        {data: "alamat"},
+                        {data: "no_hp"}
+                    ],
                     rowCallback: function (row, data, index) {
                         var no = index + 1;
 
@@ -171,7 +179,6 @@
                     }
                 });
             }
-        });
 
         $(document).on('shown', '#mdlCariDonor', function () {
             $('#cb_cari_nama_donor').prop('checked', true);

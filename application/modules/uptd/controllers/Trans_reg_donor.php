@@ -335,7 +335,16 @@ class Trans_reg_donor extends MY_Controller {
 		try {
 			$post = $this->input->post();
 
-			if (!empty($post['cb_cari_tgl_reg_donor']) or ! empty($post['cb_cari_no_kartu_donor']) or ! empty($post['cb_cari_nama_donor']) or ! empty($post['cb_cari_alamat_donor']) or ! empty($post['cb_cari_tgl_lahir_donor']) or ! empty($post['cb_cari_no_kantong']) or ! empty($post['cb_cari_barcode_kantong']) or ! empty($post['cb_cari_rhesus'])) {
+			if (!empty($post['cb_cari_tgl_reg_donor']) or ! empty($post['cb_cari_no_kartu_donor']) or ! empty($post['cb_cari_nama_donor']) or ! empty($post['cb_cari_alamat_donor']) or ! empty($post['cb_cari_tgl_lahir_donor']) or ! empty($post['cb_cari_no_kantong']) or ! empty($post['cb_cari_barcode_kantong']) or ! empty($post['cb_cari_rhesus']) or ! empty($post['cbCariNik'])) {
+
+					// Validasi untuk pencarian berdasarkan tanggal registrasi
+					if (!empty($post['cb_cari_tgl_reg_donor'])) {
+						if (empty($post['cari_tgl_reg_donor_awal']) || empty($post['cari_tgl_reg_donor_akhir'])) {
+							$response['msg'] = 'Untuk pencarian berdasarkan tanggal registrasi, mohon lengkapi kedua tanggal (awal dan akhir).';
+							echo json_encode($response);
+							return;
+						}
+					}
 
 				if (!empty($post['cari_no_kartu_donor']) or ! empty($post['cari_nama_donor']) or ! empty($post['cari_alamat_donor']) or ! empty($post['cari_tgl_lahir_donor']) or ! empty($post['cari_no_kantong']) or ! empty($post['cari_barcode_kantong']) or ! empty($post['cari_rhesus'])) {
 

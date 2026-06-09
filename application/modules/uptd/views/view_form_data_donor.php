@@ -481,7 +481,7 @@
                     "label": "A4",
                     "class": "btn-primary",
                     "callback": function() {
-                        var urldownload = "<?php echo site_url('uptd/trans_pemeriksaan_dokter/print_bukti_registrasi/') ?>".trim()  + tr_id_periksa_darah + "/" + donor_online_id+ "/a4/true";
+                        var urldownload = "<?php echo site_url('uptd/trans_pemeriksaan_dokter/print_bukti_registrasi/') ?>".trim()  + trIdPeriksaDarah + "/" + donorOnlineId+ "/a4/true";
                         window.open(urldownload, '_blank', 'width=800,height=600,location=no,menubar=no,status=no,titlebar=no,resizable=no');
                     }
                 },
@@ -489,7 +489,7 @@
                     "label": "80 mm",
                     "class": "btn-primary",
                     "callback": function() {
-                        var urldownload = "<?php echo site_url('uptd/trans_pemeriksaan_dokter/print_bukti_registrasi/') ?>".trim()  + tr_id_periksa_darah + "/" + donor_online_id+ "/80mm/true";
+                        var urldownload = "<?php echo site_url('uptd/trans_pemeriksaan_dokter/print_bukti_registrasi/') ?>".trim()  + trIdPeriksaDarah + "/" + donorOnlineId+ "/80mm/true";
                         window.open(urldownload, '_blank', 'width=800,height=600,location=no,menubar=no,status=no,titlebar=no,resizable=no');
                     }
                 }

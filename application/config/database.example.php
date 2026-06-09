@@ -53,10 +53,10 @@ $active_record = TRUE;
 
 
 // Local Devvelopment
-$db['postgre']['hostname'] = ''; // IP server remote
-$db['postgre']['username'] = '';
-$db['postgre']['password'] = '';
-$db['postgre']['database'] = '';
+$db['postgre']['hostname'] = 'your_ip_or_host'; // IP server remote
+$db['postgre']['username'] = 'username_db';
+$db['postgre']['password'] = 'password_db';
+$db['postgre']['database'] = 'nama_db';
 $db['postgre']['dbdriver'] = 'postgre';
 $db['postgre']['dbprefix'] = '';
 $db['postgre']['pconnect'] = FALSE;

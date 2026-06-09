@@ -46,8 +46,7 @@ if (isset($_SERVER['HTTP_X_FORWARDED_HOST']) && !empty($_SERVER['HTTP_X_FORWARDE
 if($httpHost == 'simetris.my.id'){
 	$requestScheme = 'https';
 }
-$config['base_url'] = '';
-
+$config['base_url'] = $requestScheme . '://' . $httpHost . '/';
 
 /*
 |--------------------------------------------------------------------------

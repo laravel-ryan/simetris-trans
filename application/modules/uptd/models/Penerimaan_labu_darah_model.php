@@ -109,7 +109,7 @@ class Penerimaan_labu_darah_model extends MY_Model {
 
 	public function savePenerimaanKantongDarah( $postdata = array() )
 	{	
-		pr($postdata);
+
 		$listLabuDiterima = array();
 		if( !empty($postdata['data_kantong']) ){
 			foreach($postdata['data_kantong'] as $kantong){
@@ -129,7 +129,9 @@ class Penerimaan_labu_darah_model extends MY_Model {
 
 		$this->db->trans_begin();
 		$this->db->set('ttldu_jenis_terima', "1"); 
-		$this->db->set('mst_pegawai_mpg_kode_terima', $postdata['formdata']['inputKodePetugasPenerimaan']); 
+		if( !empty($postdata['formdata']['inputKodePetugasPenerimaan'])){
+			$this->db->set('mst_pegawai_mpg_kode_terima', $postdata['formdata']['inputKodePetugasPenerimaan']); 
+		}
 		$this->db->set('ttldu_lastupdate', "NOW()", FALSE); 
 		$this->db->set('ttldu_userupdate', $this->session->userdata("userid")); 
 

@@ -181,7 +181,7 @@ class Trans_reg_donor_model extends MY_Model {
 				left join ref_agama rag on rag.rag_kode = mpd.ref_agama_rag_kode
                 left join trans_request_donor_darah trdd on trdd.trdd_id = tmcp.trans_req_donor_darah_trdd_id
                 left join trans_agenda_uptd_mobile taum on taum.taum_id = trdd.trans_agenda_uptd_taum_id
-                ' . $strWhere . '
+                ' . $str_where . '
 
         ';
 
@@ -631,7 +631,7 @@ class Trans_reg_donor_model extends MY_Model {
 	}
 
 	public function dbGetDataDonorByParams($params) {
-
+    
 		$where = array();
 		if (!empty($params['cb_cari_tgl_lahir_donor']) && !empty($params['cari_tgl_lahir_donor'])) {
 
@@ -684,6 +684,13 @@ class Trans_reg_donor_model extends MY_Model {
 			$where[] = "mpd.mpd_rhesus = '$rhesus'";
 		}
 
+        if (isset($params['cbCariNik']) && !empty($params['cari_nik'])) {
+
+            $nik_donor = trim($params['cari_nik']);
+            $where[] = "lower(mpd.mpd_noident) like lower('%$nik_donor%')";
+		}
+
+
 		$clause = '';
 
 		if (count($where)) {
@@ -698,7 +705,6 @@ class Trans_reg_donor_model extends MY_Model {
 				$sql .= " LIMIT $limit OFFSET $offset";
 			}
 
-            // echo '<pre>';var_dump($sql);echo '</pre>';die();
 			$query = $this->db->query($sql);
             
 			return $query;

@@ -111,7 +111,7 @@
 				<span class="add-on left-col">
 					<label for="inputNamaPetugas">Nama Petugas</label>
 				</span>
-				<select id="inputKodePetugasPenerimaan" name="inputKodePetugasPenerimaan">
+				<select id="inputKodePetugasPenerimaan" name="inputKodePetugasPenerimaan" disabled>
 					<option value="">...</option>
 					<?php 
 						if($pegawai_pengirim->num_rows() > 0): 
