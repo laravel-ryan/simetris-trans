@@ -193,6 +193,8 @@
                         <th>Jenis Kelamin</th>
                         <th>Golongan Darah</th>
                         <th>Tanggal Lahir / Umur</th>
+                        <th>Kegiatan</th>
+                        <th>No. Antrean</th>
                         <th>Alamat Rumah</th>
                         <th>No. HP</th>
                     </tr>
@@ -301,6 +303,8 @@ $this->load->view('uptd/view_modal_cari_kunjungan_donor');
 				{data: "jenis_kelamin"},
 				{data: "golongan_darah_nama"},
 				{data: "tgl_lahir_umur"},
+				{data: "nama_agenda_uptd"},
+				{data: "no_antrian"},
 				{data: "alamat"},
 				{data: "no_hp"}
 			],
