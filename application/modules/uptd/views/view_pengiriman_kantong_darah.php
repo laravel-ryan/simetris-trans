@@ -392,7 +392,7 @@ var PengirimanKantongDarah = function(){
 				{data:'suhu_kantong', width:200, type:'text'},
 				//{data:'LOKASI_KIRIM', width:200, type:'text',type:'autocomplete',source:self.listLokasiPengirimanLabu},
 				//{data:'LOKASI_KIRIM', width:200, type:'text',value:"06 ~ PENGOLAHAN"},
-				{data:'AKSI', width:50, type:'text',readOnly:true}
+				{data:'aksi', width:50, type:'text',readOnly:true}
 			],
 			colHeaders: 
 			[
@@ -649,7 +649,8 @@ var PengirimanKantongDarah = function(){
 		{
 			var curIdTransaksi = self.hotDataPengirimanKantongDarah.handsontable('getDataAtRowProp',row,'id_transaksi');
 			// Ambil status final dari checkbox, bukan dari row data
-		var isFinalTransaksiLabu = self.inputIsFinalTransaksi.is(':checked') ? 1 : 0;
+			var isFinalTransaksiLabu = self.inputIsFinalTransaksi.is(':checked') ? 1 : 0;
+			console.log("Status Final Transaksi Labu: " + isFinalTransaksiLabu); // Debugging
 
 			var $icon = $('<div style="text-align:center"><i style="color:white;" class="icon-white icon-trash"></i></div>');
 			$(td).empty().append($icon);

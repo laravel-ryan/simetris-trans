@@ -2,7 +2,7 @@
 
 
 ## INSTALASI
-- Silahkan clone dari repo ini
+- Silahkan clone dari repo https://git.kemkes.go.id/uptd/sim-uptd.git
 - Buat branch sendiri dilocal dev
 - Buat merge request untuk merge perubahan ke main branch
 
@@ -23,6 +23,7 @@ Silahkan login dengan menggunakan :
 **12/05/2025**  
     - _Penambahan proses migrasi database untuk instalasi_  
 **09/06/2026**  
+    - _Bug fix tombol delete pengiriman kantong darah pada Pengiriman kantong darah_
     - _Penambahan pencarian by NIK -> Pencarian data Donor_  
     - _Gagal load data info pendonor di transaksi product release_  
     - _Perbaikan transaksi aftap den master kantong darah_  
