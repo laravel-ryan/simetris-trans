@@ -309,7 +309,104 @@ class Trans_konfirmasi_darah_model extends MY_Model {
 	    }
 	}
 
+	public function getDetTransKonfirmDarahForProductRelease($param = array()) {
+	    $where = '';
+
+	    if (!empty($param['inputNoRegister'])) {
+	        $where .= " AND tkda.tkda_no_pemeriksaan = '" . $param['inputNoRegister'] . "' ";
+	    }
+
+	    if (!empty($param['KODE_LABU'])) {
+	        $where .= " AND dtkd.dtkd_kode_labu = '" . $param['KODE_LABU'] . "' ";
+	    }
+
+	    if (!empty($param['KODE_FISIK'])) {
+	        $where .= " AND tpld.tpld_kode_fisik = '" . $param['KODE_FISIK'] . "' ";
+	    }
+
+	    if ($where === "") {
+	        return FALSE;
+	    }
+
+	    $query = $this->db->query("select distinct
+					dtkd.dtkd_id as id
+					,dtkd.dtkd_kode_labu as kode_labu
+					,tpld.tpld_kode_fisik as kode_fisik
+					, mpd.mpd_no_kartu as no_kartu_donor
+					, null as riwayat_skrining
+					,dtkd.dtkd_antia as antia
+					,dtkd.dtkd_antib as antib
+					,dtkd.dtkd_antid as antid
+					,dtkd.dtkd_anti_c_kecil as anti_c_kecil
+					,dtkd.dtkd_anti_c_besar as anti_c_besar
+					,dtkd.dtkd_anti_e_kecil as anti_e_kecil
+					,dtkd.dtkd_anti_e_besar as anti_e_besar
+					,dtkd.dtkd_anti_k as anti_k 
+					,dtkd.dtkd_s3 as s3
+					,dtkd.dtkd_cella1 as cella1
+					,dtkd.dtkd_cellb as cellb
+					,dtkd.dtkd_s1 as s1
+					,dtkd.dtkd_s2 as s2
+					,dtkd.dtkd_rhctrl as rhctrl
+					,dtkd.dtkd_is_batal as is_batal
+					, case when dtkd.dtkd_kesimpulan_antibodi  = '1' then 'positif'
+						when   dtkd.dtkd_kesimpulan_antibodi  = '0' then 'negatif'
+						else 'belum ada'
+					  end kes_antibodi
+					,dtkd.dtkd_kesimpulan_antibodi as kesimpulan_antibodi
+					,dtkd.dtkd_kesimpulan_ref_goldar as kesimpulan_ref_goldar
+					,rg.rgd_nama as kes_goldar
+					, case when dtkd.dtkd_kesimpulan_rhesus  = '1' then 'positif'
+						when   dtkd.dtkd_kesimpulan_rhesus  = '0' then 'negatif'
+						else 'belum ada'
+					  end kes_rhesus
+					,dtkd.dtkd_kesimpulan_rhesus as kesimpulan_rhesus
+					
+				from det_trans_konfirm_darah dtkd
+				left join trans_konfirm_darah_antibodi tkda on tkda.tkda_id = dtkd.tr_konfirm_darah_tkda_id
+				left join trans_penerimaan_labu_darah tpld on tpld.tpld_kode_labu = dtkd.dtkd_kode_labu
+				left join trans_med_check_pendonor tmcp on tmcp.tmcp_id = tpld.trans_med_checkup_tmcp_id 
+					and coalesce(tmcp.tmcp_isbatal, '0') = '0' 	and coalesce(tmcp.tmcp_status_diterima_labu, '0') = '1'
+				left join mst_pendonor_darah mpd on mpd.mpd_no_kartu = tmcp.mst_pend_drh_mpd_no_kartu
+
+				left join ref_goldar rg on rg.rgd_kode = dtkd.dtkd_kesimpulan_ref_goldar
+				where  coalesce(dtkd.dtkd_is_batal,'0') = '0'  
+				{$where}
+				group by dtkd.dtkd_id
+					,dtkd.dtkd_kode_labu
+					,dtkd.dtkd_antia 
+					,dtkd.dtkd_antib 
+					,dtkd.dtkd_antid 
+					,dtkd.dtkd_anti_c_kecil
+					,dtkd.dtkd_anti_c_besar
+					,dtkd.dtkd_anti_e_kecil
+					,dtkd.dtkd_anti_e_besar
+					,dtkd.dtkd_anti_k
+					,dtkd.dtkd_s3
+					,dtkd.dtkd_cella1 
+					,dtkd.dtkd_cellb 
+					,dtkd.dtkd_s1
+					,dtkd.dtkd_s2 
+					,dtkd.dtkd_rhctrl 
+					,dtkd.dtkd_is_batal
+					,rg.rgd_nama 
+					,dtkd.dtkd_kesimpulan_antibodi 
+					,dtkd.dtkd_kesimpulan_ref_goldar 
+					,dtkd.dtkd_kesimpulan_rhesus 
+					,tpld.tpld_kode_fisik
+					,mpd.mpd_no_kartu
+				order by dtkd.dtkd_id");
+
+		if ($query->num_rows() > 0) {
+			return $query->result_array();
+		} else {
+			return FALSE;
+		}
+
+	}
+
 	public function getDetTransKonfirmDarah($param = array()) {
+
 		$where ='';
 		if (!empty($param['inputNoRegister'])){
 			$where .=" and tkda.tkda_no_pemeriksaan  = '" . $param['inputNoRegister'] . "' ";
@@ -368,7 +465,7 @@ class Trans_konfirmasi_darah_model extends MY_Model {
 						else 'belum ada'
 					  end kes_rhesus
 					,dtkd.dtkd_kesimpulan_rhesus as kesimpulan_rhesus
-					
+					,coalesce(tkda.tkda_final,'0') as is_final
 				from det_trans_konfirm_darah dtkd
 				left join trans_konfirm_darah_antibodi tkda on tkda.tkda_id = dtkd.tr_konfirm_darah_tkda_id
 				left join trans_penerimaan_labu_darah tpld on tpld.tpld_kode_labu = dtkd.dtkd_kode_labu
@@ -415,15 +512,20 @@ class Trans_konfirmasi_darah_model extends MY_Model {
 					,dtkd.dtkd_kesimpulan_rhesus 
 					,tpld.tpld_kode_fisik
 					,mpd.mpd_no_kartu
+					,tkda.tkda_final
 				order by dtkd.dtkd_id 
 	
         ");
+			
+
 		if ($query->num_rows() > 0) {
 			return $query->result_array();
 		} else {
 			return FALSE;
 		}
 	}
+
+
 	public function getTransKonfirmDarahAntibodi($param = array()) {
 		$where ='';
 		$where = '';
@@ -594,5 +696,11 @@ class Trans_konfirmasi_darah_model extends MY_Model {
 		}
 	}
 
+	public function getRefUjiGolonganDarah()
+	{
+		$query = $this->db->query("select * from ref_grade_uji_golongan_darah  where rgugd_isaktif = '1'");
+		$row = $query->result();
+		return $row;
+	}
 
 }

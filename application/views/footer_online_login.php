@@ -14,7 +14,7 @@
 	<?php endif ?>
 	<footer class="footer">
 		<div class="row-fluid">
-			<div class="left"><?php echo strtoupper(APP_NAME) ?>&trade;&nbsp;&copy;&nbsp;<b><?php echo APP_AUTHOR ?></b> <?php echo RS_NAMA ?></div> 
+			<div class="left"><?php echo strtoupper(APP_NAME) ?>&trade;&nbsp;&copy;&nbsp;<?php echo RS_NAMA ?></div>
 			<?php $username = $this->session->userdata('username') ?: ''; ?>
 			<div class="right ontop"><?php echo APP_NAME_LONG ?> <a href="<?php echo RS_WEBSITE ?>"><?php echo RS_NAMA_CAPS ?></a> &copy; <?php echo START_YEAR." - ".date('Y'); ?> | <span style="color: red;"><strong><?php echo $_SERVER['REMOTE_ADDR']; ?></strong> (<?php echo $username ?>)</span> <?php if(false) : ?>| 
 				<a href="javascript:void(0);" id="btnLock" class="btn-link" data-toogle="tooltip" data-original-title="sisa session"><strong>Lock</strong></a><?php endif; ?>

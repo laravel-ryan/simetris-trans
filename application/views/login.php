@@ -73,9 +73,6 @@ if (!empty($success)) {
         <span id="notif" class="label label-important">Tunggu sebentar...</span>
     </div>
 </div>
-<div id="modalContainer">
-    <?php $this->load->view('main/modals/view_modal_pilih_dokter_smf'); ?>
-</div>
 
 <script type="text/javascript">
     var redirect_url = '';

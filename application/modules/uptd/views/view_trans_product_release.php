@@ -247,7 +247,7 @@
             <div class="span4">
                 <table>
                      <tr>
-                        <td><label >Lokasi Donor</label></td>
+                        <td><label >Kelompok Donor</label></td>
                         <td><input type="text" id="lokasiDonor" name="lokasiDonor" class="input-large show-data" readonly=""/></td>
                     </tr>
                     <tr>
@@ -414,11 +414,17 @@
                         <th class="center" style=" width:100px;"><label >Anti A</label></th>
                         <th class="center" style=" width:100px;"><label >Anti B</label></th>
                         <th class="center" style=" width:100px;"><label >Anti D</label></th>
+                        <th class="center" style=" width:100px;"><label >Anti-C</label></th>
+                        <th class="center" style=" width:100px;"><label >Anti-c</label></th>
+                        <th class="center" style=" width:100px;"><label >Anti-E</label></th>
+                        <th class="center" style=" width:100px;"><label >Anti-e</label></th>
+                        <th class="center" style=" width:100px;"><label >Anti K</label></th>                        
                         <th class="center" style=" width:100px;"><label >RH Ctrl</label></th>
                         <th class="center" style=" width:100px;"><label >Cell A1</label></th>
                         <th class="center" style=" width:100px;"><label >Cell B</label></th>
                         <th class="center" style=" width:100px;"><label >S1</label></th>
                         <th class="center" style=" width:100px;"><label >S2</label></th>
+                        <th class="center" style=" width:100px;"><label >S3</label></th>
                         <th class="center" style=" width:100px;"><label >Goldar</label></th>
                         <th class="center" style=" width:100px;"><label >Rhesus</label></th>
                         <th class="center" style=" width:100px;"><label >Riwayat Skrining Antibodi</label></th>
@@ -429,11 +435,17 @@
                         <td><input type="text" id="antiA" name="antiA" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="antiB" name="antiB" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="antiD" name="antiD" class="input-medium show-data" readonly=""/></td>
+                        <td><input type="text" id="anticBesar" name="anticBesar" class="input-medium show-data" readonly=""/></td>
+                        <td><input type="text" id="anticKecil" name="anticKecil" class="input-medium show-data" readonly=""/></td>
+                        <td><input type="text" id="antieBesar" name="antieBesar" class="input-medium show-data" readonly=""/></td>
+                        <td><input type="text" id="antieKecil" name="antieKecil" class="input-medium show-data" readonly=""/></td>
+                        <td><input type="text" id="antiK" name="antiK" class="input-medium show-data" readonly=""/></td>                        
                         <td><input type="text" id="rhctrl" name="rhctrl" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="cella1" name="cella1" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="cellb" name="cellb" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="s1" name="s1" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="s2" name="s2" class="input-medium show-data" readonly=""/></td>
+                        <td><input type="text" id="s3" name="s3" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="goldarah" name="goldarah" class="input-medium show-data  custom-color" readonly=""/></td>
                         <td><input type="text" id="darahrhesus" name="darahrhesus" class="input-medium show-data" readonly=""/></td>
                         <td><input type="text" id="riwayatSkriningAntibodi" name="riwayatSkriningAntibodi" class="input-medium show-data custom-color" readonly=""/></td>
@@ -1186,7 +1198,7 @@
         let beratKantong = parseFloat($('#beratKantong'+index+'').val());
         let jenisKompberatKantong = $('#jenisKompberatKantong'+index+'').val();
         let defaultBeratKantong  = null;
-        if(defaultBeratKantong = null){
+        if(defaultBeratKantong == null){
             if(jenisKompberatKantong == '1'){
                 defaultBeratKantong = $('#beratKantongDarahMerah').val();
             }else if(jenisKompberatKantong == '2'){
@@ -1279,18 +1291,10 @@
                 $('.show-data').val('');
                 formCount =0;
                 arrayMasukkanData = [];
-
-                if(response['valid'] == false){
-                    bootbox.alert("Data tidak ditemukan, pastikan No. Kantong Darah atau No. Barcode benar dan sesuai");
-                    return false;
-                }
-
-
-                $("#loading").modal('hide');
                 
                 if(!response['data']['skrinning']){
                     if(response['data']['pendonor']){
-                         if(response['data']['pendonor'][0].STATUS_PENERIMAAN === '1'){
+                         if(response['data']['pendonor'][0].status_penerimaan === '1'){
                              bootbox.alert('Transaksi product release tidak dapat dilanjutkan karena darah belum skrining IMLTD');
                              reaktif = false;
                             $('#dataisReaktif').val(reaktif);
@@ -1303,11 +1307,11 @@
                     const dataskrinning =response['data']['skrinning'];
                     const valuesToCheck = ["HBSAg", "HCV", "HIV", "SIFILIS"];
                     const allExist = valuesToCheck.every(value => 
-                        dataskrinning.some(item => item.NAMA_REF_SKRINNING.toUpperCase() === value.toUpperCase())
+                        dataskrinning.some(item => item.nama_ref_skrinning.toUpperCase() === value.toUpperCase())
                     );
                     if (!allExist) {
                         const missing = valuesToCheck.filter(value => 
-                            !dataskrinning.some(item => item.NAMA_REF_SKRINNING.toUpperCase() === value.toUpperCase())
+                            !dataskrinning.some(item => item.nama_ref_skrinning.toUpperCase() === value.toUpperCase())
                         );
                         bootbox.alert("Transaksi Product Release tidak dapat dilanjutkan karena Pemeriksaan IMLTD belum lengkap 4 parameter (Missing values: " + missing.join(", ") + ")");
                     }else{
@@ -1381,19 +1385,19 @@
             blmSkrining = false;
             cekal = false;
             $.each(data, function (index, value) {
-                var str = value.NAMA_REF_SKRINNING;
+                var str = value.nama_ref_skrinning;
                 var metode = str.toLowerCase().replace(/\s/g, '');
-                if (value.NILAI){
-                    $('#hasil_'+metode+'').val(parseFloat(value.NILAI).toFixed(2));
-                    colorForNilai = coloring('nilai', parseFloat(value.NILAI).toFixed(2));
+                if (value.nilai){
+                    $('#hasil_'+metode+'').val(parseFloat(value.nilai).toFixed(2));
+                    colorForNilai = coloring('nilai', parseFloat(value.nilai).toFixed(2));
                     if (colorForNilai){
                         $('#hasil_'+metode+'').css("background-color", colorForNilai);
                     }
                     
                 }
 
-                $('#kes_'+metode+'').val(setReactiveStatus(value.HASIL, value.IS_CEKAL));
-                colorForKes = coloring('kesimpulan', setReactiveStatus(value.HASIL, value.IS_CEKAL));
+                $('#kes_'+metode+'').val(setReactiveStatus(value.hasil, value.is_cekal));
+                colorForKes = coloring('kesimpulan', setReactiveStatus(value.hasil, value.is_cekal));
                 if (colorForKes){
                     $('#kes_'+metode+'').css("background-color", colorForKes);
                 }
@@ -1493,49 +1497,49 @@
         if (data){
             dt = data[0];
 
-            $('#noKartuDonor').val(dt.NO_KARTU);
-            $('#namaPendonor').val(dt.NAMA_PENDONOR);
-            $('#jenisKelamin').val(dt.JENIS_KELAMIN);
-            $('#tglLahir').val(dt.TGL_LAHIR);
-            $('#umur').val(dt.UMUR);
-            $('#bb').val(dt.BERAT_BADAN);
-            $('#tb').val(dt.TINGGI_BADAN);
-            $('#goldar').val(dt.GOLONGAN_DARAH);
-            if (dt.GOLONGAN_DARAH) {
+            $('#noKartuDonor').val(dt.no_kartu);
+            $('#namaPendonor').val(dt.nama_pendonor);
+            $('#jenisKelamin').val(dt.jenis_kelamin);
+            $('#tglLahir').val(dt.tgl_lahir);
+            $('#umur').val(dt.umur);
+            $('#bb').val(dt.berat_badan);
+            $('#tb').val(dt.tinggi_badan);
+            $('#goldar').val(dt.golongan_darah);
+            if (dt.golongan_darah) {
                 const getBloodType = (data) => data.split('(')[0];
-                colorForGoldar = coloring('goldar', getBloodType(dt.GOLONGAN_DARAH));
+                colorForGoldar = coloring('goldar', getBloodType(dt.golongan_darah));
                 if (colorForGoldar) {
                     $('#goldar').css("background-color", colorForGoldar);
                 }
             }
             
           
-            $('#sistole').val(dt.SISTOLE);
-            $('#diastole').val(dt.DIASTOLE);
-            if(dt.VOLUME_LAIN){
+            $('#sistole').val(dt.sistole);
+            $('#diastole').val(dt.diastole);
+            if(dt.volume_lain){
                 let labelApheresis = '';
 
-                if(dt.IS_APHERESIS == '1'){
+                if(dt.is_apheresis == '1'){
                     labelApheresis = ' ml (apheresis)';
                 }
 
-                $('#volDarah').val(dt.VOLUME_LAIN + labelApheresis);
+                $('#volDarah').val(dt.volume_lain + labelApheresis);
 
-            }else if(dt.NAMA_VOLUME) {
-                $('#volDarah').val(dt.NAMA_VOLUME);
+            }else if(dt.nama_volume) {
+                $('#volDarah').val(dt.nama_volume);
             }
                  
-            $('#jenisKantong').val(dt.JENIS_KANTONG); 
-            $('#haemoglobin').val(dt.HB);
-            $('#namaPasien').val(dt.NAMA_PASIEN);
-            $('#rumahSakit').val(dt.NAMA_RS);
-            $('#rmPasien').val(dt.NORM);
-            $('#jenisDonor').val(dt.JENIS_DONOR);
-            $('#peruntukan').val(dt.IS_LUAR_RS);
-            if (dt.LOKASI_DONOR_DARAH){
-                $('#lokasiDonor').val(dt.LOKASI_DONOR_DARAH);
+            $('#jenisKantong').val(dt.jenis_kantong); 
+            $('#haemoglobin').val(dt.hb);
+            $('#namaPasien').val(dt.nama_pasien);
+            $('#rumahSakit').val(dt.nama_rs);
+            $('#rmPasien').val(dt.norm);
+            $('#jenisDonor').val(dt.jenis_donor);
+            $('#peruntukan').val(dt.is_luar_rs);
+            if (dt.lokasi_donor_darah){
+                $('#lokasiDonor').val(dt.lokasi_donor_darah);
             }else{
-                $('#lokasiDonor').val(dt.LOKASI_DONOR);
+                $('#lokasiDonor').val(dt.lokasi_donor);
             }
             
             if(blmSkrining){
@@ -1548,45 +1552,45 @@
             else{
                $('#cekal').val("LOLOS SKRINING");
             }
-            if(dt.CATATAN_PENDONOR){
-                $('#catatanPendonor').val(dt.CATATAN_PENDONOR);
+            if(dt.catatan_pendonor){
+                $('#catatanPendonor').val(dt.catatan_pendonor);
             }else{
                 $('#catatanPendonor').val("");
             }
-            if(dt.STATUS_WNI == '0'){
+            if(dt.status_wni == '0'){
                 $('#kewarganegraan').val('Warga Negara Indonesia');
-            }else if(dt.STATUS_WNI == '1'){
+            }else if(dt.status_wni == '1'){
                  $('#kewarganegraan').val('Warga Negara Asing');
             }else{
                  $('#kewarganegraan').val('');
             }
-            if(dt.DONASI_KE){
-                $('#donasiKe').val(dt.DONASI_KE);
+            if(dt.donasi_ke){
+                $('#donasiKe').val(dt.donasi_ke);
             }else{ 
                 $('#donasiKe').val("");
             }
-            $('#merkKantongDarah').val(dt.MERK_KANTONG); 
+            $('#merkKantongDarah').val(dt.merk_kantong); 
             $('#infoAntiKoagulan').empty();
-            if(dt.NAMA_ANTIKOAGULAN){
-                $('#infoAntiKoagulan').text(dt.NAMA_ANTIKOAGULAN); 
+            if(dt.nama_antikoagulan){
+                $('#infoAntiKoagulan').text(dt.nama_antikoagulan); 
             }
-            $('#noLotKantongDarah').val(dt.NO_LOT_KANTONG);
+            $('#noLotKantongDarah').val(dt.no_lot_kantong);
             $('#infoKadaluarsaLotKantong').empty();
-            if(dt.TGL_ED_KANTONG){
-                 $('#infoKadaluarsaLotKantong').text('ED:'+dt.TGL_ED_KANTONG); 
+            if(dt.tgl_ed_kantong){
+                 $('#infoKadaluarsaLotKantong').text('ED:'+dt.tgl_ed_kantong); 
             }
-            if(dt.BERAT_KANTONG_DRH_MERAH){
-                $('#beratKantongDarahMerah').val(dt.BERAT_KANTONG_DRH_MERAH);
+            if(dt.berat_kantong_drh_merah){
+                $('#beratKantongDarahMerah').val(dt.berat_kantong_drh_merah);
             }else{
                 $('#beratKantongDarahMerah').val('');
             }
-            if(dt.BERAT_KANTONG_TROMBOSIT){
-                $('#beratKantongTrombosit').val(dt.BERAT_KANTONG_TROMBOSIT);
+            if(dt.berat_kantong_trombosit){
+                $('#beratKantongTrombosit').val(dt.berat_kantong_trombosit);
             }else{
                 $('#beratKantongTrombosit').val('');
             }
-            if(dt.BERAT_KANTONG_PLASMA){
-                $('#beratKantongPlasma').val(dt.BERAT_KANTONG_PLASMA);
+            if(dt.berat_kantong_plasma){
+                $('#beratKantongPlasma').val(dt.berat_kantong_plasma);
             }else{
                 $('#beratKantongPlasma').val('');
             }
@@ -1597,14 +1601,14 @@
     function setkesSampleSkrining(data){
         if (data){
              dt = data[0];
-            $('#sumberSample').val(dt.KESIMPULAN);
+            $('#sumberSample').val(dt.kesimpulan);
         }
     }
     function setDataRiwayatSkriningAntibodi(data){
         if (data){
             dt = data[0];
-            $('#riwayatSkriningAntibodi').val(dt.RIWAYAT_SKRINING);          
-            colorFoSkriningAntibodi = coloring('skriningantibodi', dt.RIWAYAT_SKRINING);
+            $('#riwayatSkriningAntibodi').val(dt.riwayat_skrining);          
+            colorFoSkriningAntibodi = coloring('skriningantibodi', dt.riwayat_skrining);
             if (colorFoSkriningAntibodi){
                 $('#riwayatSkriningAntibodi').css("background-color", colorFoSkriningAntibodi);
             }
@@ -1613,17 +1617,23 @@
     function setDataKonfirmDarahAntibodi(data){
         if (data){
             dt = data[0];
-            $('#antiA').val(dt.ANTIA_TEXT);
-            $('#antiB').val(dt.ANTIB_TEXT);
-            $('#antiD').val(dt.ANTID_TEXT);
-            $('#rhctrl').val(dt.RHCTRL_TEXT);
-            $('#cella1').val(dt.CELLA1_TEXT);
-            $('#cellb').val(dt.CELLB_TEXT);
-            $('#s1').val(dt.S1_TEXT);
-            $('#s2').val(dt.S2_TEXT);
-            $('#goldarah').val(dt.KES_GOLDAR);
-            $('#darahrhesus').val(dt.KES_RHESUS);
-            colorForGoldar = coloring('goldar', dt.KES_GOLDAR);
+            $('#antiA').val(dt.antia_text);
+            $('#antiB').val(dt.antib_text);
+            $('#antiD').val(dt.antid_text);
+            $('#anticBesar').val(dt.anti_c_besar_text);
+            $('#anticKecil').val(dt.anti_c_kecil_text);
+            $('#antieBesar').val(dt.anti_e_besar_text);
+            $('#antieKecil').val(dt.anti_e_kecil_text);
+            $('#antiK').val(dt.anti_k_text);
+            $('#s3').val(dt.s3_text);
+            $('#rhctrl').val(dt.rhctrl_text);
+            $('#cella1').val(dt.cella1_text);
+            $('#cellb').val(dt.cellb_text);
+            $('#s1').val(dt.s1_text);
+            $('#s2').val(dt.s2_text);
+            $('#goldarah').val(dt.kes_goldar);
+            $('#darahrhesus').val(dt.kes_rhesus);
+            colorForGoldar = coloring('goldar', dt.kes_goldar);
             if (colorForGoldar){
                 $('#goldarah').css("background-color", colorForGoldar);
             }
@@ -1631,18 +1641,18 @@
     }
     function setDataKirimKomponenProductRelease(data, donor){
         let dtdonor = donor[0];
-           if(dtdonor.BERAT_KANTONG_DRH_MERAH){
-                $('#beratKantongDarahMerah').val(dtdonor.BERAT_KANTONG_DRH_MERAH);
+           if(dtdonor.berat_kantong_drh_merah){
+                $('#beratKantongDarahMerah').val(dtdonor.berat_kantong_drh_merah);
             }else{
                 $('#beratKantongDarahMerah').val('');
             }
-            if(dtdonor.BERAT_KANTONG_TROMBOSIT){
-                $('#beratKantongTrombosit').val(dtdonor.BERAT_KANTONG_TROMBOSIT);
+            if(dtdonor.berat_kantong_trombosit){
+                $('#beratKantongTrombosit').val(dtdonor.berat_kantong_trombosit);
             }else{
                 $('#beratKantongTrombosit').val('');
             }
-            if(dtdonor.BERAT_KANTONG_PLASMA){
-                $('#beratKantongPlasma').val(dtdonor.BERAT_KANTONG_PLASMA);
+            if(dtdonor.berat_kantong_plasma){
+                $('#beratKantongPlasma').val(dtdonor.berat_kantong_plasma);
             }else{
                 $('#beratKantongPlasma').val('');
             }
@@ -1652,47 +1662,47 @@
                 formBuilder();
                 i = index+1;
                 $('#field'+i+'').val(i);
-                $('#beratJenis'+i+'').val(value.BERAT_JENIS_DARAH);
-                $('#beratKantong'+i+'').val(value.BERAT_KANTONG);
-                $('#idTransaksi'+i+'').val(value.DTKLDU_ID);
-                $('#noBarcode'+i+'').val(value.DTKLDU_KODE_LABU);
-                $('#noKantong'+i+'').val(value.TPLD_KODE_FISIK);
-                $('#tglAftap'+i+'').val(value.TGL_PENERIMAAN);
-                if (value.TPLD_DURASI_AFTAP){
-                   $('#durasiAftap'+i+'').val(value.TPLD_DURASI_AFTAP+' mnt');
+                $('#beratJenis'+i+'').val(value.berat_jenis_darah);
+                $('#beratKantong'+i+'').val(value.berat_kantong);
+                $('#idTransaksi'+i+'').val(value.dtkldu_id);
+                $('#noBarcode'+i+'').val(value.dtkldu_kode_labu);
+                $('#noKantong'+i+'').val(value.tpld_kode_fisik);
+                $('#tglAftap'+i+'').val(value.tgl_penerimaan);
+                if (value.tpld_durasi_aftap){
+                   $('#durasiAftap'+i+'').val(value.tpld_durasi_aftap+' mnt');
                 } 
-                if(value.KODE_JENIS_DARAH == '2' || value.KODE_JENIS_DARAH == '3'){ //cek TC /FFP < 8 JAM
-                    let tglAftap = moment(value.TGL_PENERIMAAN, 'DD-MM-YYYY HH:mm');
-                    let tglOlah = moment(value.TGL_OLAH_DARAH, 'DD-MM-YYYY HH:mm');
+                if(value.kode_jenis_darah == '2' || value.kode_jenis_darah == '3'){ //cek TC /FFP < 8 JAM
+                    let tglAftap = moment(value.tgl_penerimaan, 'DD-MM-YYYY HH:mm');
+                    let tglOlah = moment(value.tgl_olah_darah, 'DD-MM-YYYY HH:mm');
                     let diffHours = Math.abs(tglOlah.diff(tglAftap, 'hours')); //
                     if (diffHours > 8){
                        $('#tglAftap'+i+'').css('border', '2px solid red');
                        $('#tglOlah'+i+'').css('border', '2px solid red');
                        warningWaktuOlahTCFFP = true;    
-                       warningWaktuOlahTCFFPData.push(value.DTKLDU_KODE_LABU);
+                       warningWaktuOlahTCFFPData.push(value.dtkldu_kode_labu);
                     }else{
                         $('#tglAftap'+i+'').css('border', '');
                         $('#tglOlah'+i+'').css('border', '');
                     }
                 } 
                      
-                $('#tglOlah'+i+'').val(value.TGL_OLAH_DARAH);
-                $('#tglRelease'+i+'').val(value.TGL_RELEASE);
-                $('#kompDarah'+i+'').val(value.RJDRH_NAMA);
-                $('#vol'+i+'').val(value.DTKLDU_VOLUME_VERIF);                
-                if(value.JENIS_KOMP_BERAT_KANTONG){
-                    $('#jenisKompberatKantong'+i+'').val(value.JENIS_KOMP_BERAT_KANTONG);
-                    let beratJenis = parseFloat(value.BERAT_JENIS_DARAH);
-                    let beratKantong = parseFloat( value.BERAT_KANTONG);
-                    let jenisKompberatKantong = value.JENIS_KOMP_BERAT_KANTONG;
+                $('#tglOlah'+i+'').val(value.tgl_olah_darah);
+                $('#tglRelease'+i+'').val(value.tgl_release);
+                $('#kompDarah'+i+'').val(value.rjdrh_nama);
+                $('#vol'+i+'').val(value.dtkldu_volume_verif);                
+                if(value.jenis_komp_berat_kantong){
+                    $('#jenisKompberatKantong'+i+'').val(value.jenis_komp_berat_kantong);
+                    let beratJenis = parseFloat(value.berat_jenis_darah);
+                    let beratKantong = parseFloat( value.berat_kantong);
+                    let jenisKompberatKantong = value.jenis_komp_berat_kantong;
                     let defaultBeratKantong  = null;
                     if(defaultBeratKantong == null){
                         if(jenisKompberatKantong == '1'){
-                            defaultBeratKantong = dtdonor.BERAT_KANTONG_DRH_MERAH;
+                            defaultBeratKantong = dtdonor.berat_kantong_drh_merah;
                         }else if(jenisKompberatKantong == '2'){
-                            defaultBeratKantong = dtdonor.BERAT_KANTONG_TROMBOSIT;
+                            defaultBeratKantong = dtdonor.berat_kantong_trombosit;
                         }else if(jenisKompberatKantong == '3'){
-                            defaultBeratKantong = dtdonor.BERAT_KANTONG_PLASMA;
+                            defaultBeratKantong = dtdonor.berat_kantong_plasma;
                         }
                         // cek apakah ada pergantian kantong spesifik
                         if(beratKantong){
@@ -1701,41 +1711,41 @@
                     }
                     // check jika ada default value
                     if(defaultBeratKantong){
-                        if(value.DTKLDU_VOLUME_VERIF){                            
+                        if(value.dtkldu_volume_verif){                            
                             converterBeratTotal(i, parseInt(defaultBeratKantong), beratJenis);   
                         }
                     }
                 }
-                (value.DTKLDU_IS_PERIKSA_FISIK === "1") ? $('#periksaFisik'+i+'').prop('checked',true) : $('#periksaFisik'+i+'').prop('checked',false);
-                $('#ket'+i+'').val(value.DTKLDU_KET_RELEASE);
-                if (value.REF_ALASAN_RALS_KODE_RELEASE){
-                    $('#slctket'+i+'').val(value.REF_ALASAN_RALS_KODE_RELEASE).trigger('change');
+                (value.dtkldu_is_periksa_fisik === "1") ? $('#periksaFisik'+i+'').prop('checked',true) : $('#periksaFisik'+i+'').prop('checked',false);
+                $('#ket'+i+'').val(value.dtkldu_ket_release);
+                if (value.ref_alasan_rals_kode_release){
+                    $('#slctket'+i+'').val(value.ref_alasan_rals_kode_release).trigger('change');
                 }
-                if (value.DTKLDU_JENIS_RELEASE){
-                    $('#slctstatus'+i+'').val(value.DTKLDU_JENIS_RELEASE).trigger('change');
-                    $('#status'+i+'').val(value.DTKLDU_JENIS_RELEASE);
-                    setDisableCetak(value.DTKLDU_JENIS_RELEASE,i);
+                if (value.dtkldu_jenis_release){
+                    $('#slctstatus'+i+'').val(value.dtkldu_jenis_release).trigger('change');
+                    $('#status'+i+'').val(value.dtkldu_jenis_release);
+                    setDisableCetak(value.dtkldu_jenis_release,i);
                 }
                 if (i==1){
 
-                    $('#petugasRelease').val(value.DTKLDU_USER_RELEASE).trigger('change');
-                    $('#petugasPengecek').val(value.DTKLDU_USER_CEK).trigger('change');
-                    $('#petugasMutu').val(value.DTKLDU_USER_MUTU).trigger('change');
-                    if(value.DTKLDU_USER_DOKTER){
-                        $('#DokterPJ').val(value.DTKLDU_USER_DOKTER).trigger('change');
+                    $('#petugasRelease').val(value.dtkldu_user_release).trigger('change');
+                    $('#petugasPengecek').val(value.dtkldu_user_cek).trigger('change');
+                    $('#petugasMutu').val(value.dtkldu_user_mutu).trigger('change');
+                    if(value.dtkldu_user_dokter){
+                        $('#DokterPJ').val(value.dtkldu_user_dokter).trigger('change');
                     }else{
                         $('#DokterPJ').val('').trigger('change');
                     }
                    
-                    $('#verif').val(value.DTKLDU_ISVERIF).trigger('change');
-                    isVerif(value.DTKLDU_ISVERIF, false);
+                    $('#verif').val(value.dtkldu_isverif).trigger('change');
+                    isVerif(value.dtkldu_isverif, false);
                 }
-                if(value.KODE_JENIS_DARAH === '3' || value.KODE_JENIS_DARAH ==='G'){
+                if(value.kode_jenis_darah === '3' || value.kode_jenis_darah ==='G'){
                     $('#forFractionation'+i+'').prop("disabled", false);
                 }else{
                     $('#forFractionation'+i+'').prop("disabled", true);
                 }
-                (value.IS_FOR_FRACTIONATION === "1") ? $('#forFractionation'+i+'').prop('checked',true) : $('#forFractionation'+i+'').prop('checked',false);
+                (value.is_for_fractionation === "1") ? $('#forFractionation'+i+'').prop('checked',true) : $('#forFractionation'+i+'').prop('checked',false);
 
             });
         }else{

@@ -430,12 +430,12 @@ foreach ($refSkrinning as $value) {
 </div>
 <div class="row-fluid well">
     <form id="formSkrinning" method="POST">
-        <div class="span3">
+        <div class="span4">
             <legend><h4>DATA PENDONOR</h4></legend>
-            <table>
+            <table style="width: 100%;">
                 <tr>
-                    <td>No. Barcode</td>
-                    <td>
+                    <td style="width: 30%;">No. Barcode</td>
+                    <td style="width: 70%;">
                         <input type="text" id="inputNoKantong" name="inputNoKantong" class="input-large" readonly=""/>&nbsp;
                         <input type="hidden" id="inputTglMedCheck" name="inputTglMedCheck" class="input-large" readonly=""/>
                         <input type="hidden" name="hiddenNoKartuPendonor" id="hiddenNoKartuPendonor" />
@@ -487,7 +487,7 @@ foreach ($refSkrinning as $value) {
                  
             </table>
         </div>
-        <div class="span9">
+        <div class="span8">
             <legend><h4>HASIL SKRINING</h4></legend>
            
             <table id="tableHasilSkrinning">
@@ -525,11 +525,15 @@ foreach ($refSkrinning as $value) {
                         <td  colspan="4">
                             <select id="slctAlatUPTD" name="slctAlatUPTD" readonly disabled>
                                 <?php
+
+                                if( $dropdown_alat_uptd != false):
                                 foreach ($dropdown_alat_uptd->result() as $row) {
                                      echo '<option value="'.$row->kode.'">'.$row->nama;
                                     
                                     echo '</option>';
                                 }
+                                endif;
+
                                 ?>
                             </select>
                             <input type="hidden" id="alatUPTD" name="alatUPTD" class="input-mini" />
@@ -610,22 +614,7 @@ foreach ($refSkrinning as $value) {
                             ?>
                         </select>
                     </td>
-                    <!-- <td>Dicek Oleh</td>
-                    <td>
-                         <select  id="selectDiCekOleh" name="selectDiCekOleh"  disabled="">
-                            <option></option>
-                           <?php
-                            foreach ($namapegawai->result() as $row) {
-                                echo '<option value="'.$row->KODE.'">'.$row->MPG_GELAR_DEPAN;
-                                if ($row->MPG_GELAR_DEPAN != NULL) {
-                                    echo ' ';
-                                }
-                                echo $row->MPG_NAMA.' '.$row->MPG_GELAR_BELAKANG.' - '.$row->MPG_NIP.'</option>';
-                            }
-                            ?>
-                            
-                        </select> 
-                    </td> -->
+                    
                 </tr>
             </table>
         </div>
@@ -742,7 +731,7 @@ foreach ($refSkrinning as $value) {
     var defaultDiperiksaOleh = '<?php echo $this->session->userdata('defaultDiperiksaOleh'); ?>';
     var defaultDicekOleh = '<?php echo $this->session->userdata('defaultDicekOleh'); ?>'; 
     let defaultOptAlat = '<?php
-        if($dropdown_alat_uptd->num_rows() > 0) {
+        if($dropdown_alat_uptd != false && $dropdown_alat_uptd->num_rows() > 0) {
 
             foreach ($dropdown_alat_uptd->result() as $row) {
                 echo '<option value="'.$row->kode.'">'.$row->nama;

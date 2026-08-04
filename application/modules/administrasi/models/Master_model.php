@@ -486,7 +486,7 @@ class Master_model extends MY_Model {
                     concat(
                         string_agg(
                             case 
-                                when ta.mst_group_mg_id is not null then substring(mp.mp_nama from 1 for 1)
+                                when ta.mst_group_mg_id is not null then upper(substring(mp.mp_nama from 1 for 1))
                                 else null
                             end,
                             '|'
@@ -513,7 +513,7 @@ class Master_model extends MY_Model {
                     mm.mm_label as label,
                     concat(
                         string_agg(
-                            substring(mp.mp_nama from 1 for 1),
+                            upper(substring(mp.mp_nama from 1 for 1)),
                             '|'
                             order by mm.mm_modulid, mm.mm_label
                         ),
@@ -537,85 +537,126 @@ class Master_model extends MY_Model {
 
     //break, omrr
     public function update_privileges_group($data=array()){
-        $res = $new_insert = array();
+        $res = array();
+        $new_insert = array();
 
-
-
-        if (!empty($data['groupid']) && !empty($data['appid'])) {
-
-            $this->db->select('count(*) as exist');
-            $this->db->where('mst_group_mg_id', $data['groupid']);
-            $this->db->where('mst_application_ma_id', $data['appid']);
-            $tp_exist = $this->db->get('trans_privileges')->row();
-            
-
-            try {
-                $this->db->trans_begin();
-                if ($tp_exist->exist == 0) {
-                    //insert groupid dan appid ke table trans_privileges jika belum ada
-                    $data_tp = array('mst_group_mg_id'=>$data['groupid'],'mst_application_ma_id'=>$data['appid']);
-                    $this->db->insert('trans_privileges', $data_tp);
-                }
-
-
-
-                //insert groupid dan id mst_privileges ke trans_action (mencari id mst_privileges dengan modul id dan kode v-a-e-d-p-o-n)
-                foreach ($data['privilege'] as $pkey => $pval) {
-                    $val = explode('_', $pval);
-
-                    if (!empty($val)) {
-
-                        $this->db->select('mp_id');
-                        $this->db->where('mst_modul_mm_id', $val[0]);
-                        $this->db->where('substr(mp_nama,1,1)', $val[1]);
-                        $id_mp = $this->db->get('mst_privileges')->row();
-
-                        if (!empty($id_mp->mp_id)) {
-                            $new_insert[] = array('mst_group_mg_id'=>$data['groupid'], 'mst_privileges_mp_id'=>$id_mp->mp_id);
-                        } else {
-                            $res['status'] = 0;
-                            $res['message'] = 'master privileges belum lengkap, hubungi administrator untuk melengkapi terlebih dahulu';
-                            break;
-                        }
-                    }
-                }
-
-
-                $sql = "delete from trans_action
-                        where mst_group_mg_id = ".$data['groupid']."
-                        and mst_privileges_mp_id in 
-                        (
-                            select trans_action.mst_privileges_mp_id from trans_action
-                            join mst_privileges on mst_privileges.mp_id = trans_action.mst_privileges_mp_id
-                            join mst_modul on mst_modul.mm_modulid = mst_privileges.mst_modul_mm_id and mst_modul.mm_ma_id = ".$data['appid']."
-                            where
-                            trans_action.mst_group_mg_id = ".$data['groupid']."
-                        )";
-                
-                $delete = $this->db->query($sql);
-
-                if (!empty($new_insert)) {
-                    $this->db->insert_batch('trans_action', $new_insert); 
-                }
-
-                if ($this->db->trans_status() === true) {
-                    $this->db->trans_commit();
-                    $res['status'] = 1;
-                    $res['message'] = 'data privileges berhasil diupdate';
-                } else {
-                    $this->db->trans_rollback();
-                    $res['status'] = 0;
-                    $res['message'] = 'proses update gagal, data dirollback oleh sistem';                    
-                }
-            } catch (exception $e) {
-                $res['status'] = 0;
-                $res['message'] = 'gagal menyimpan data privileges';
-                return 0;
-            }
-        } else {
-            $res['status'] = 0;
-            $res['message'] = 'data privileges tidak dikenali';
+        if (empty($data['groupid']) || empty($data['appid'])) {
+            return array(
+                'status' => 0,
+                'message' => 'data privileges tidak dikenali'
+            );
         }
+
+        $groupId = (int) $data['groupid'];
+        $appId = (int) $data['appid'];
+        if ($groupId <= 0 || $appId <= 0) {
+            return array(
+                'status' => 0,
+                'message' => 'group id atau aplikasi tidak valid'
+            );
+        }
+
+        $privileges = !empty($data['privilege']) && is_array($data['privilege'])
+            ? $data['privilege']
+            : array();
+
+        $this->db->trans_begin();
+
+        $this->db->select('count(*) as exist');
+        $this->db->where('mst_group_mg_id', $groupId);
+        $this->db->where('mst_application_ma_id', $appId);
+        $tp_exist = $this->db->get('trans_privileges')->row();
+
+        if (empty($tp_exist) || (int) $tp_exist->exist === 0) {
+            $this->db->insert('trans_privileges', array(
+                'mst_group_mg_id' => $groupId,
+                'mst_application_ma_id' => $appId
+            ));
+        }
+
+        // Validasi seluruh master privilege sebelum data lama dihapus.
+        foreach ($privileges as $pval) {
+            $val = explode('_', $pval, 2);
+            if (count($val) !== 2 || !ctype_digit((string) $val[0])) {
+                $this->db->trans_rollback();
+                return array(
+                    'status' => 0,
+                    'message' => 'format privilege tidak valid'
+                );
+            }
+
+            $this->db->select('mp_id');
+            $this->db->where('mst_modul_mm_id', (int) $val[0]);
+            $this->db->where(
+                "upper(substr(trim(mp_nama), 1, 1)) = " . $this->db->escape(strtoupper($val[1])),
+                NULL,
+                FALSE
+            );
+            $id_mp = $this->db->get('mst_privileges')->row();
+
+            if (empty($id_mp) || empty($id_mp->mp_id)) {
+                $this->db->trans_rollback();
+                return array(
+                    'status' => 0,
+                    'message' => 'master privileges belum lengkap, hubungi administrator untuk melengkapi terlebih dahulu'
+                );
+            }
+
+            $new_insert[$id_mp->mp_id] = array(
+                'mst_group_mg_id' => $groupId,
+                'mst_privileges_mp_id' => $id_mp->mp_id
+            );
+        }
+
+        $deleteSql = "
+            delete from trans_action
+            where mst_group_mg_id = ?
+              and mst_privileges_mp_id in (
+                    select mp.mp_id
+                    from mst_privileges mp
+                    inner join mst_modul mm on mm.mm_modulid = mp.mst_modul_mm_id
+                    where mm.mm_ma_id = ?
+              )
+        ";
+        $this->db->query($deleteSql, array($groupId, $appId));
+
+        $new_insert = array_values($new_insert);
+        if (!empty($new_insert)) {
+            $this->db->insert_batch('trans_action', $new_insert);
+        }
+
+        // Verifikasi berdasarkan pasangan modul + aksi. Pemeriksaan jumlah saja
+        // dapat lolos ketika jumlah sama tetapi privilege yang tersimpan berbeda.
+        $this->db->select("distinct (mm.mm_modulid::text || '_' || upper(substr(trim(mp.mp_nama), 1, 1))) as privilege_key", FALSE);
+        $this->db->from('trans_action ta');
+        $this->db->join('mst_privileges mp', 'mp.mp_id = ta.mst_privileges_mp_id', 'inner');
+        $this->db->join('mst_modul mm', 'mm.mm_modulid = mp.mst_modul_mm_id', 'inner');
+        $this->db->where('ta.mst_group_mg_id', $groupId);
+        $this->db->where('mm.mm_ma_id', $appId);
+        $savedRows = $this->db->get()->result_array();
+        $savedPrivileges = array();
+        foreach ($savedRows as $savedRow) {
+            $savedPrivileges[] = strtoupper($savedRow['privilege_key']);
+        }
+
+        $expectedPrivileges = array_values(array_unique(array_map('strtoupper', $privileges)));
+        sort($savedPrivileges);
+        sort($expectedPrivileges);
+        $savedCount = count($savedPrivileges);
+
+        if ($this->db->trans_status() === TRUE && $savedPrivileges === $expectedPrivileges) {
+            $this->db->trans_commit();
+            $res['status'] = 1;
+            $res['message'] = 'data privileges berhasil diupdate (' . $savedCount . ' hak akses tersimpan)';
+            $res['groupid'] = $groupId;
+            $res['appid'] = $appId;
+            $res['saved_count'] = $savedCount;
+        } else {
+            $this->db->trans_rollback();
+            $res['status'] = 0;
+            $res['message'] = 'hasil penyimpanan privileges tidak sesuai, data dirollback oleh sistem';
+        }
+
         return $res;
     }
 

@@ -38,6 +38,18 @@ class Trans_simpan_labu extends MY_Controller {
 		$post = $this->input->post('frmSimpanLabu');
 
 		if (!empty($post['barcodeKantongDarah'])) {
+
+			$cekLokasiLabu = $this->trans_simpan_labu_model->dbCekLokasiLabuDarah($post['barcodeKantongDarah']);
+			if ($cekLokasiLabu->num_rows() > 0) {
+				$row = $cekLokasiLabu->row();
+				if ($row->ref_lok_proses_uptd_rlpu_kode != '12') {
+					$response['status'] = FALSE;
+					$response['msg'] = 'Labu darah belum ditransaksikan di produk release. Data labu darah tidak dapat disimpan.';
+					echo json_encode($response);
+					return;
+				}
+			}
+
 			try {
 				$barcodeKantongDarah = $post['barcodeKantongDarah'];
 

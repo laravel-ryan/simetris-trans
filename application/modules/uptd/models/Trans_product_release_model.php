@@ -143,7 +143,9 @@ class Trans_product_release_model extends MY_Model {
 			        mkld.mkld_berat_komp_plasma AS berat_kantong_plasma
 
 			    FROM trans_penerimaan_labu_darah tpld
-			    LEFT JOIN det_mst_kantong_labu_darah dmkld ON dmkld.dmkld_kode = tpld.det_mst_kant_labu_drh_dmkld_kd
+				LEFT JOIN trans_penerimaan_labu_darah tpld_utama ON tpld_utama.tpld_kode_labu = tpld.tpld_kode_labu_asal
+			    -- LEFT JOIN det_mst_kantong_labu_darah dmkld ON dmkld.dmkld_kode = tpld.det_mst_kant_labu_drh_dmkld_kd
+				LEFT JOIN det_mst_kantong_labu_darah dmkld ON dmkld.dmkld_kode = coalesce(tpld_utama.det_mst_kant_labu_drh_dmkld_kd,tpld.det_mst_kant_labu_drh_dmkld_kd)
 			    LEFT JOIN mst_kantong_labu_darah mkld ON mkld.mkld_kode = dmkld.mst_kant_labu_darah_mkld_kd
 			    LEFT JOIN ref_antikogulan_labu_darah rald ON rald.rald_kode = mkld.ref_antikog_labu_darah_rald_kd
 			    LEFT JOIN trans_penerimaan_darah_luar_rs tpdlrs ON tpdlrs.tpdlrs_id = tpld.tr_pnrm_drh_lrs_tpdlrs_id
@@ -172,7 +174,6 @@ class Trans_product_release_model extends MY_Model {
 			        $where
 			    ORDER BY tpld.tpld_id DESC
 			");
-
 
 		if ($query->num_rows() > 0) {
 			return $query->result_array();
@@ -461,7 +462,7 @@ class Trans_product_release_model extends MY_Model {
 		                    WHEN tpld3.tpld_tgl_aftaf_drh_luar_rs IS NOT NULL THEN
 		                        to_char(tpld3.tpld_tgl_aftaf_drh_luar_rs, 'DD-MM-YYYY HH24:MI')
 		                    WHEN tpld3.tpld_tgl_aftaf_drh_luar_rs IS NULL THEN
-		                        to_char(tpld.tpld_tgl_penerimaan, 'DD-MM-YYYY HH24:MI')
+		                        to_char(tpld3.tpld_tgl_penerimaan, 'DD-MM-YYYY HH24:MI')
 		                    ELSE ''
 		                END
 		            WHEN tpld.tpld_tgl_aftaf_drh_luar_rs IS NOT NULL THEN

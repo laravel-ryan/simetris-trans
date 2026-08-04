@@ -613,10 +613,10 @@ class MY_Model extends CI_Model {
 	public function getKodePrinterByKodeCetakDok($ipKomputerUser,$kodeCetak,$withIpPrinter = false,$jenis_kelamin = null,$usia = null) {
 		$this->db->from('set_printer_komp');
 		$this->db->join('ref_cetak_dok', 'set_printer_komp.ref_cetak_dok_rcdok_kode=ref_cetak_dok.rcdok_kode','inner');
-		$this->db->join('ref_printer', 'set_printer_komp.ref_printer_rprint_kode=ref_printer.rprint_kode and ref_printer.rprint_isaktif = 1','inner');
+		$this->db->join('ref_printer', "set_printer_komp.ref_printer_rprint_kode=ref_printer.rprint_kode and ref_printer.rprint_isaktif = '1'",'inner');
 		$this->db->where('sprinta_ipuser', $ipKomputerUser, TRUE);//PHP7 Nanank 29/04/2020- Tambah parameter escape = TRUE
 		$this->db->where('ref_cetak_dok_rcdok_kode', $kodeCetak, TRUE);//PHP7 Nanank 29/04/2020- Tambah parameter escape = TRUE
-                $this->db->where('sprinta_isaktif', '1');
+         $this->db->where("sprinta_isaktif", '1' );
 		if ($jenis_kelamin && in_array($jenis_kelamin,array('L','P','A'))) {
 			$this->db->where('sprinta_gender', $jenis_kelamin);
 		}

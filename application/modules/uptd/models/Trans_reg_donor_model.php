@@ -360,7 +360,7 @@ class Trans_reg_donor_model extends MY_Model {
                                 and sub_tmcp.tmcp_status_diterima_labu = \'1\'
                                 and sub_tmcp.mst_pend_drh_mpd_no_kartu = tmcp.mst_pend_drh_mpd_no_kartu
                                 --and sub_tmcp.mst_pend_drh_mpd_no_kartu = COALESCE(\'' . $no_kartu_donor . '\', (select mst_pend_drh_mpd_no_kartu from trans_med_check_pendonor where tmcp_id = \'' . $tr_id_periksa_darah . '\'))
-                        )
+                        ) sub_donasi
                 ) "jml_donor_darah_sebelumnya"
                 ,tpld.ref_jenis_darah_rjdrh_kode "jenis_darah_kode"
                 ,coalesce(tpld.tpld_is_batal::text, \'0\') "is_batal_penerimaan"
@@ -890,7 +890,7 @@ class Trans_reg_donor_model extends MY_Model {
 
 		$user_id = $this->session->userdata('userid');
 
-		$tmcp_id = $this->ora_get_sequence('sc_trans_med_check_pendonor');
+		$tmcp_id = $this->pg_get_sequence('sc_trans_med_check_pendonor');
 		$tgl_daftar = $arr_data_donor['tglDaftar'];
         $id_register_online = $arr_data_donor['idRegisterOnline'];
         $lokasi_agenda_uptd = $arr_data_donor['lokasiAgendaUptd'];
@@ -1097,7 +1097,7 @@ class Trans_reg_donor_model extends MY_Model {
 		return $query;
 	}
 
-	function dbGetDonorByIdToday($no_kartu) {
+	function db_get_donor_by_id_today($no_kartu) {
 		$query = $this->db->query("
 			select * 
 			from trans_med_check_pendonor tmcp

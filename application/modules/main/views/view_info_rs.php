@@ -27,7 +27,7 @@ p.titlepameran { font: bold 300%/100% Helvetica; line-height: 2.5; text-shadow: 
 	</div>
 </div>
 
-<?php if (ENVIRONMENT != 'demo') : ?>
+<?php if (ENVIRONMENT != 'demo' && $right_flyer) : ?>
 <div class="row-fluid">
 	<div class="span4">
 	<?php //if (!empty($news_id)) : ?>

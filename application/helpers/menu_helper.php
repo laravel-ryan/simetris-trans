@@ -4,6 +4,16 @@ if (!function_exists('get_horizontal_menu_session')) {
 
     function get_horizontal_menu_session($showheader = '', $applicationid = '', $group_id = '', $group_list = array(), $params = array()) {
         $ci = & get_instance();
+
+        // Buang cache lama satu kali ketika struktur/filter menu berubah.
+        $menu_cache_version = 'privilege-menu-v2';
+        if ($ci->session->userdata('menu_cache_version') !== $menu_cache_version) {
+            $ci->session->unset_userdata('a_list');
+            $ci->session->unset_userdata('ul_first');
+            $ci->session->unset_userdata('modulappmenu');
+            $ci->session->unset_userdata('string_menu_html');
+            $ci->session->set_userdata('menu_cache_version', $menu_cache_version);
+        }
         
         if($ci->session->userdata('string_menu_html')){
             $ci->session->unset_userdata('string_menu_html');
@@ -108,17 +118,21 @@ if (!function_exists('get_horizontal_menu_session')) {
 
                     union all
 
-                    -- recursive (cabang anak-anak)
+                    -- recursive ke atas: tambahkan parent dari modul yang
+                    -- memang memiliki privilege V. Jangan mengambil seluruh
+                    -- anak hanya karena parent-nya memiliki privilege.
                     select 
-                        c.mm_modulid as id,
-                        c.mm_parent as parent,
-                        c.mm_nama as val,
-                        c.mm_action as action,
-                        c.mm_ma_id,
-                        c.mm_urutan
-                    from mst_modul c
-                    inner join modul_hierarchy p on p.id = c.mm_parent
-                    where c.mm_isaktif = '1'
+                        parent_module.mm_modulid as id,
+                        parent_module.mm_parent as parent,
+                        parent_module.mm_nama as val,
+                        parent_module.mm_action as action,
+                        parent_module.mm_ma_id,
+                        parent_module.mm_urutan
+                    from mst_modul parent_module
+                    inner join modul_hierarchy child_module
+                        on child_module.parent = parent_module.mm_modulid
+                    where parent_module.mm_isaktif = '1'
+                      and parent_module.mm_modulid <> 1000
                 )
                 select distinct
                     id,
@@ -130,7 +144,7 @@ if (!function_exists('get_horizontal_menu_session')) {
                 from modul_hierarchy
                 order by mm_urutan asc;
                 ";
-
+                // echo '<pre>';var_dump($qry);echo '</pre>';die();
                 $res = $ci->db->query($qry)->result_array();
             $a_list = array_merge($a_list,$res);
 

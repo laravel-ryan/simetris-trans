@@ -25,6 +25,8 @@ class Info_rs extends MY_Controller {
             $news_data['data']=implode(" - ", $array_news);
         }
         $data['news_data'] = json_encode($news_data);
+
+        $data['right_flyer'] = FALSE;
         $this->render('main/view_info_rs', $data, $this->menu);
     }
 

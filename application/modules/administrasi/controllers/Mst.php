@@ -426,12 +426,29 @@ class Mst extends MY_Controller {
     }
 
     public function load_form_privileges() {
-        if (!empty($_POST['appid'])) {
-            $id_group = !empty($_POST['id_group']) ? $_POST['id_group'] : '';
+        $appId = $this->input->post('appid');
+        $idGroup = $this->input->post('idGroup');
+
+        // Kompatibilitas untuk pemanggil lama. View mst_group menggunakan
+        // idGroup; sebelumnya controller hanya membaca id_group sehingga
+        // hak akses seluruh master selalu ditampilkan saat tree dimuat ulang.
+        if ($idGroup === NULL || $idGroup === FALSE || $idGroup === '') {
+            $idGroup = $this->input->post('id_group');
+        }
+
+        if (!empty($appId) && ctype_digit((string) $appId)) {
+            if ($idGroup !== NULL && $idGroup !== FALSE && $idGroup !== '' && !ctype_digit((string) $idGroup)) {
+                $res['status'] = 0;
+                $res['message'] = 'group id tidak valid';
+                echo json_encode($res);
+                return;
+            }
+
             $res['status'] = 1;
-            $res['list_module'] = $this->master_model->get_all_module($_POST['appid'],$id_group);
+            $res['list_module'] = $this->master_model->get_all_module($appId, $idGroup);
         } else {
             $res['status'] = 0;
+            $res['message'] = 'aplikasi tidak valid';
         }
         echo json_encode($res);
     }
@@ -454,28 +471,49 @@ class Mst extends MY_Controller {
 
     public function save_privileges() {
         $input = $this->input->post();
-        if (!empty($input['idGroup'])) {
+        $groupIdValid = isset($input['idGroup'])
+            && ctype_digit((string) $input['idGroup'])
+            && (int) $input['idGroup'] > 0;
+        $appIdValid = isset($input['appid'])
+            && ctype_digit((string) $input['appid'])
+            && (int) $input['appid'] > 0;
+
+        if ($groupIdValid && $appIdValid) {
             $privileges = array_keys($input, "on");
-            if (!empty($privileges)) {
-                $priv = array();
-                foreach ($privileges as $key => $value) {
-                    if (strpos($value, '_') !== false) {
-                        $priv[] = $value;
-                    }
+            $priv = array();
+            foreach ($privileges as $key => $value) {
+                if (preg_match('/^[0-9]+_[VAEDPON]$/i', $value)) {
+                    $priv[] = strtoupper($value);
                 }
-                //insert groupid dan appid ke table trans_privileges
-                //insert groupid dan id mst_privileges ke trans_action (mencari id mst_privileges dengan modul id dan kode v-a-e-d-p-o-n)
-                $data['privilege'] = $priv;
-                $data['appid'] = $input['appid'];
-                $data['groupid'] = $input['idGroup'];
-                $res = $this->master_model->update_privileges_group($data);
-            } else {
-                $res['status'] = 0;
-                $res['message'] = 'hak akses belum dipilih';
+            }
+
+            // Array kosong berarti seluruh hak akses pada aplikasi ini dihapus.
+            $data['privilege'] = $priv;
+            $data['appid'] = $input['appid'];
+            $data['groupid'] = $input['idGroup'];
+            $res = $this->master_model->update_privileges_group($data);
+
+            if ((int) $res['status'] === 1) {
+                // Menu dan privilege disimpan di session. Kosongkan cache agar
+                // request berikutnya membangun ulang dari trans_action terbaru.
+                $this->session->unset_userdata('a_list');
+                $this->session->unset_userdata('ul_first');
+                $this->session->unset_userdata('modulappmenu');
+                $this->session->unset_userdata('string_menu_html');
+                $this->session->unset_userdata('privileges');
+            }
+
+            $res['received_count'] = count($priv);
+            $res['client_revision'] = isset($input['client_revision'])
+                ? $input['client_revision']
+                : 'legacy-or-cached-client';
+            if ((int) $res['status'] === 1) {
+                $res['message'] .= ' | request diterima: ' . count($priv)
+                    . ' (' . $res['client_revision'] . ')';
             }
         } else {
             $res['status'] = 0;
-            $res['message'] = 'group id kosong';
+            $res['message'] = 'group id atau aplikasi tidak valid';
         }
 
         echo json_encode($res);

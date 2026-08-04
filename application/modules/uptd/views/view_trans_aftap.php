@@ -1228,6 +1228,8 @@
                         }
 
                     } else {
+                        let options = '<option value="">...</option>';
+                        $('#kodeDetailKantong').html(options);
                         $('.bootbox div.modal-body').before('<div class="modal-header btn-warning manual-header blinkHeader"><h4 class=""></h4></div>');
                         bootbox.alert(response.msg);
                     }

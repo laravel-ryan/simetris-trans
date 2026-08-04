@@ -67,14 +67,185 @@ class Trans_distribusi_model extends MY_Model {
 		$kodeJenisPelayanan = $post['inputCariPelayanan'];
 		if (!empty($post['inputCariTglRegAwal']) || !empty($post['inputCariTglRegAkhir'])) {
 			if (empty($post['inputCariTglRegAwal'])) {
-				$where[] = " TKP.TKPAS_TGL_REG = TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 00:00','DD-MM-YYYY HH24:MI')";
+				$where[] = " tkp.tkpas_tgl_reg = TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 00:00','DD-MM-YYYY HH24:MI')";
 			} else if (empty($post['inputCariTglRegAkhir'])) {
-				$where[] = " TKP.TKPAS_TGL_REG = TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI')";
+				$where[] = " tkp.tkpas_tgl_reg = TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI')";
 			} else {
-				$where[] = " TKP.TKPAS_TGL_REG BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
+				$where[] = " tkp.tkpas_tgl_reg BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
 			}
 
-			$clause_sub[] = " TKP.TKPAS_TGL_REG BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
+			$clause_sub[] = " tkp.tkpas_tgl_reg BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
+		}
+		if (!empty($post['inputCariNoRm'])) {
+			$where[] = " tld.tlabudrh_nomr = '" . formatRealNumber($post['inputCariNoRm']) . "'";
+			$clause_sub[] = " tld.tlabudrh_nomr = '" . formatRealNumber($post['inputCariNoRm']) . "'";
+		}
+		if (!empty($post['inputCariNoReg'])) {
+			$where[] = " tld.tlabudrh_noreg = '" . formatRealNumber($post['inputCariNoReg']) . "'";
+			$clause_sub[] = " tld.tlabudrh_noreg = '" . formatRealNumber($post['inputCariNoReg']) . "'";
+		}
+		if (!empty($post['inputCariNama'])) {
+			$where[] = " lower(mp.mpas_nama) = '" . str_replace("'", "", strtolower($post['inputCariNama'])) . "'";
+			$clause_sub[] = " lower(mpas.mpas_nama) = '" . str_replace("'", "", strtolower($post['inputCariNama'])) . "'";
+		}
+		if (!empty($post['inputCariPelayanan'])) {
+			$where[] = " tkp.ref_jenis_pelayanan_rjply_kode = '" . $post['inputCariPelayanan'] . "'";
+			$clause_sub[] = " tkp.ref_jenis_pelayanan_rjply_kode = '" . $post['inputCariPelayanan'] . "'";
+		}
+		if (!empty($post['inputCariInstalasi'])) {
+			$where[] = " muip.mins_kode = '" . $post['inputCariInstalasi'] . "'";
+		}
+		if (!empty($post['inputCariPoli'])) {
+			$where[] = " tkp.mst_unit_instalasi_mins_kode = '" . $post['inputCariPoli'] . "'";
+			$clause_sub[] = " tkp.mst_unit_instalasi_mins_kode = '" . $post['inputCariPoli'] . "'";
+		}
+		if (!empty($post['inputCariKamar'])) {
+			$where[] = " mk.mkrwt_kode = '" . $post['inputCariKamar'] . "'";
+			$clause_sub[] = " mk.mkrwt_kode = '" . $post['inputCariKamar'] . "'";
+		}
+
+		if (!empty($post['inputNoWo'])) {
+			$where[] = " tld.tlabudrh_no_wo = '" . intval($post['inputNoWo']) . "'";
+		}
+
+		if (!empty($post['inputNoBarcode'])) {
+			$clause_sub[] = " dtuc.dtucru_kode_labu = '" . intval($post['inputNoBarcode']) . "'";
+		}
+
+		$criteria = "";
+		$criteria_sub = "";
+		if( isset($where) ){
+			$criteria = "WHERE " . implode(" AND ", $where);
+		}
+
+		if( isset($clause_sub) ){
+			$criteria_sub = " AND " . implode(" AND ", $clause_sub);
+		}
+
+		$query = $this->db->query("select 
+			tld.tlabudrh_no_wo as \"NOMOR_WO\"
+			,(select min(tlabudrh_id) from trans_labu_darah where trans_kunj_pasien_tkpas_id = tld.trans_kunj_pasien_tkpas_id and tlabudrh_no_wo = tld.tlabudrh_no_wo) as \"ID_WO\"
+			,tld.tlabudrh_noreg as \"NOREG\"
+			,ref_jenis_pelayanan_rjply_kode as \"JENIS_PELAYANAN\"
+			,tskp.ref_status_kunj_kode_byr as \"STATUS_BAYAR\"
+			,trk.tregkel_id as \"TREGKEL_ID\"
+			,tshr.tshrwt_id as \"TSHRWT_ID\"
+			,tld.trans_kunj_pasien_tkpas_id as \"TKPAS_ID\"
+			,tld.trans_ruang_rawat_trrwt_id as \"TRRWT_ID\"
+			,tld.tlabudrh_nomr as \"NORM\"
+			,tld.tlabudrh_no as \"NO_PERMINTAAN\"
+			,initcap(mp.mpas_nama) as \"NAMA\"
+			,tkp.ref_kelas_rkls_kode as \"KODE_KELAS\"
+			,to_char(tld.tlabudrh_tgl_req,'dd-mm-yyyy') as \"TGL_WO\"
+			,to_char(tld.tlabudrh_tgl_req,'hh24:mi') as \"JAM_WO\"
+			,to_char(mp.mpas_tgl_lhr,'dd-mm-yyyy') as \"TGL_LAHIR\"
+			,AGE(now(), mp.mpas_tgl_lhr) as \"UMUR\"
+			,mp.mpas_alamat as \"ALAMAT\"
+			,to_char(tkp.tkpas_tgl_reg,'dd-mm-yyyy hh24:mi:ss') as \"TGL_REG\"
+			,coalesce(tld.ref_goldar_rgd_kode_konf,tld.ref_goldar_rgd_kode) as \"GOLDAR\"
+			,COALESCE(tld.tlabudrh_rhesus_konf,tld.tlabudrh_rhesus) as \"RHESUS\"
+			,case when coalesce(tld.tlabudrh_rhesus_konf,tld.tlabudrh_rhesus) = '1' then '(+)' when coalesce(tld.tlabudrh_rhesus_konf,tld.tlabudrh_rhesus) = '2' then '(-)' end as \"RHESUS\"
+			,coalesce(tld.mst_pegawai_mpg_kode,'') as \"DOKTER\"
+			,tld.id_labu_darah
+			,coalesce(mp.mpas_status_wni,'0') as \"IS_WNA\"
+			,coalesce(tdld.tdld_id,'0') as \"ID_DISTRIBUSI\"
+			,coalesce(tdld.dtlabudrh_is_batal,'0') as \"IS_BATAL\"
+			,'search_wo' as \"PUTFROM\"
+			,case
+				when coalesce(tdld.dtlabudrh_is_batal,'0') = '1' then 'batal'
+				when coalesce(tdld.tdld_id,'0') != '0' and coalesce(tdld.dtlabudrh_is_batal,'0') != '1' then 'new'
+				else 'distribusi'
+			end \"STATUS_WO\"
+			,rgd.rgd_nama as \"NAMA_GOLDAR\"
+		from (
+			select 
+				tld.tlabudrh_no_wo
+				,tld.tlabudrh_nomr
+				,tld.tlabudrh_noreg
+				,tld.trans_kunj_pasien_tkpas_id
+				,tld.trans_ruang_rawat_trrwt_id
+				,string_agg(tld.tlabudrh_id::text, ',' order by tld.tlabudrh_id asc) as id_labu_darah
+				,tld.tlabudrh_tgl_req
+				,tld.tlabudrh_no
+				,tld.ref_goldar_rgd_kode
+				,tld.tlabudrh_rhesus
+				,tld.mst_pegawai_mpg_kode
+				,tld.mst_unit_instalasi_mins_kode
+				,tld.ref_goldar_rgd_kode_konf
+				,tld.tlabudrh_rhesus_konf
+				,string_agg(dtuc.dtucru_kode_labu, '|' order by tld.tlabudrh_no_wo ) as no_barcode
+			from trans_labu_darah tld
+			left join trans_kunj_pasien tkp on tkp.tkpas_id = tld.trans_kunj_pasien_tkpas_id
+			left join trans_distribusi_labu_darah tdld on tdld.tdld_no_wo = tld.tlabudrh_no_wo and coalesce(tdld.tdld_is_batal,'0') =' 1'
+			left join trans_ruang_rawat trr on trr.trrwt_id = tld.trans_ruang_rawat_trrwt_id
+			left join mst_pasien mpas on mpas.mpas_norm = tkp.tkpas_nomr
+			left join mst_kamar_rawat mkr on mkr.mkrwt_kode = trr.mst_kmr_rwt_mkrwt_kode
+			left join trans_sample_pasien_labu_darah tsp on tsp.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id and coalesce(tsp.tspld_isbatal,'0') = '0'
+			left join trans_crossmatch_uptd tcu on tcu.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id
+				and tcu.tr_smpl_pas_labu_drh_tspld_id = tsp.tspld_id and coalesce(tcu.tcu_isbatal,'0') = '0'
+			left join trans_uji_cocok_serasi_uptd tuc on tuc.trans_crossmatch_uptd_tcu_id = tcu.tcu_id and coalesce(tuc.tucru_isbatal,'0') = '0'
+			left join det_tr_uji_cocok_serasi_uptd dtuc on dtuc.tr_uji_cocok_serasi_tucru_id = tuc.tucru_id
+				and dtuc.dtucru_kode_labu is not null
+			left join trans_penerimaan_labu_darah tpl on tpl.tpld_kode_labu = dtuc.dtucru_kode_labu 
+			where COALESCE(tld.tlabudrh_isbatal,'0') = '0'
+				and tld.tlabudrh_status_verif != '3'
+				and tld.tlabudrh_no_wo is not null
+				{$criteria_sub}
+			group by tld.tlabudrh_no_wo
+				,tld.tlabudrh_nomr
+				,tld.trans_kunj_pasien_tkpas_id
+				,tld.trans_ruang_rawat_trrwt_id
+				,tld.tlabudrh_noreg
+				,tld.tlabudrh_tgl_req
+				,tld.tlabudrh_no
+				,tld.ref_goldar_rgd_kode
+				,tld.tlabudrh_rhesus
+				,tld.mst_pegawai_mpg_kode
+				,tld.mst_unit_instalasi_mins_kode
+				,tld.ref_goldar_rgd_kode_konf
+				,tld.tlabudrh_rhesus_konf
+		) tld 
+		join mst_pasien mp on tld.tlabudrh_nomr = mp.mpas_norm
+		join trans_kunj_pasien tkp on tkp.tkpas_id = tld.trans_kunj_pasien_tkpas_id
+		left join ref_goldar rgd on rgd.rgd_kode = tld.ref_goldar_rgd_kode
+		left join (
+			select 
+				max(tdld_id) as tdld_id,
+				a.dtlabudrh_is_retur,
+				a.dtlabudrh_is_batal,
+				b.tdld_is_reaksi,
+				b.tdld_no_wo
+			from det_trans_labu_darah a
+			left join trans_distribusi_labu_darah b on b.tdld_id = a.tr_dist_labu_drh_tdld_id
+			where (b.tdld_id is null or coalesce(b.tdld_is_batal,'0') = '1')
+			group by 
+				a.dtlabudrh_is_retur,
+				a.dtlabudrh_is_batal,
+				b.tdld_is_reaksi,
+				b.tdld_no_wo
+		) tdld on tdld.tdld_no_wo = tld.tlabudrh_no_wo
+		left join trans_status_kunj_pasien tskp on tskp.tskpas_noreg = tld.tlabudrh_noreg
+		left join trans_registrasi_keluar trk on trk.tregkel_noreg = tld.tlabudrh_noreg
+		left join trans_stop_hari_rawat tshr on tshr.tshrwt_noreg = tld.tlabudrh_noreg
+		{$criteria_sub}
+		order by tld.tlabudrh_tgl_req desc");
+
+		return $query;
+	}
+
+	public function getDataTransWo_2( $post )
+	{
+		$kodeJenisPelayanan = $post['inputCariPelayanan'];
+		if (!empty($post['inputCariTglRegAwal']) || !empty($post['inputCariTglRegAkhir'])) {
+			if (empty($post['inputCariTglRegAwal'])) {
+				$where[] = " tkp.tkpas_tgl_reg = TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 00:00','DD-MM-YYYY HH24:MI')";
+			} else if (empty($post['inputCariTglRegAkhir'])) {
+				$where[] = " tkp.tkpas_tgl_reg = TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI')";
+			} else {
+				$where[] = " tkp.tkpas_tgl_reg BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
+			}
+
+			$clause_sub[] = " tkp.tkpas_tgl_reg BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
 		}
 		if (!empty($post['inputCariNoRm'])) {
 			$where[] = " tld.tlabudrh_nomr = '" . formatRealNumber($post['inputCariNoRm']) . "'";
@@ -294,13 +465,13 @@ class Trans_distribusi_model extends MY_Model {
 					,b.dtlabudrh_id as detail_id
 					,a.ref_jenis_darah_rjdrh_kode as kode_jenis_darah
 					,c.trans_kunj_pasien_tkpas_id as id_kunjungan
-					,c.tlabudrh_noreg as \"NOREG\"
+					,c.tlabudrh_noreg as noreg
 					,e.mplabu_mpro_kode as kode_produk
 					,c.mst_unit_instalasi_mins_kode as kode_instalasi
 					,b.trans_ply_pasien_tppas_id as tppas_id
-					,coalesce(b.tdld_is_batal::text,'0') as \"STATUS_BATAL\"
+					,coalesce(b.tdld_is_batal::text,'0') as status_batal
 					--,a.tcu_id as id_crosmatch
-					,coalesce(b.tdld_id::text,'0') as \"ID_DISTRIBUSI\"
+					,coalesce(b.tdld_id::text,'0') as id_distribusi
 					--,a.tlabudrh_no_wo
 					,c.tlabudrh_id
 					,case
@@ -311,12 +482,12 @@ class Trans_distribusi_model extends MY_Model {
 					end status_akhir
 					,a.asal_darah
 					,a.nama_goldar
-					,case when a.rhesus = '1' then '(+)' when a.rhesus = '2' then '(-)' end as \"RHESUS\"
+					,case when a.rhesus = '1' then '(+)' when a.rhesus = '2' then '(-)' end as rhesus
 			from 
 			(
 				select * from (
 					select distinct
-						tld.tlabudrh_id as \"ID_WO\"
+						tld.tlabudrh_id as id_wo
 						,tld.tlabudrh_status_verif as stat_verif
 						,tsp.tspld_id as id_sample
 						,dtuc.dtucru_kode_labu as no_labu
@@ -331,8 +502,8 @@ class Trans_distribusi_model extends MY_Model {
 						,string_agg(tuc.tucru_id::text,'|' order by tuc.tucru_id) id_tug
 						,string_agg((CASE WHEN tuc.tucru_hasil::text = '1' THEN tuc.tucru_id::text ELSE NULL END),'|' order by tuc.tucru_id) id_comp
 						,string_agg((CASE WHEN tuc.tucru_hasil::text = '2' THEN tuc.tucru_id::text ELSE NULL END),'|' order by tuc.tucru_id) id_incomp
-						,rgd.rgd_nama as \"NAMA_GOLDAR\"
-						,coalesce(tpl.tpld_rhesus, tmcp.tmcp_rhesus) as \"RHESUS\"
+						,rgd.rgd_nama as nama_goldar
+						,coalesce(tpl.tpld_rhesus, tmcp.tmcp_rhesus) as rhesus
 					from trans_labu_darah tld
 					join trans_sample_pasien_labu_darah tsp on tsp.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id and coalesce(tsp.tspld_isbatal,'0') = '0'
 					join trans_crossmatch_uptd tcu on tcu.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id
@@ -355,7 +526,7 @@ class Trans_distribusi_model extends MY_Model {
 							row_number() over (partition by dtdld.dtlabudrh_kode_labu order by to_char(tdld.tdld_tgl_distribusi,'yyyy-mm-dd hh24:mi:ss') desc) as urutan
 						from det_trans_labu_darah dtdld
 						inner join trans_distribusi_labu_darah tdld on tdld.tdld_id = dtdld.tr_dist_labu_drh_tdld_id
-						where tdld.tdld_no_wo = '1' 
+						where tdld.tdld_no_wo = '{$noWo}' 
 						and tdld.tdld_is_batal = '0'
 					) dist on dist.dtlabudrh_kode_labu = dtuc.dtucru_kode_labu and dist.urutan = 1
 					left join (
@@ -368,7 +539,7 @@ class Trans_distribusi_model extends MY_Model {
 										and coalesce(sub_tmcp.tmcp_status_diterima_labu, '0') = '1'
 					) tmcp on tmcp.tmcp_id = tpl.trans_med_checkup_tmcp_id
 					left join ref_goldar rgd on rgd.rgd_kode = coalesce(tpl.ref_goldar_rgd_kode, tmcp.ref_goldar_rgd_kode)
-					where tld.tlabudrh_no_wo = '1' and tld.tlabudrh_isbatal = '0' 
+					where tld.tlabudrh_no_wo = '{$noWo}' and tld.tlabudrh_isbatal = '0' 
 					group by tld.tlabudrh_id
 							,tld.tlabudrh_status_verif
 							,tsp.tspld_id
@@ -390,7 +561,7 @@ class Trans_distribusi_model extends MY_Model {
 				
 				select * from (
 					select distinct
-						tld.tlabudrh_id as \"ID_WO\"
+						tld.tlabudrh_id as id_wo
 						,tld.tlabudrh_status_verif as stat_verif
 						,tsp.tspld_id as id_sample
 						,dtuc.dtucru_kode_labu as no_labu
@@ -405,8 +576,8 @@ class Trans_distribusi_model extends MY_Model {
 						,string_agg(tuc.tucru_id::text,'|' order by tuc.tucru_id) id_tug
 						,string_agg((CASE WHEN tuc.tucru_hasil::text = '1' THEN tuc.tucru_id::text ELSE NULL END),'|' order by tuc.tucru_id) id_comp
 						,string_agg((CASE WHEN tuc.tucru_hasil::text = '2' THEN tuc.tucru_id::text ELSE NULL END),'|' order by tuc.tucru_id) id_incomp
-						,rgd.rgd_nama as \"NAMA_GOLDAR\"
-						,coalesce(tpl.tpld_rhesus, tmcp.tmcp_rhesus) as \"RHESUS\"
+						,rgd.rgd_nama as nama_goldar
+						,coalesce(tpl.tpld_rhesus, tmcp.tmcp_rhesus) as rhesus
 					from trans_labu_darah tld
 					join trans_sample_pasien_labu_darah tsp on tsp.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id and coalesce(tsp.tspld_isbatal,'0') = '0'
 					join trans_crossmatch_uptd tcu on tcu.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id
@@ -488,119 +659,119 @@ class Trans_distribusi_model extends MY_Model {
 
 	public function getHistoryDataDistribusi($noWo, $idDistribusi)
 	{
-		$query = $this->db->query("SELECT
-			TBL_A.KODE_HASIL AS hasil
-			,TBL_A.HASIL AS stat_cross
-			,CASE
-				WHEN TBL_A.ID_DISTRIBUSI IS NOT NULL AND COALESCE(TBL_A.IS_RETUR,'0') = '0' AND TBL_A.IS_BATAL_DISTRIBUSI = 0 THEN 'Sudah Distribusi'
-				WHEN TBL_A.ID_DISTRIBUSI IS NOT NULL AND COALESCE(TBL_A.IS_RETUR,'0') = '1' THEN 'Retur'
-				WHEN TBL_A.ID_DISTRIBUSI IS NOT NULL AND TBL_A.IS_BATAL_DISTRIBUSI = 1 THEN 'Batal Distribusi'
-				WHEN TBL_A.ID_DISTRIBUSI IS NULL THEN 'Belum'
-				ELSE 'Belum'
-			END STAT_DIST
-			,TBL_A.TDLD_NO AS NO_DISTRIBUSI
-			,TBL_A.STAT_VERIF
-			,TBL_A.ID_WO
-			,TBL_A.ID_SAMPLE
-			,TBL_A.ID_DISTRIBUSI
-			,TBL_A.NO_LABU AS barcode
-			,TBL_A.DTLABUDRH_NO_KANTONG AS no_kantong
-			,TBL_A.NO_LABU
-			,TBL_A.STAT_VERIF
-			,CASE
-				WHEN TBL_A.ID_DISTRIBUSI IS NOT NULL AND COALESCE(TBL_A.IS_RETUR,'0') = '0' AND TBL_A.IS_BATAL_DISTRIBUSI = 0 THEN 1
-				ELSE 0
-			END IS_DISTRIBUSI
-			,COALESCE(TBL_A.IS_RETUR,'0') AS is_retur
-			,TO_CHAR(TBL_A.TGL_RETUR,'DD-MM-YYYY HH24:MI') AS tgl_retur
-			,TBL_A.JENIS_DARAH
-			,TBL_A.TRANS_RUANG_RAWAT_TRRWT_ID AS ruang_rawat_id
-			,TBL_A.DTLABUDRH_ID AS detail_id
-			,TBL_A.REF_JENIS_DARAH_RJDRH_KODE AS kode_jenis_darah
-			,TBL_A.TRANS_KUNJ_PASIEN_TKPAS_ID AS id_kunjungan
-			,TBL_A.TLABUDRH_NOREG AS NOREG
-			,TBL_A.MPLABU_MPRO_KODE AS kode_produk
-			,TBL_A.MST_UNIT_INSTALASI_MINS_KODE AS kode_instalasi
-			,TBL_A.TRANS_PLY_PASIEN_TPPAS_ID AS tppas_id
-			,COALESCE(TBL_A.TDLD_IS_BATAL,'0') AS STATUS_BATAL
-			,TBL_A.TLABUDRH_NO_WO AS no_wo
-			,CASE
-				WHEN TBL_A.ID_DISTRIBUSI IS NOT NULL AND COALESCE(TBL_A.IS_RETUR,'0') = '0' AND TBL_A.IS_BATAL_DISTRIBUSI = 0 THEN '1'
-				WHEN TBL_A.ID_DISTRIBUSI IS NOT NULL AND TBL_A.IS_BATAL_DISTRIBUSI = 1 THEN '2'
-				WHEN TBL_A.ID_DISTRIBUSI IS NOT NULL AND COALESCE(TBL_A.IS_RETUR,'0') = '1' THEN '3'
-				WHEN TBL_A.ID_DISTRIBUSI IS NULL THEN '0'
-				ELSE '0'
-			END STATUS_AKHIR
-			,TBL_A.TAWLD_TGL_RENCANA_AMBIL
-			,TBL_A.PEGAWAI_PENGAMBIL
-			,TBL_A.NAMA_GOLDAR
-			,TBL_A.RHESUS
-		FROM(
-			SELECT DISTINCT
-				TLD.TLABUDRH_ID AS ID_WO
-				,TLD.TLABUDRH_STATUS_VERIF AS stat_verif
-				,TSP.TSPLD_ID AS id_sample
-				,DTUC.DTUCRU_KODE_LABU AS no_labu
-				,TPL.TPLD_KODE_FISIK AS no_kantong
-				,TLD.TLABUDRH_NO_WO AS NOMOR_WO
-				,TUC.TUCRU_HASIL AS kode_hasil
-				,CASE
-					WHEN TUC.TUCRU_HASIL = 1 THEN 'Compatible'
-					WHEN TUC.TUCRU_HASIL = 2 THEN 'InCompatible'
-					ELSE 'In Process'
-				END HASIL
-				,TDLD.TDLD_ID AS ID_DISTRIBUSI
-				,DTLD.DTLABUDRH_IS_RETUR AS is_retur
-				,COALESCE(TDLD.TDLD_IS_BATAL,'0') AS is_batal_distribusi
-				,DTLD.DTLABUDRH_TGL_RETUR AS tgl_retur
-				,RJD.RJDRH_NAMA AS jenis_darah
-				,TLD.TRANS_RUANG_RAWAT_TRRWT_ID
-				,DTLD.DTLABUDRH_ID
-				,TPL.REF_JENIS_DARAH_RJDRH_KODE
-				,TLD.TRANS_KUNJ_PASIEN_TKPAS_ID
-				,TLD.TLABUDRH_NOREG
-				,MPLD.MPLABU_MPRO_KODE
-				,TLD.MST_UNIT_INSTALASI_MINS_KODE
-				,DTLD.TRANS_PLY_PASIEN_TPPAS_ID
-				,TDLD.TDLD_IS_BATAL
-				,TLD.TLABUDRH_NO_WO
-				,TDLD.TDLD_NO
-				,DTLD.DTLABUDRH_NO_KANTONG
-				,TAWLD.TAWLD_TGL_RENCANA_AMBIL
-				,MPAD.MPG_NAMA AS pegawai_pengambil
-				,RG.RGD_NAMA AS nama_goldar
-				,CASE WHEN COALESCE(TPL.TPLD_RHESUS, TMCP.TMCP_RHESUS) = 1 THEN '(+)' WHEN COALESCE(TPL.TPLD_RHESUS, TMCP.TMCP_RHESUS) = 2 THEN '(-)' END AS RHESUS
-			FROM TRANS_LABU_DARAH TLD
-			JOIN TRANS_SAMPLE_PASIEN_LABU_DARAH TSP ON TSP.TRANS_LABU_DRH_TLABUDRH_ID = TLD.TLABUDRH_ID 
-				AND COALESCE(TSP.TSPLD_ISBATAL,'0') = '0'
-			JOIN TRANS_CROSSMATCH_UPTD TCU ON TCU.TRANS_LABU_DRH_TLABUDRH_ID = TLD.TLABUDRH_ID
-				AND TCU.TR_SMPL_PAS_LABU_DRH_TSPLD_ID = TSP.TSPLD_ID 
-				AND COALESCE(TCU.TCU_ISBATAL,'0') = '0'
-			JOIN TRANS_UJI_COCOK_SERASI_UPTD TUC ON TUC.TRANS_CROSSMATCH_UPTD_TCU_ID = TCU.TCU_ID 
-				AND COALESCE(TUC.TUCRU_ISBATAL,'0') = '0'
-			JOIN DET_TR_UJI_COCOK_SERASI_UPTD DTUC ON DTUC.TR_UJI_COCOK_SERASI_TUCRU_ID = TUC.TUCRU_ID
-				AND DTUC.DTUCRU_KODE_LABU IS NOT NULL
-			JOIN TRANS_PENERIMAAN_LABU_DARAH TPL ON TPL.TPLD_KODE_LABU = DTUC.DTUCRU_KODE_LABU 
-				AND COALESCE(TPL.TPLD_IS_BATAL,'0') = '0'
-			LEFT JOIN DET_TRANS_LABU_DARAH DTLD ON DTLD.DTLABUDRH_KODE_LABU = DTUC.DTUCRU_KODE_LABU
-			LEFT JOIN TRANS_DISTRIBUSI_LABU_DARAH TDLD ON TDLD.TDLD_ID = DTLD.TR_DIST_LABU_DRH_TDLD_ID AND COALESCE(TDLD.TDLD_IS_BATAL,'0') = '0'
-			LEFT JOIN REF_JENIS_DARAH RJD ON RJD.RJDRH_KODE = TPL.REF_JENIS_DARAH_RJDRH_KODE
-			LEFT JOIN MST_PRODUK_LABU_DARAH MPLD ON MPLD.MPLABU_MPRO_KODE = TLD.REF_JENIS_DARAH_RJDRH_KODE
-			LEFT JOIN TRANS_AMBIL_WO_LABU_DARAH TAWLD ON TAWLD.TRANS_LABU_DARAH_TLABUDRH_ID = TLD.TLABUDRH_ID
-			LEFT JOIN MST_PEGAWAI MPAD ON MPAD.MPG_KODE = TAWLD.MST_PEGAWAI_MPG_KODE_AMBIL
-			LEFT JOIN (
-					SELECT  ROW_NUMBER()
-							OVER (PARTITION BY MST_PEND_DRH_MPD_NO_KARTU ORDER BY TMCP_TGL_MED_CHECK DESC) AS RN
-							, SUB_TMCP.*
-					FROM TRANS_MED_CHECK_PENDONOR SUB_TMCP
-					WHERE 	COALESCE(SUB_TMCP.TMCP_ISBATAL, '0') = '0'
-									AND COALESCE(SUB_TMCP.TMCP_STATUS_DITERIMA, '0') = '1'
-									AND COALESCE(SUB_TMCP.TMCP_STATUS_DITERIMA_LABU, '0') = '1'
-			) TMCP ON TMCP.TMCP_ID = TPL.TRANS_MED_CHECKUP_TMCP_ID
-			LEFT JOIN REF_GOLDAR RG ON RG.RGD_KODE = COALESCE(TPL.REF_GOLDAR_RGD_KODE, TMCP.REF_GOLDAR_RGD_KODE)
-			WHERE TLD.TLABUDRH_NO_WO = '{$noWo}'
-			AND TDLD.TDLD_ID = '{$idDistribusi}'
-		) TBL_A");
+		$query = $this->db->query("select
+			tbl_a.kode_hasil as hasil
+			,tbl_a.hasil as stat_cross
+			,case
+				when tbl_a.id_distribusi is not null and coalesce(tbl_a.is_retur::text,'0') = '0' and tbl_a.is_batal_distribusi = '0' then 'Sudah Distribusi'
+				when tbl_a.id_distribusi is not null and coalesce(tbl_a.is_retur::text,'0') = '1' then 'Retur'
+				when tbl_a.id_distribusi is not null and coalesce(tbl_a.is_batal_distribusi::text,'0') = '1' then 'Batal Distribusi'
+				when tbl_a.id_distribusi is null then 'Belum'
+				else 'Belum'
+			end stat_dist
+			,tbl_a.tdld_no as no_distribusi
+			,tbl_a.stat_verif
+			,tbl_a.id_wo
+			,tbl_a.id_sample
+			,tbl_a.id_distribusi
+			,tbl_a.no_labu as barcode
+			,tbl_a.dtlabudrh_no_kantong as no_kantong
+			,tbl_a.no_labu
+			,tbl_a.stat_verif
+			,case
+				when tbl_a.id_distribusi is not null and coalesce(tbl_a.is_retur,'0') = '0' and tbl_a.is_batal_distribusi = '0' then '1'
+				else '0'
+			end is_distribusi
+			,coalesce(tbl_a.is_retur,'0') as is_retur
+			,to_char(tbl_a.tgl_retur,'DD-MM-YYYY HH24:MI') as tgl_retur
+			,tbl_a.jenis_darah
+			,tbl_a.trans_ruang_rawat_trrwt_id as ruang_rawat_id
+			,tbl_a.dtlabudrh_id as detail_id
+			,tbl_a.ref_jenis_darah_rjdrh_kode as kode_jenis_darah
+			,tbl_a.trans_kunj_pasien_tkpas_id as id_kunjungan
+			,tbl_a.tlabudrh_noreg as noreg
+			,tbl_a.mplabu_mpro_kode as kode_produk
+			,tbl_a.mst_unit_instalasi_mins_kode as kode_instalasi
+			,tbl_a.trans_ply_pasien_tppas_id as tppas_id
+			,coalesce(tbl_a.tdld_is_batal,'0') as status_batal
+			,tbl_a.tlabudrh_no_wo as no_wo
+			,case
+				when tbl_a.id_distribusi is not null and coalesce(tbl_a.is_retur,'0') = '0' and tbl_a.is_batal_distribusi = '0' then '1'
+				when tbl_a.id_distribusi is not null and tbl_a.is_batal_distribusi = '1' then '2'
+				when tbl_a.id_distribusi is not null and coalesce(tbl_a.is_retur,'0') = '1' then '3'
+				when tbl_a.id_distribusi is null then '0'
+				else '0'
+			end status_akhir
+			,tbl_a.tawld_tgl_rencana_ambil
+			,tbl_a.pegawai_pengambil
+			,tbl_a.nama_goldar
+			,tbl_a.rhesus
+		from(
+			select distinct
+				tld.tlabudrh_id as id_wo
+				,tld.tlabudrh_status_verif as stat_verif
+				,tsp.tspld_id as id_sample
+				,dtuc.dtucru_kode_labu as no_labu
+				,tpl.tpld_kode_fisik as no_kantong
+				,tld.tlabudrh_no_wo as nomor_wo
+				,tuc.tucru_hasil as kode_hasil
+				,case
+					when tuc.tucru_hasil = '1' then 'Compatible'
+					when tuc.tucru_hasil = '2' then 'InCompatible'
+					else 'In Process'
+				end hasil
+				,tdld.tdld_id as id_distribusi
+				,dtld.dtlabudrh_is_retur as is_retur
+				,coalesce(tdld.tdld_is_batal,'0') as is_batal_distribusi
+				,dtld.dtlabudrh_tgl_retur as tgl_retur
+				,rjd.rjdrh_nama as jenis_darah
+				,tld.trans_ruang_rawat_trrwt_id
+				,dtld.dtlabudrh_id
+				,tpl.ref_jenis_darah_rjdrh_kode
+				,tld.trans_kunj_pasien_tkpas_id
+				,tld.tlabudrh_noreg
+				,mpl.mplabu_mpro_kode
+				,tld.mst_unit_instalasi_mins_kode
+				,dtld.trans_ply_pasien_tppas_id
+				,tdld.tdld_is_batal
+				,tld.tlabudrh_no_wo
+				,tdld.tdld_no
+				,dtld.dtlabudrh_no_kantong
+				,tawld.tawld_tgl_rencana_ambil
+				,mpad.mpg_nama as pegawai_pengambil
+				,rg.rgd_nama as nama_goldar
+				,case when coalesce(tpl.tpld_rhesus, tmcp.tmcp_rhesus) = '1' then '(+)' when coalesce(tpl.tpld_rhesus, tmcp.tmcp_rhesus) = '2' then '(-)' end as rhesus
+			from trans_labu_darah tld
+			join trans_sample_pasien_labu_darah tsp on tsp.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id 
+				and coalesce(tsp.tspld_isbatal,'0') = '0'
+			join trans_crossmatch_uptd tcu on tcu.trans_labu_drh_tlabudrh_id = tld.tlabudrh_id
+				and tcu.tr_smpl_pas_labu_drh_tspld_id = tsp.tspld_id 
+				and coalesce(tcu.tcu_isbatal,'0') = '0'
+			join trans_uji_cocok_serasi_uptd tuc on tuc.trans_crossmatch_uptd_tcu_id = tcu.tcu_id 
+				and coalesce(tuc.tucru_isbatal,'0') = '0'
+			join det_tr_uji_cocok_serasi_uptd dtuc on dtuc.tr_uji_cocok_serasi_tucru_id = tuc.tucru_id
+				and dtuc.dtucru_kode_labu is not null
+			join trans_penerimaan_labu_darah tpl on tpl.tpld_kode_labu = dtuc.dtucru_kode_labu 
+				and coalesce(tpl.tpld_is_batal,'0') = '0'
+			left join det_trans_labu_darah dtld on dtld.dtlabudrh_kode_labu = dtuc.dtucru_kode_labu
+			left join trans_distribusi_labu_darah tdld on tdld.tdld_id = dtld.tr_dist_labu_drh_tdld_id and coalesce(tdld.tdld_is_batal,'0') = '0'
+			left join ref_jenis_darah rjd on rjd.rjdrh_kode = tpl.ref_jenis_darah_rjdrh_kode
+			left join mst_produk_labu_darah mpl on mpl.mplabu_mpro_kode = tld.ref_jenis_darah_rjdrh_kode
+			left join trans_ambil_wo_labu_darah tawld on tawld.trans_labu_darah_tlabudrh_id = tld.tlabudrh_id
+			left join mst_pegawai mpad on mpad.mpg_kode = tawld.mst_pegawai_mpg_kode_ambil
+			left join (
+					select  row_number()
+							over (partition by mst_pend_drh_mpd_no_kartu order by tmcp_tgl_med_check desc) as rn
+							, sub_tmcp.*
+					from trans_med_check_pendonor sub_tmcp
+					where 	coalesce(sub_tmcp.tmcp_isbatal, '0') = '0'
+									and coalesce(sub_tmcp.tmcp_status_diterima, '0') = '1'
+									and coalesce(sub_tmcp.tmcp_status_diterima_labu, '0') = '1'
+			) tmcp on tmcp.tmcp_id = tpl.trans_med_checkup_tmcp_id
+			left join ref_goldar rg on rg.rgd_kode = coalesce(tpl.ref_goldar_rgd_kode, tmcp.ref_goldar_rgd_kode)
+			where tld.tlabudrh_no_wo = '{$noWo}'
+			and tdld.tdld_id = '{$idDistribusi}'
+		) tbl_a");
 		return $query;
 	}
 
@@ -677,7 +848,7 @@ class Trans_distribusi_model extends MY_Model {
 			# Insert Distribusi Darah
 			$this->db->set('tdld_id', $idDistribusi); 
 			$this->db->set('tdld_no', $noDistribusi); 
-			$this->db->set('trans_ruang_rawat_trrwt_id', $ruangRawatId); 
+			//$this->db->set('trans_ruang_rawat_trrwt_id', $ruangRawatId); 
 			$this->db->set('tdld_tgl_distribusi', 'NOW()',FALSE); 
 			$this->db->set('tdld_pengambil', $pengambil); 
 			$this->db->set('tdld_is_batal', '0');
@@ -718,11 +889,11 @@ class Trans_distribusi_model extends MY_Model {
 			$pelayananIds = array();
 			foreach($dataDistribusiLabuDarah as $kodeProduk => $distribusi)
 			{
-				$dataTarif		= $this->reg_penunjang_model->getTarifProduk($kodeProduk, $isWna, '0', $kdKelas, $tglReg);
+				//$dataTarif		= $this->reg_penunjang_model->getTarifProduk($kodeProduk, $isWna, '0', $kdKelas, $tglReg);
 				$countProduk 	= count($dataDistribusiLabuDarah[$kodeProduk]);
-				$totaltarif 	= ((int)$dataTarif*$countProduk);
+				//$totaltarif 	= ((int)$dataTarif*$countProduk);
 
-
+				$totaltarif = 0;
 
 				//$noreg = !empty($updateKunjungan['noreg_tujuan']) ? $updateKunjungan['noreg_tujuan'] : $distribusi[0]['noreg'];
 				//$tkpas_id = !empty($updateKunjungan['tkpasid_tujuan']) ? $updateKunjungan['tkpasid_tujuan'] : $distribusi[0]['id_kunjungan'];
@@ -730,7 +901,7 @@ class Trans_distribusi_model extends MY_Model {
 				$noreg = $distribusi[0]['noreg'];
 				$tkpas_id = $distribusi[0]['id_kunjungan'];
 
-				$idPly = $this->ora_get_sequence('SC_TRANS_PLY_PASIEN');
+				$idPly = $this->ora_get_sequence('sc_trans_ply_pasien');
 				$this->db->set('tppas_id', $idPly, FALSE);
 				$this->db->set('tppas_status_batal', '0');
 				$this->db->set('tppas_nomr', $distribusi[0]['norm']);
@@ -859,12 +1030,12 @@ class Trans_distribusi_model extends MY_Model {
 	public function getIdLabuDarahByWo( $noWo, $kodeProduk )
 	{
 		$return = array();
-		$this->db->select('MST_PRODUK_MPRO_KODE, TLABUDRH_ID');
+		$this->db->select('mst_produk_mpro_kode, tlabudrh_id');
 		$this->db->where('mst_produk_mpro_kode', $kodeProduk);
 		$this->db->where('tlabudrh_no_wo', $noWo);
-		$query = $this->db->get('TRANS_LABU_DARAH') -> result();
+		$query = $this->db->get('trans_labu_darah') -> result();
 		foreach($query as $row){
-			$return[$row->MST_PRODUK_MPRO_KODE] = $row->TLABUDRH_ID;
+			$return[$row->mst_produk_mpro_kode] = $row->tlabudrh_id;
 		}
 		return $return;
 	}
@@ -996,22 +1167,22 @@ class Trans_distribusi_model extends MY_Model {
 		$row = $datalabu->row_array();
 
 		$userId = $this->session->userdata('userid');
-		$idTrans = $this->ora_get_sequence("SC_HIST_TRANS_MUTASI_LABU");
-		$lokasiLabu = ( !empty($data['STAT_LOKASI']) ) ? $data['STAT_LOKASI'] : $row['STAT_LOKASI'];
+		$idTrans = $this->ora_get_sequence("sc_hist_trans_mutasi_labu");
+		$lokasiLabu = ( !empty($data['stat_lokasi']) ) ? $data['stat_lokasi'] : $row['stat_lokasi'];
 
 		$this->db->set('htmld_id', $idTrans);
-		$this->db->set('tr_pen_labu_drh_tpld_id', $row['ID_LABU']);
-		$this->db->set('htmld_kode_labu', $row['KODE_LABU']);
-		$this->db->set('htmld_status_labu', $row['STAT_LABU']);
+		$this->db->set('tr_pen_labu_drh_tpld_id', $row['id_labu']);
+		$this->db->set('htmld_kode_labu', $row['kode_labu']);
+		$this->db->set('htmld_status_labu', $row['stat_labu']);
 		$this->db->set('htmld_status_lokasi_labu', $lokasiLabu);
 		$this->db->set('htmld_tgl_mutasi', 'NOW()', FALSE);
-		$this->db->set('htmld_nomr', $row['NORM']);
-		$this->db->set('mst_ruang_rs_msrrs_kode', $row['KODE_RUANG']);
-		$this->db->set('htmld_norak', $row['NORAK']);
-		if($row['IS_VOLUME_LAIN'] == 1){
-			$this->db->set('htmld_volume_lain', $row['REF_VOL']);
+		$this->db->set('htmld_nomr', $row['norm']);
+		$this->db->set('mst_ruang_rs_msrrs_kode', $row['kode_ruang']);
+		$this->db->set('htmld_norak', $row['norak']);
+		if($row['is_volume_lain'] == 1){
+			$this->db->set('htmld_volume_lain', $row['ref_vol']);
 		}else{
-			$this->db->set('ref_volume_labu_drh_rvlb_kd', $row['REF_VOL']);
+			$this->db->set('ref_volume_labu_drh_rvlb_kd', $row['ref_vol']);
 		}
 		$this->db->set('htmld_insertdate', 'NOW()', FALSE);
 		$this->db->set('htmld_userinsert', $userId);
@@ -1026,25 +1197,25 @@ class Trans_distribusi_model extends MY_Model {
 	public function getDataLabuDarah($noLabu) {
 
 		$sql = $this->db->query("
-			SELECT
-				TPLD.TPLD_KODE_LABU AS kode_labu
-				,TPLD.TPLD_ID AS id_labu
-				,TMCP.TMCP_NORM AS NORM
-				,TPLD.MST_RUANG_RS_MSRRS_KODE AS kode_ruang
-				,TPLD.TPLD_NORAK AS norak
-				,TPLD.TPLD_STATUS_LABU AS stat_labu
-				,TPLD.TPLD_STATUS_LOKASI_LABU AS stat_lokasi
-				,CASE 
-					WHEN TPLD.TPLD_STATUS_APHERESIS != '1' THEN TPLD.REF_VOLUME_LABU_DRH_RVLB_KD 
-					ELSE '' || TPLD.TPLD_VOLUME_LAIN
-				END REF_VOL
-				,CASE 
-					WHEN TPLD.TPLD_STATUS_APHERESIS != '1' THEN 0 
-					ELSE 1
-				END IS_VOLUME_LAIN
-			FROM TRANS_PENERIMAAN_LABU_DARAH TPLD
-			LEFT JOIN TRANS_MED_CHECK_PENDONOR TMCP ON TMCP.TMCP_ID = TPLD.TRANS_MED_CHECKUP_TMCP_ID
-			WHERE TPLD.TPLD_KODE_LABU = '" . $noLabu . "'
+			select
+				tpld.tpld_kode_labu as kode_labu
+				,tpld.tpld_id as id_labu
+				,tmcp.tmcp_norm as norm
+				,tpld.mst_ruang_rs_msrrs_kode as kode_ruang
+				,tpld.tpld_norak as norak
+				,tpld.tpld_status_labu as stat_labu
+				,tpld.tpld_status_lokasi_labu as stat_lokasi
+				,case 
+					when tpld.tpld_status_apheresis != '1' then tpld.ref_volume_labu_drh_rvlb_kd 
+					else '' || tpld.tpld_volume_lain
+				end ref_vol
+				,case 
+					when tpld.tpld_status_apheresis != '1' then 0 
+					else 1
+				end is_volume_lain
+			from trans_penerimaan_labu_darah tpld
+			left join trans_med_check_pendonor tmcp on tmcp.tmcp_id = tpld.trans_med_checkup_tmcp_id
+			where tpld.tpld_kode_labu = '" . $noLabu . "'
 		");
 
 		return $sql;
@@ -1091,7 +1262,7 @@ class Trans_distribusi_model extends MY_Model {
 	{
 		$query = $this->db->query("SELECT 
 		    rrtd_kode AS kode,
-		    rrtd_nama AS NAMA
+		    rrtd_nama AS nama
 		FROM ref_reaksi_transfusi_darah
 		WHERE COALESCE(rrtd_isaktif, '0') = '1';
 		");
@@ -1108,132 +1279,120 @@ class Trans_distribusi_model extends MY_Model {
 		$where = "";
 		if (!empty($post['inputCariTglRegAwalDistribusi']) || !empty($post['inputCariTglRegAkhirDistribusi'])) {
 			if (empty($post['inputCariTglRegAwalDistribusi'])) {
-				$where .= " AND TKP.TKPAS_TGL_REG = TO_TIMESTAMP('" . $post['inputCariTglRegAkhirDistribusi'] . " 00:00','DD-MM-YYYY HH24:MI')";
+				$where .= " and tkp.tkpas_tgl_reg = TO_TIMESTAMP('" . $post['inputCariTglRegAkhirDistribusi'] . " 00:00','DD-MM-YYYY HH24:MI')";
 			} else if (empty($post['inputCariTglRegAkhirDistribusi'])) {
-				$where .= " AND TKP.TKPAS_TGL_REG = TO_TIMESTAMP('" . $post['inputCariTglRegAwalDistribusi'] . " 00:00','DD-MM-YYYY HH24:MI')";
+				$where .= " and tkp.tkpas_tgl_reg = TO_TIMESTAMP('" . $post['inputCariTglRegAwalDistribusi'] . " 00:00','DD-MM-YYYY HH24:MI')";
 			} else {
-				$where .= " AND TKP.TKPAS_TGL_REG BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwalDistribusi'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhirDistribusi'] . " 23:59','DD-MM-YYYY HH24:MI')";
+				$where .= " and tkp.tkpas_tgl_reg BETWEEN TO_TIMESTAMP('" . $post['inputCariTglRegAwalDistribusi'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglRegAkhirDistribusi'] . " 23:59','DD-MM-YYYY HH24:MI')";
 			}
 		}
 
 		if (!empty($post['inputCariTglDistAwal']) || !empty($post['inputCariTglDistAkhir'])) {
 			if (empty($post['inputCariTglDistAwal'])) {
-				$where .= " AND TDLD.TDLD_TGL_DISTRIBUSI = TO_TIMESTAMP('" . $post['inputCariTglDistAkhir'] . " 00:00','DD-MM-YYYY HH24:MI')";
+				$where .= " and tdld.tdld_tgl_distribusi = TO_TIMESTAMP('" . $post['inputCariTglDistAkhir'] . " 00:00','DD-MM-YYYY HH24:MI')";
 			} else if (empty($post['inputCariTglDistAkhir'])) {
-				$where .= " AND TDLD.TDLD_TGL_DISTRIBUSI = TO_TIMESTAMP('" . $post['inputCariTglDistAwal'] . " 00:00','DD-MM-YYYY HH24:MI')";
+				$where .= " and tdld.tdld_tgl_distribusi = TO_TIMESTAMP('" . $post['inputCariTglDistAwal'] . " 00:00','DD-MM-YYYY HH24:MI')";
 			} else {
-				$where .= " AND TDLD.TDLD_TGL_DISTRIBUSI BETWEEN TO_TIMESTAMP('" . $post['inputCariTglDistAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglDistAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
+				$where .= " and tdld.tdld_tgl_distribusi BETWEEN TO_TIMESTAMP('" . $post['inputCariTglDistAwal'] . " 00:00','DD-MM-YYYY HH24:MI') AND TO_TIMESTAMP('" . $post['inputCariTglDistAkhir'] . " 23:59','DD-MM-YYYY HH24:MI')";
 			}
 		}
 
 		if (!empty($post['inputCariNoRmDistribusi'])) {
-			$where .= " AND TLD.TLABUDRH_NOMR = '" . formatRealNumber($post['inputCariNoRmDistribusi']) . "'";
+			$where .= " and tld.tlabudrh_nomr = '" . formatRealNumber($post['inputCariNoRmDistribusi']) . "'";
 		}
 
 		$where_sub = "";
 		if (!empty($post['inputCariNoBarcodeDistribusi'])) {
-			$where_sub .= " WHERE DTLD.DTLABUDRH_KODE_LABU  = '" . $post['inputCariNoBarcodeDistribusi'] . "'";
+			$where_sub .= " where dtld.dtlabudrh_kode_labu  = '" . $post['inputCariNoBarcodeDistribusi'] . "'";
 		}
 
 		if (!empty($post['inputCariNoRegDistribusi'])) {
-			$where .= " AND TLD.TLABUDRH_NOREG = '" . formatRealNumber($post['inputCariNoRegDistribusi']) . "'";
+			$where .= " and tld.tlabudrh_noreg = '" . formatRealNumber($post['inputCariNoRegDistribusi']) . "'";
 		}
 		if (!empty($post['inputCariNamaDistribusi'])) {
-			$where .= " AND LOWER(MP.MPAS_NAMA) LIKE '%" . str_replace("'", "", strtolower($post['inputCariNamaDistribusi'])) . "%'";
+			$where .= " and lower(mp.mpas_nama) LIKE '%" . str_replace("'", "", strtolower($post['inputCariNamaDistribusi'])) . "%'";
 		}
 		if (!empty($post['inputCariPelayananDistribusi'])) {
-			$where .= " AND TKP.REF_JENIS_PELAYANAN_RJPLY_KODE = '" . $post['inputCariPelayananDistribusi'] . "'";
+			$where .= " and tkp.ref_jenis_pelayanan_rjply_kode = '" . $post['inputCariPelayananDistribusi'] . "'";
 		}
 		if (!empty($post['inputCariInstalasiDistribusi'])) {
-			$where .= " AND MUIP.MINS_KODE = '" . $post['inputCariInstalasiDistribusi'] . "'";
+			$where .= " and muip.mins_kode = '" . $post['inputCariInstalasiDistribusi'] . "'";
 		}
 		if (!empty($post['inputCariPoliDistribusi'])) {
-			$where .= " AND TKP.MST_UNIT_INSTALASI_MINS_KODE = '" . $post['inputCariPoliDistribusi'] . "'";
+			$where .= " and tkp.mst_unit_instalasi_mins_kode = '" . $post['inputCariPoliDistribusi'] . "'";
 		}
 		if (!empty($post['inputCariKamarDistribusi'])) {
-			$where .= " AND MK.MKRWT_KODE = '" . $post['inputCariKamarDistribusi'] . "'";
+			$where .= " and mk.mkrwt_kode = '" . $post['inputCariKamarDistribusi'] . "'";
 		}
 		if (!empty($post['inputCariNoWoDistribusi'])) {
-			$where .= " AND TLD.TLABUDRH_NO_WO = '" . $post['inputCariNoWoDistribusi'] . "'";
+			$where .= " and tld.tlabudrh_no_wo = '" . $post['inputCariNoWoDistribusi'] . "'";
 		}
 
 		$query = $this->db->query("select * from (
 				select distinct  
-					tld.tlabudrh_no_wo as \"NOMOR_WO\"
-					,tld.tlabudrh_noreg as \"NOREG\"
-					,tld.trans_kunj_pasien_tkpas_id as \"TKPAS_ID\"
-					,tld.trans_ruang_rawat_trrwt_id as \"TRRWT_ID\"
-					,tld.tlabudrh_nomr as \"NORM\"
-					,tld.tlabudrh_no as \"NO_PERMINTAAN\"
-					,mp.mpas_nama as \"NAMA\"
-					,muip.mins_nama as \"INST\"
-					,CASE WHEN tkp.ref_jenis_pelayanan_rjply_kode = '" . JNS_PLY_INAP . "' THEN mr.mst_unit_inst_mins_kd_ref ELSE mui.mins_kode END as \"RUANG_KODE\"
-					,CASE WHEN tkp.ref_jenis_pelayanan_rjply_kode = '" . JNS_PLY_INAP . "' THEN mr.msr_nama ELSE mui.mins_nama END as \"RUANG\"
-					,COALESCE(mk.mkrwt_nama,'-') as \"KAMAR\"
-					,COALESCE(rki.rkls_nama,rk.rkls_nama) as \"KELAS\"
-					,tkp.ref_kelas_rkls_kode as \"KODE_KELAS\"
-					,to_char(tld.tlabudrh_tgl_req,'dd-mm-yyyy') as \"TGL_WO\"
-					,to_char(tld.tlabudrh_tgl_req,'hh24:mi') as \"JAM_WO\"
-					,to_char(mp.mpas_tgl_lhr,'dd-mm-yyyy') as \"TGL_LAHIR\"
+					tld.tlabudrh_no_wo as nomor_wo
+					,tld.tlabudrh_noreg as noreg
+					,tld.trans_kunj_pasien_tkpas_id as tkpas_id
+					,tld.trans_ruang_rawat_trrwt_id as trrwt_id
+					,tld.tlabudrh_nomr as norm
+					,tld.tlabudrh_no as no_permintaan
+					,mp.mpas_nama as nama
+					,tkp.ref_kelas_rkls_kode as kode_kelas
+					,to_char(tld.tlabudrh_tgl_req,'dd-mm-yyyy') as tgl_wo
+					,to_char(tld.tlabudrh_tgl_req,'hh24:mi') as jam_wo
+					,to_char(mp.mpas_tgl_lhr,'dd-mm-yyyy') as tgl_lahir
 					,(
 						EXTRACT(YEAR FROM AGE(NOW(),mp.mpas_tgl_lhr))::TEXT || ' th'
 						|| ' ' || EXTRACT(MONTH FROM AGE(NOW(),mp.mpas_tgl_lhr))::TEXT || ' bl'
 						|| ' ' || EXTRACT(DAY FROM AGE(NOW(),mp.mpas_tgl_lhr))::TEXT || ' hari'
-					) as \"UMUR\"
-					,mp.mpas_alamat as \"ALAMAT\"
-					,to_char(tkp.tkpas_tgl_reg,'dd-mm-yyyy hh24:mi:ss') as \"TGL_REG\"
+					) as umur
+					,mp.mpas_alamat as alamat
+					,to_char(tkp.tkpas_tgl_reg,'dd-mm-yyyy hh24:mi:ss') as tgl_reg
 					,case when tld.ref_goldar_rgd_kode_konf is not null then tld.ref_goldar_rgd_kode_konf
 						when goldar_cross.goldar_kode is not null then goldar_cross.goldar_kode
 						else tld.ref_goldar_rgd_kode
-					end as \"GOLDAR\"
+					end as goldar
 					,case when tld.ref_goldar_rgd_kode_konf is not null then case when tld.tlabudrh_rhesus_konf = '2' then 'negatif' when tld.tlabudrh_rhesus_konf = '1' then 'positif' end
 						when goldar_cross.goldar_kode is not null then goldar_cross.rhesus_nama
 						else case when tld.tlabudrh_rhesus = '2' then 'negatif' when tld.tlabudrh_rhesus = '1' then 'positif' end
-					end as \"RHESUS\"
+					end as rhesus
 					,case 
 						when tdld.tdld_id is not null then '1'
 						else '0'
-					end \"STAT_DIST\"
-					,COALESCE(tld.mst_pegawai_mpg_kode,'') as \"DOKTER\"
-					,tdld.tdld_pengambil as \"PENGAMBIL\"
-					,tdld.tdld_id as \"ID_DISTRIBUSI\"
-					,tdld.tdld_no as \"NO_DISTRIBUSI\"
-					,to_char(tdld.tdld_tgl_distribusi ,'dd-mm-yyyy') as \"TGL_DISTRIBUSI\"
+					end stat_dist
+					,COALESCE(tld.mst_pegawai_mpg_kode,'') as dokter
+					,tdld.tdld_pengambil as pengambil
+					,tdld.tdld_id as id_distribusi
+					,tdld.tdld_no as no_distribusi
+					,to_char(tdld.tdld_tgl_distribusi ,'dd-mm-yyyy') as tgl_distribusi
 					,tdld.tdld_tgl_distribusi
-					,COALESCE(tdld.tdld_is_reaksi,'0') as \"STAT_REAKSI\"
-					,tdld.ref_reak_transf_drh_rrtd_kode as \"KODE_JENIS_REAKSI\"
-					,to_char(tdld.tdld_tgl_reaksi,'dd-mm-yyyy') as \"TANGGAL_REAKSI\"
-					,to_char(tdld.tdld_tgl_reaksi,'hh24:mi:ss') as \"JAM_REAKSI\"
-					,COALESCE(mp.mpas_status_wni,'0') as \"IS_WNA\"
+					,COALESCE(tdld.tdld_is_reaksi,'0') as stat_reaksi
+					,tdld.ref_reak_transf_drh_rrtd_kode as kode_jenis_reaksi
+					,to_char(tdld.tdld_tgl_reaksi,'dd-mm-yyyy') as tanggal_reaksi
+					,to_char(tdld.tdld_tgl_reaksi,'hh24:mi:ss') as jam_reaksi
+					,COALESCE(mp.mpas_status_wni,'0') as is_wna
 					,dst.total_retur
 					-- ,dst.total_data
 					,case
 						when COALESCE(dst.total_retur,0) < COALESCE(dst.total_data,0) then 1 
 						else 0
-					end \"ALLOW_INPUT_REAKSI\"
-					,COALESCE(tdld.tdld_is_batal,'0') as \"STATUS_BATAL\"
-					,tdld.tdld_ket_batal as \"KETERANGAN_BATAL\"
-					,tdld.ref_alasan_rals_kode as \"KODE_ALASAN_BATAL\"
-					,to_char(tdld.tdld_bataldate,'dd-mm-yyyy') as \"TGL_BATAL\"
-					,to_char(tdld.tdld_bataldate,'hh24:mi:ss') as \"JAM_BATAL\"
+					end allow_input_reaksi
+					,COALESCE(tdld.tdld_is_batal,'0') as status_batal
+					,tdld.tdld_ket_batal as keterangan_batal
+					,tdld.ref_alasan_rals_kode as kode_alasan_batal
+					,to_char(tdld.tdld_bataldate,'dd-mm-yyyy') as tgl_batal
+					,to_char(tdld.tdld_bataldate,'hh24:mi:ss') as jam_batal
 					,case
 						when COALESCE(tdld.tdld_is_batal,'0') = '1' then 'batal'
 						else 'distribusi'
-					end \"STATUS_WO\"
-					,'search_distribusi' as \"PUTFROM\"
-					,(select count(*) from det_trans_labu_darah where tr_dist_labu_drh_tdld_id = tdld.tdld_id and dtlabudrh_is_retur = '0') as \"JML_DISTRIBUSI\"
-					,(select min(tlabudrh_id) from trans_labu_darah where tlabudrh_no_wo = tld.tlabudrh_no_wo) as \"ID_WO\"
+					end status_wo
+					,'search_distribusi' as putfrom
+					,(select count(*) from det_trans_labu_darah where tr_dist_labu_drh_tdld_id = tdld.tdld_id and dtlabudrh_is_retur = '0') as jml_distribusi
+					,(select min(tlabudrh_id) from trans_labu_darah where tlabudrh_no_wo = tld.tlabudrh_no_wo) as id_wo
 				from trans_distribusi_labu_darah tdld
 				left join trans_labu_darah tld on tld.tlabudrh_no_wo = tdld.tdld_no_wo
 				join mst_pasien mp on tld.tlabudrh_nomr = mp.mpas_norm
 				join trans_kunj_pasien tkp on tkp.tkpas_id = tld.trans_kunj_pasien_tkpas_id
-				join ref_kelas rk on rk.rkls_kode = tkp.ref_kelas_rkls_kode
-				join mst_unit_instalasi mui on mui.mins_kode = tkp.mst_unit_instalasi_mins_kode
-				join mst_unit_instalasi muip on muip.mins_kode = mui.mins_parent
-				left join trans_ruang_rawat trr on trr.trrwt_id = tld.trans_ruang_rawat_trrwt_id
-				left join mst_ruang mr on mr.msr_kode = trr.mst_ruang_msr_kode
-				left join mst_kamar_rawat mk on mk.mkrwt_kode = trr.mst_kmr_rwt_mkrwt_kode
-				left join ref_kelas rki on rki.rkls_kode = trr.ref_kelas_rkls_kode
 				inner join(
 					select 
 						dtld.trans_labu_darah_tlabudrh_id,
@@ -1294,7 +1453,7 @@ class Trans_distribusi_model extends MY_Model {
 	{
 		$query = $this->db->query("
 		    SELECT rals_kode AS kode,
-		           rals_nama AS NAMA
+		           rals_nama AS nama
 		    FROM ref_alasan
 		    WHERE COALESCE(rals_isaktif, '0') = '1'
 		      AND rals_rjtrans_kode = '15'

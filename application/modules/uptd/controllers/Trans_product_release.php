@@ -37,163 +37,202 @@ class Trans_product_release extends MY_Controller {
 		$data['kodeMapping'] = $this->kode_mapping;
 		$data['namapegawai'] = $this->trans_reg_donor_model->dbGetNamaPegawai();
 		$data['ketRelease'] = $this->trans_product_release_model->getKetRelease();
+
 		$this->render('view_trans_product_release', $data, $this->menu, FALSE);
 	}
 
 	public function load_cari_data() {
 		$response = array(
 			'valid' => false,
-			'data' => array(
-				'pendonor' => null,
-				'skrinning' => null,
-				'history_skrinning_check' => null,
-				'konfirmDarahAntibodi' => null,
-				'kesSampleSkrining' => null,
-				'detProductRelease' => null,
-				'riwayatSkriningAntibodi' => null,
-				'noKantongDarah' => null
-			),
+			'data' => array(),
 			'msg' => ''
 		);
-
-		if ((!empty($_POST['inputNoBarcode']) || !empty($_POST['inputNoKantong']))) {
+		if ((!empty($_POST['inputNoBarcode'])|| !empty($_POST['inputNoKantong']))) {
+			$response['valid'] = true;
 			$param = array(
-				'KODE_LABU' => $_POST['inputNoBarcode'],
-				'KODE_FISIK' => $_POST['inputNoKantong'],
-				'noBarcode' => $_POST['inputNoBarcode'],
+				'KODE_LABU' =>$_POST['inputNoBarcode'],
+				'KODE_FISIK' =>$_POST['inputNoKantong'],
+				'noBarcode'=>$_POST['inputNoBarcode'],
 			);
-			$singleParam = array('KODE_FISIK' => $_POST['inputNoKantong']);
-			
-			// $dataPartial = $this->trans_product_release_model->getPartialPenerimaanLabuDarah($param);
-			// menggunakan model pengiriman
+			$singleParam = array('KODE_FISIK' =>$_POST['inputNoKantong']);
+			$kodeLabuValues = [];
+			$response['data']['pendonor'] = null;
+			$response['data']['skrinning'] = null;
+			$response['data']['history_skrinning_check'] = null;
+			$response['data']['konfirmDarahAntibodi'] = null;
+			$response['data']['kesSampleSkrining'] = null;
+			$response['data']['detProductRelease'] = null;
+			$response['data']['riwayatSkriningAntibodi'] = null;
+			$response['data']['noKantongDarah'] = $_POST['inputNoKantong'];
+			// search for kode fisik 
 			$dataPartial = $this->pengiriman_komponen_ke_product_release_model->getPartialPenerimaanLabuDarah($param);
-			$dataResult = $this->trans_product_release_model->checkKodeIndukLabuDarah($param);
-			$dataLabuInduk = $this->trans_product_release_model->checkKodeIndukLabuDarah($param);
+			// search kode labu asal 
+			$dataLabuInduk = $this->trans_product_release_model->checkKodeIndukLabuDarah($param);	
 			$dataLabuIndukdariFisik = $this->trans_product_release_model->checkKodeLabuIndukDarahDariKodeFisik($param);
-
-			if ($dataPartial) {
+			//set new kode labu & pengecekan keterkaitan no labu fisik dan kantong
+			if ($dataPartial){
 				// $response['data']['dataPartial'] =$dataPartial->result() ;
 				foreach ($dataPartial->result() as $row => $value) {
 					if (empty($_POST['inputNoKantong'])) {
 						$param['KODE_FISIK'] =  $value->tpld_kode_fisik;
 						$singleParam['KODE_FISIK'] =  $value->tpld_kode_fisik;
-						$singleParam['kode_labu'] =  $value->tpld_kode_labu;
 						$response['data']['noKantongDarah'] = $value->tpld_kode_fisik;
 					} else {
 						if ($_POST['inputNoKantong'] == $value->tpld_kode_fisik) {
 							$param['KODE_FISIK'] =  $value->tpld_kode_fisik;
 							$singleParam['KODE_FISIK'] =  $value->tpld_kode_fisik;
-							$singleParam['kode_labu'] =  $value->tpld_kode_labu;
 							$response['data']['noKantongDarah'] = $value->tpld_kode_fisik;
 						} else {
 							$response['valid'] = false;
 							$response['msg'] = 'Inputan No Barcode bukan pasangan No Kantong';
 						}
 					}
+					
 				}
-			} else if ($dataResult) {
-				foreach ($dataResult as $row => $value) {
-					$singleParam['KODE_FISIK'] =  $value->kode_fisik;
-					$response['data']['noKantongDarah'] = $value->kode_fisik;
-				}
+				
 			}
-			if ($dataLabuInduk) {
+			if ($dataLabuInduk){
+				// $response['data']['dataLabuInduk'] =$dataLabuInduk ;
 				foreach ($dataLabuInduk as $row => $value) {
 					$singleParam['KODE_FISIK'] =  $value->kode_fisik_asal;
 					$response['data']['noKantongDarah'] = $value->kode_fisik_asal;
 				}
-			} else if ($dataLabuIndukdariFisik) {
+			}else if ($dataLabuIndukdariFisik){
+				// $response['data']['dataLabuIndukdariFisik'] =$dataLabuIndukdariFisik ;
 				foreach ($dataLabuIndukdariFisik as $row => $value) {
 					$param['KODE_LABU'] = $value->kode_labu;
+					
 				}
 			}
-
+			
 			$dataLabuAnakan = $this->trans_product_release_model->checkKodeAnakanLabuDarah($param);
 			// $response['data']['dataLabuAnakan'] =$dataLabuAnakan ;
-			if (!empty($_POST['inputNoKantong']) && empty($_POST['inputNoBarcode'])) {
-				if ($dataLabuAnakan) {
+			if(!empty($_POST['inputNoKantong']) && empty($_POST['inputNoBarcode'])){
+				if($dataLabuAnakan){
 					foreach ($dataLabuAnakan as $row => $value) {
 						$kodeLabuValues[] = "'" . $value->kode_labu . "'";
 					}
-
-					if (!empty($kodeLabuValues)) {
-						$kumpulanBarcode = implode(',', $kodeLabuValues);
-						$param['KODE_LABU'] = $kumpulanBarcode;
-						$param['kumpulanBarcode'] = $kumpulanBarcode;
+					
+					if($kodeLabuValues){
+						$param['KUMPULAN_KODE_LABU'] = implode(",", $kodeLabuValues);
 					}
 				}
 			}
+			
 
-			$response['data']['pendonor'] = $this->_upper($this->trans_product_release_model->loadDataPendonor($param));
-			// $response['data']['skrinning'] = $this->_upper($this->trans_product_release_model->loadDataSkrinning($param));
-            $dataSkrinning = $this->trans_hasil_skrinning_model->loadHasilSkrinningItem($singleParam);
-            $response['data']['skrinning'] = $this->_upper($dataSkrinning ? $dataSkrinning->result_array() : null);
+			if (!empty($param['KODE_FISIK']) && $response['valid'] ){
 
-			if ($response['data']['skrinning'] == null) {
-				$checkHistorySkrinning = $this->trans_product_release_model->checkHistorySkrinning($param);
-				if ($checkHistorySkrinning) {
-					$response['data']['history_skrinning_check'] = $checkHistorySkrinning[0]['info'];
+				$dataResult = $this->trans_product_release_model->loadDataPendonor($param );			
+				if ($dataResult) {			
+					$response['data']['pendonor'] = $dataResult;
+					if($dataResult[0]['no_kartu']){
+						$no_kartu['no_kartu'] = $dataResult[0]['no_kartu'];
+						$dataHistorySkrinning = $this->laporan_hasil_uji_saring_imltd_model->db_get_laporan($no_kartu );
+						if ($dataHistorySkrinning) {
+
+							$high_skrining_barcode = '';
+							$screening_types = ['hbsag_skrining', 'hcv_skrining', 'hiv_skrining', 'sifilis_skrining', 'utrio_skrining'];
+							foreach ($dataHistorySkrinning as $row) {
+							    $isReactive = false;
+							    foreach ($screening_types as $type) {
+							        if ($row[$type] !== '-' && $row[$type] >= BATAS_MIN_UJI_IMLTD) {
+							            $isReactive = true;
+							            break;
+							        }
+							    }
+							    if ($isReactive) {
+							        $high_skrining_barcode .= $row['no_barcode'] . '; ';
+							    }
+							}
+							
+							$messages = null;
+							if($high_skrining_barcode){
+								$messages = 'Pendonor pernah mendapatkan hasil high skrining IMLTD pada donasi dengan no barcode '.$high_skrining_barcode;
+
+							}
+							$response['data']['history_skrinning_check'] =  $messages;					
+							// $response['data']['history_skrinning'] = $dataHistorySkrinning;
+						} 
+					}
 				}
-			}
+				$dataSkrinning = $this->trans_hasil_skrinning_model->loadHasilSkrinningItem($singleParam );
+				if ($dataSkrinning) {			
+					$response['data']['skrinning'] = $dataSkrinning->result_array();
+				} 
 
-			// $response['data']['konfirmDarahAntibodi'] = $this->_upper($this->trans_product_release_model->getDataKonfirmasiDarahAntibodi($param));
-            $response['data']['konfirmDarahAntibodi'] = $this->_upper($this->trans_konfirmasi_darah_model->getDetTransKonfirmDarah($singleParam));
+				$dataKonfirmDarahAntibodi = $this->trans_konfirmasi_darah_model->getDetTransKonfirmDarahForProductRelease($singleParam );
+				// $response['data']['$dataKonfirmDarahAntibodi '] =$dataKonfirmDarahAntibodi ;
+				if ($dataKonfirmDarahAntibodi) {			
+					$refData = $this->trans_konfirmasi_darah_model->getRefUjiGolonganDarah();
+					$response['data']['$refData '] =$refData ;
+					$ref_lookup = [];
+					if (is_array($refData) && !empty($refData)) {
+					    foreach ($refData as $ref) {
+					    	$ref_lookup[$ref->rgugd_kode] = $ref->rgugd_nama;
+					    }
+					}
 
-			$response['data']['kesSampleSkrining'] = $this->_upper($this->trans_product_release_model->getKesSampleSkrinning($param));
+
+
+					$i=0;
+					foreach ($dataKonfirmDarahAntibodi as  $key =>  $item) {
+						$dataKonfirmDarahAntibodi[$i]['antia_text'] = $ref_lookup[$item['antia']];	
+						$dataKonfirmDarahAntibodi[$i]['antib_text'] = $ref_lookup[$item['antib']];	
+						$dataKonfirmDarahAntibodi[$i]['antid_text'] = $ref_lookup[$item['antid']];	
+						$dataKonfirmDarahAntibodi[$i]['anti_c_besar_text'] = $ref_lookup[$item['anti_c_besar']];	
+						$dataKonfirmDarahAntibodi[$i]['anti_c_kecil_text'] = $ref_lookup[$item['anti_c_kecil']];	
+						$dataKonfirmDarahAntibodi[$i]['anti_e_besar_text'] = $ref_lookup[$item['anti_e_besar']];		
+						$dataKonfirmDarahAntibodi[$i]['anti_e_kecil_text'] = $ref_lookup[$item['anti_e_kecil']];		
+						$dataKonfirmDarahAntibodi[$i]['anti_k_text'] = $ref_lookup[$item['anti_k']];		
+						$dataKonfirmDarahAntibodi[$i]['rhctrl_text'] = $ref_lookup[$item['rhctrl']];	
+						$dataKonfirmDarahAntibodi[$i]['cella1_text'] = $ref_lookup[$item['cella1']];	
+						$dataKonfirmDarahAntibodi[$i]['cellb_text'] = $ref_lookup[$item['cellb']];		
+						$dataKonfirmDarahAntibodi[$i]['s1_text'] = $ref_lookup[$item['s1']];	
+						$dataKonfirmDarahAntibodi[$i]['s2_text'] = $ref_lookup[$item['s2']];	
+						$dataKonfirmDarahAntibodi[$i]['s3_text'] = $ref_lookup[$item['s3']];	
+						$i++;	
+					}
+
+					$response['data']['konfirmDarahAntibodi'] = $dataKonfirmDarahAntibodi;
+				} 
+				$dataRiwayatSkriningAntibodi = $this->trans_konfirmasi_darah_model->getRiwayatSkriningDarah($param);
+				if ($dataRiwayatSkriningAntibodi) {			
+					$response['data']['riwayatSkriningAntibodi'] = $dataRiwayatSkriningAntibodi;
+				} 
+				$dataKesSampleSkrining = $this->trans_product_release_model->getKesSampleSkrinning($singleParam);
+				if ($dataKesSampleSkrining) {			
+					$response['data']['kesSampleSkrining'] = $dataKesSampleSkrining;
+				} 
+				if($param['KUMPULAN_KODE_LABU']){
+					$param['KODE_FISIK'] = null;
+					$param['KODE_LABU'] = null;
+				}
+				$dataDetProductRelease = $this->trans_product_release_model->getPengirimanKomponenDarahDetail($param);
+				if ($dataDetProductRelease) {			
+					$response['data']['detProductRelease'] = $dataDetProductRelease;
+				}
+				$params = array(
+						'KODE_LABU' =>$_POST['inputNoBarcode'],
+						'barcodeKantongDarah' => $_POST['inputNoBarcode']
+					);
+				if ($_POST['inputNoBarcode']){
+					$data = $this->trans_product_release_model->getDetailCetakLabelDarah($params);
+					$response['data']['tes'] = $data;
+
+					// $datas = $this->trans_olah_darah_model->dbGetDataKantongDarah($params);
+					// $response['data']['testing'] =  $datas->row_array();
+						
+				}
 			
-            $det = $this->pengiriman_komponen_ke_product_release_model->getPengirimanKomponenDarahDetail($singleParam);
-			$response['data']['detProductRelease'] = $this->_upper($det ? $det->result() : null);
-			
-            // $response['data']['riwayatSkriningAntibodi'] = $this->_upper($this->trans_product_release_model->getRiwayatSkriningAntibodi($param));
-            $response['data']['riwayatSkriningAntibodi'] = $this->_upper($this->trans_konfirmasi_darah_model->getRiwayatSkriningDarah($param));
 
-			$param_test = array(
-				'KODE_LABU' => '2602000160'
-			);
-			//$response['data']['tes'] = $this->_upper($this->pengiriman_komponen_ke_product_release_model->getPartialPenerimaanLabuDarah($param_test)->row());
+			}	
 
-
-			if ($response['data']['pendonor'] != null) {
-				$response['valid'] = true;
-			} else {
-				$response['msg'] = 'Data tidak ditemukan';
-			}
+ 
 		} else {
-			$response['msg'] = 'Data tidak valid, silahkan memasukkan barcode lain';
+			$response['msg'] = 'Silahkan memasukkan kriteria pencarian';
 		}
 		echo json_encode($response);
 	}
-
-    private function _upper($input) {
-        if (empty($input)) return $input;
-        
-        $output = array();
-        
-        if (is_object($input)) {
-             return array_change_key_case((array)$input, CASE_UPPER);
-        }
-        
-        if (is_array($input)) {
-            $keys = array_keys($input);
-            $is_assoc = array_keys($keys) !== $keys; 
-            
-            if ($is_assoc) {
-                return array_change_key_case($input, CASE_UPPER);
-            } else {
-                foreach ($input as $row) {
-                    if (is_object($row)) $row = (array)$row;
-                    if (is_array($row)) {
-                        $output[] = array_change_key_case($row, CASE_UPPER);
-                    } else {
-                        $output[] = $row;
-                    }
-                }
-                return $output;
-            }
-        }
-        
-        return $input;
-    }
 
 	public function save_data() {
 		$response = array(
@@ -375,7 +414,7 @@ class Trans_product_release extends MY_Controller {
 		$content .= 'TEXT 185,270,"0",0,12,12,"' . $jenisDarahNama . '"' . "\n";
 		$content .= 'TEXT 20,320,"0",0,8,8,"Darah non-reaktif terhadap:"' . "\n";
 		$content .= 'TEXT 350,350,"0",0,18,18,"' . $jenisRelease . '"' . "\n";
-		$content .= 'TEXT 350,400,"0",0,12,12,"' . $isFractionation . '"' . "\n";
+		$content .= 'TEXT 350,400,"0",0,8,8,"' . $isFractionation . '"' . "\n";
 
 		$refSkrining = $this->trans_olah_darah_model->dbGetRefSkrining();
 

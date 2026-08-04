@@ -164,9 +164,7 @@
                                 <th width="50">Nomor WO</th>
                                 <th width="50">No. RM</th>
                                 <th>Nama</th>
-                                <th width="100">Ruang</th>
-                                <th width="40">Kamar</th>
-                                <th width="70">Kelas</th>
+                
                             </tr>
                         </thead>
                         <tbody id="tbdHasilPencarian"></tbody>

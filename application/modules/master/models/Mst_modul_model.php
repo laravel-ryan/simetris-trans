@@ -138,32 +138,45 @@ class mst_modul_model extends MY_Model {
     }
 
     function insert($insertid, $data) {
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = FALSE;
         $this->db->trans_begin();
 
-        $this->db->insert('mst_modul', $data);
-        autoCreateModulePrivileges(array("modulid" => $insertid));
-
-        $this->db->trans_complete();
+        $insert = $this->db->insert('mst_modul', $data);
+        if ($insert) {
+            auto_create_module_privileges(array("modulid" => $insertid));
+        }
 
         if ($this->db->trans_status() === FALSE) {
+            $error = $this->db->error();
             $this->db->trans_rollback();
-            return "0";
+            $this->db->db_debug = $dbDebug;
+            return $error;
         } else {
             $this->db->trans_commit();
+            $this->db->db_debug = $dbDebug;
             return "1";
         }
     }
 
     function update($data, $id) {
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = FALSE;
         $this->db->where('mm_modulid', $id);
         $this->db->set('mm_lastupdate', 'CURRENT_TIMESTAMP', FALSE);
         $qry = $this->db->update('mst_modul', $data);
-        return "1";
+        $error = $qry ? array() : $this->db->error();
+        $this->db->db_debug = $dbDebug;
+        return $qry ? "1" : $error;
     }
 
     function delete($id) {
-        $this->db->delete('mst_modul', array('mm_modulid' => $id));
-        return "1";
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = FALSE;
+        $qry = $this->db->delete('mst_modul', array('mm_modulid' => $id));
+        $error = $qry ? array() : $this->db->error();
+        $this->db->db_debug = $dbDebug;
+        return $qry ? "1" : $error;
     }
 }
 

@@ -245,7 +245,7 @@
 							<span class="add-on left-col col-large">
 								<label for="inputGolDarah">Gol. Darah / Rhesus</label>
 							</span>
-							<?php showDropdownGolongandarah('name="inputGolDarah" id="inputGolDarah" class="input-mini" disabled'); ?>
+							<?php showDropdownGolongandarah('name="inputGolDarah" id="inputGolDarah" style="width:100px;" class="input-mini" disabled'); ?>
 							&nbsp;&sol;&nbsp;
 							<input id="inputRhesus" type="text" name="inputRhesus" class="input-mini" readonly>
 						</div>				
@@ -319,9 +319,10 @@
     </div>
 </div>
 <!--modal cari pasien-->
-<?php $this->load->view('uptd/view_modal_cari_wo_distribusi'); ?>
+<?php //$this->load->view('uptd/view_modal_cari_wo_distribusi'); ?>
+<?php $this->load->view('uptd/view_modal_cari_pasien_permintaan_darah'); ?>
 <!--modal cari wo-->
-<?php $this->load->view('uptd/view_modal_cari_wo_distribusi_by_wo'); ?>
+<?php $this->load->view('uptd/view_modal_cari_wo_permintaan'); ?>
 
 <?php $this->load->view('uptd/view_notif_cito_tanpa_crossmatch'); ?>
 <!--script utama-->
@@ -385,149 +386,17 @@
 
 	$(document).on('click', '#btnCari', function () {
 		$('#judulWo').text('Pencarian Data Pasien');
-		$('#mdlPencarian').modal('show');
+		$('#mdlPencarianPasienPermintaanDarah').modal('show');
 	});
 
 	$(document).on('click', '#btnCariWo', function () {
-		$('#mdlPencarianWo').modal('show');
+		$('#mdlPencarianWoPermintaan').modal('show');
 	});
 
 </script>
 
-<!--script cari pasien-->
+<!--script cari pasien (helpers moved to modal view)-->
 <script type="text/javascript">
-
-	var $tblHasilPencarian;
-
-	$(document).ready(function () {
-		// set to global variable
-		$tblHasilPencarian = $('#tblHasilPencarian').DataTable({
-			scrollY: "200px",
-			scrollX: false,
-			paging: false,
-			bFilter: true,
-			dom: 't',
-			ajax: {
-				url: '<?php echo site_url('uptd/trans_permintaan/cariDataPasien'); ?>',
-				type: 'post',
-				data: function () {
-					return $('#frmPencarian').serializeObject();
-				}
-			},
-			columns: [
-				{data: null, name: "no"},
-				{data: "noreg", className: 'col-center'},
-				{data: "tgl_reg", className: 'col-center'},
-				{data: "no_wo", className: 'col-center'},
-				{data: "norm", className: 'col-center'},
-				{data: "nama"},
-				{data: "ruang"},
-				{data: "kamar"},
-				{data: "kelas"},
-				{data: "id_kunj", "visible": false},
-				{data: "id_wo", "visible": false},
-				{data: "no_wo", "visible": false},
-				{data: "tgl_wo", "visible": false},
-				{data: "jam_wo", "visible": false},
-				{data: "tgl_lahir", "visible": false},
-				{data: "umur", "visible": false},
-				{data: "alamat", "visible": false},
-				{data: "goldar", "visible": false},
-				{data: "rhesus", "visible": false},
-				{data: "komp_darah", "visible": false},
-				{data: "jml_req", "visible": false},
-				{data: "jml_dist", "visible": false},
-				{data: "ruang_kode", "visible": false},
-				{data: "dokter", "visible": false},
-				{data: "tgl_dist", "visible": false},
-				{data: "jam_dist", "visible": false},
-				{data: "pengambil", "visible": false}
-			],
-			rowCallback: function (row, data, index) {
-				var no = index + 1;
-				$(row).find('td:eq(0)').html(no);
-			}
-		});
-	});
-
-	$(document).on('click', '#btnSubmitPencarian', function () {
-		$('#tblLoadingAnimationHasilPencarian').show();
-		$tblHasilPencarian.ajax.reload(function (response) {
-			if (!response.status) {
-				toastr.error(response.msg);
-			}
-
-			$('#tblLoadingAnimationHasilPencarian').hide();
-		});
-	});
-
-	$(document).on('click', '#tblHasilPencarian tr', function () {
-		var $tr = $(this);
-		var data = $tblHasilPencarian.row($tr).data();
-
-		if (data && typeof data.id_kunj !== 'undefined') {
-			clearFields('frmPasien');
-
-			saveDataPasien(data);
-
-			$('#inputDokterDpjp').val(data.dokter_dpjp);
-			$('#inputRuanganTerakhir').val(data.ruang_terakhir);
-			$('#inputNamaPasien').val(data.nama);
-			$('#inputUmur').val(data.umur);
-			$('#inputTglLahir').val(data.tgl_lahir);
-			$('#inputAlamat').val(data.alamat_lengkap);
-			$('#inputNoRm').val(data.norm);
-
-			$('#inputDokterDpjp').val(data.dokter_dpjp);
-			$('#inputKodeDokterDpjp').val(data.kode_pegawai_dpjp);
-
-			$('#inputCaraBayar').val(data.cara_bayar);
-
-			$('#inputIdWo').val(data.id_wo);
-			$('#inputNoWo').val(data.no_wo);
-			$('#inputNoReg').val(data.noreg);
-
-			var register = data.tgl_jam_reg ? data.tgl_jam_reg.split(' ') : '';
-			var tglReg = register ? register[0] : '';
-			var jamReg = register ? register[1] : '';
-			$('#inputTglReg').val(tglReg);
-			$('#inputJamReg').val(jamReg);
-			$('#inputGolDarah').val(data.goldar);
-			$('#inputRhesus').val(data.rhesus_nama);
-
-			$('#inputRuang').val(data.ruang_kode);
-			$('#inputDokter').val(data.dokter);
-
-			$('#input_general_norm').val(data.norm);
-			$('#input_general_kode_kunjungan').val(data.id_kunj);
-			$('#input_general_noreg').val(data.noreg);
-			$('#input_general_nama_poli').val(data.ruang);
-			$('#input_general_kode_poli').val(data.ruang_kode);
-			$('#input_general_kode_ruang_rawat').val(data.id_tr_ruang_rawat);
-			$('#InputKodeGolonganDarah').val(data.goldar);
-			$('#hiddenKodeGolonganDarah').val(data.goldar);
-			$('#hiddenKodeRhesus').val(data.rhesus);
-
-			setDataWo();
-			if (parseInt(data.id_wo) > 0) { //sudah ada WO
-				$('#inputTglDistribusi').val((data.tgl_dist === null) ? getServerDate() : data.tgl_dist);
-				$('#inputJamDistribusi').val((data.jam_dist === null) ? getServerTime() : data.jam_dist);
-			} else { //belum ada WO
-				$('#inputKomponenDarah').val('');
-				$('#inputJmlPermintaan').val('0');
-				$('#inputJmlDistribusi').val('0');
-			}
-			$('#btnTambahWOLabuDarah').prop('disabled', false);
-			$('#btnSimpanWOLabuDarah').prop('disabled', false);
-			$('#mdlPencarian').modal('hide');
-
-			var paramsInfoReaksi = {
-				noRm: data.norm
-			};
-			ajaxLoadInfoReaksiTransfusi(paramsInfoReaksi);
-		}
-
-	});
 
 	function saveDataPasien(data){
 		$.ajax({
@@ -587,73 +456,131 @@
 		}
 	}
 
-	$(document).on('click', '#tblHasilPencarianWo tr', function () {
+	// Pencarian data pasien
+	$(document).on('click', '#tblHasilPencarianPasienPermintaanDarah tr', function () {
 		var $tr = $(this);
-		var data = $tblHasilPencarianWo.row($tr).data();
+		var data = $tblHasilPencarianPasienPermintaanDarah.row($tr).data();
+		saveDataPasien(data);
+		setDataPasienPermintaanDarah(data);
+		$('#mdlPencarianPasienPermintaanDarah').modal('hide');
+	});
 
-		if (data && typeof data.idKunj !== 'undefined') {
+	function setDataPasienPermintaanDarah(data){
+		if (data && typeof data.id_kunj !== 'undefined') 
+		{
 			clearFields('frmPasien');
-			$.ajax({
-				url: "<?php echo site_url('uptd/trans_permintaan/loadDataPasien2') ?>",
-				type: 'post',
-				dataType: 'json',
-				data: {noRm:data.noRm},
-				success: function (resp) {
-					$('#inputDokterDpjp').val(resp.dokter_dpjp_terakhir);
-					$('#inputRuanganTerakhir').val(resp.ruang_terakhir);
-					$('#inputNamaPasien').val(resp.nama);
-					$('#inputUmur').val(resp.umur);
-					$('#inputTglLahir').val(resp.tgl_lahir);
-					$('#inputAlamat').val(resp.alamat);
-					$('#inputNoRm').val(resp.no_rm);
-				}
-			});
-			$('#inputCaraBayar').val(data.caraBayar);
-			$('#inputIdWo').val(data.idWo);
-			idLabuDipilih = data.idWo;
-			$('#inputNoWo').val(data.noWo);
-			$('#inputNoReg').val(data.noRegistrasi);
+			$('#btnTambahWOLabuDarah').prop('disabled', false);
 
-			var register = data.tanggaljamRegistrasi ? data.tanggaljamRegistrasi.split(' ') : '';
+			$('#inputDokterDpjp').val(data.dokter_dpjp);
+			$('#inputRuanganTerakhir').val(data.ruang_terakhir);
+			$('#inputNamaPasien').val(data.nama);
+			$('#inputUmur').val(data.umur);
+			$('#inputTglLahir').val(data.tgl_lahir);
+			$('#inputAlamat').val(data.alamat_lengkap);
+			$('#inputNoRm').val(data.norm);
+			$('#inputDokterDpjp').val(data.dokter_dpjp);
+			$('#inputKodeDokterDpjp').val(data.kode_pegawai_dpjp);
+			$('#inputCaraBayar').val(data.cara_bayar);
+			$('#inputIdWo').val(data.id_wo);
+			$('#inputNoWo').val(data.no_wo);
+			$('#inputNoReg').val(data.noreg);
+			var register = data.tgl_jam_reg ? data.tgl_jam_reg.split(' ') : '';
 			var tglReg = register ? register[0] : '';
 			var jamReg = register ? register[1] : '';
 			$('#inputTglReg').val(tglReg);
 			$('#inputJamReg').val(jamReg);
-			$('#inputGolDarah').val(data.golDarahKodeMpas);
-			$('#inputRhesus').val(data.rhesusMpas);
-
-			$('#inputRuang').val(data.kodeRuang);
-			$('#inputDokter').val(data.kodeDokter);
-
-			$('#input_general_norm').val(data.noRm);
-			$('#input_general_kode_kunjungan').val(data.idKunj);
-			$('#input_general_noreg').val(data.noRegistrasi);
-			$('#input_general_nama_poli').val(data.namaRuang);
-			$('#input_general_kode_poli').val(data.kodeRuang);
-			$('#input_general_kode_ruang_rawat').val(data.kodeRuangRawat);
-			$('#InputKodeGolonganDarah').val(data.golDarah);
-			$('#hiddenKodeGolonganDarah').val(data.golDarahKode);
-			$('#hiddenKodeRhesus').val(data.rhesusKode);
-			
+			$('#inputGolDarah').val(data.goldar);
+			$('#inputRhesus').val(data.rhesus_nama);
+			$('#inputRuang').val(data.ruang_kode);
+			$('#inputDokter').val(data.dokter);
+			$('#input_general_norm').val(data.norm);
+			$('#input_general_kode_kunjungan').val(data.id_kunj);
+			$('#input_general_noreg').val(data.noreg);
+			$('#input_general_nama_poli').val(data.ruang);
+			$('#input_general_kode_poli').val(data.ruang_kode);
+			$('#input_general_kode_ruang_rawat').val(data.id_tr_ruang_rawat);
+			$('#InputKodeGolonganDarah').val(data.goldar);
+			$('#hiddenKodeGolonganDarah').val(data.goldar);
+			$('#hiddenKodeRhesus').val(data.rhesus);
 			setDataWo();
-			if (parseInt(data.idWo) > 0) { //sudah ada WO
-				$('#inputTglDistribusi').val((data.tanggalDist === null) ? getServerDate() : data.tanggalDist);
-				$('#inputJamDistribusi').val((data.jamDist === null) ? getServerTime() : data.jamDist);
-			} else { //belum ada WO
+			if (parseInt(data.id_wo) > 0) {
+				$('#inputTglDistribusi').val((data.tgl_dist === null) ? getServerDate() : data.tgl_dist);
+				$('#inputJamDistribusi').val((data.jam_dist === null) ? getServerTime() : data.jam_dist);
+			} else {
 				$('#inputKomponenDarah').val('');
 				$('#inputJmlPermintaan').val('0');
 				$('#inputJmlDistribusi').val('0');
 			}
+
 			$('#btnTambahWOLabuDarah').prop('disabled', false);
 			$('#btnSimpanWOLabuDarah').prop('disabled', false);
-			$('#mdlPencarianWo').modal('hide');
+			$('#mdlPencarianWoPermintaan').modal('hide');
 
 			var paramsInfoReaksi = {
-				noRm: data.noRm
+				noRm: data.norm
 			};
 			ajaxLoadInfoReaksiTransfusi(paramsInfoReaksi);
+		}else{
+			bootbox.alert('Data permintaan tidak valid. Silahkan pilih data pasien/WO yang valid.');
 		}
+	}
+
+	// Pencarian data WO
+	$(document).on('click', '#tblHasilPencarianWoPermintaan tr', function () {
+		var $tr = $(this);
+		var data = $tblHasilPencarianWoPermintaan.row($tr).data();
+		setDataWoPermintaanDarah(data);
+		$('#mdlPencarianWoPermintaan').modal('hide');
 	});
+
+
+	function setDataWoPermintaanDarah(data){
+		clearFields('frmPasien');
+			$('#btnTambahWOLabuDarah').prop('disabled', false);
+
+			$('#inputDokterDpjp').val(data.nama_dokter);
+			$('#inputRuanganTerakhir').val(data.kode_ruang);
+			$('#inputNamaPasien').val(data.nama_pasien);
+			$('#inputUmur').val(data.umur);
+			$('#inputTglLahir').val(data.tanggal_lahir);
+			$('#inputAlamat').val(data.alamat);
+			$('#inputNoRm').val(data.no_rm);
+			$('#inputKodeDokterDpjp').val(data.kode_dokter);
+			$('#inputCaraBayar').val(data.cara_bayar);
+			$('#inputIdWo').val(data.id_wo);
+			$('#inputNoWo').val(data.no_wo);
+			$('#inputNoReg').val(data.no_registrasi);
+			var register = data.tanggaljam_registrasi ? data.tanggaljam_registrasi.split(' ') : '';
+			var tglReg = register ? register[0] : '';
+			var jamReg = register ? register[1] : '';
+			$('#inputTglReg').val(tglReg);
+			$('#inputJamReg').val(jamReg);
+			$('#inputGolDarah').val(data.gol_darah_kode_mpas);
+			$('#inputRhesus').val(data.rhesus);
+			$('#inputRuang').val(data.ruang_kode);
+
+			$('#inputDokter').val(data.dokter);
+			$('#input_general_norm').val(data.no_rm);
+			$('#input_general_kode_kunjungan').val(data.id_kunj);
+			$('#input_general_noreg').val(data.no_registrasi);
+			$('#input_general_nama_poli').val(data.nama_ruang);
+			//$('#input_general_kode_poli').val(data.ruang_kode);
+			//$('#input_general_kode_ruang_rawat').val(data.id_tr_ruang_rawat);
+			$('#InputKodeGolonganDarah').val(data.gol_darah_kode_mpas);
+			$('#hiddenKodeGolonganDarah').val(data.gol_darah_kode_mpas);
+			$('#hiddenKodeRhesus').val(data.rhesus);
+			setDataWo();
+			
+
+			$('#btnTambahWOLabuDarah').prop('disabled', false);
+			$('#btnSimpanWOLabuDarah').prop('disabled', false);
+			$('#mdlPencarianWoPermintaan').modal('hide');
+
+			var paramsInfoReaksi = {
+				noRm: data.no_rm
+			};
+			ajaxLoadInfoReaksiTransfusi(paramsInfoReaksi);
+	}
 
 </script>
 

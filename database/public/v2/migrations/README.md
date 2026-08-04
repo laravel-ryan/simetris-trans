@@ -1,0 +1,24 @@
+-- ============================================================
+-- MIGRATIONS — Perubahan Skema Database
+-- ============================================================
+-- Folder ini berisi file ALTER TABLE untuk perubahan skema
+-- (penambahan kolom, perubahan tipe data, dll).
+--
+-- Konvensi penamaan: {NNN}-{deskripsi singkat}.sql
+-- Contoh: 001-add-kolom-nik-mst_pasien.sql
+--
+-- Best practices:
+-- 1. Gunakan IF NOT EXISTS / IF EXISTS agar idempoten
+-- 2. Satu file = satu perubahan logis (bisa beberapa statement)
+-- 3. Nomor prefix menentukan urutan eksekusi
+-- 4. Jangan ubah file yang sudah pernah di-commit & dijalankan
+--    (tambah file baru dengan nomor lebih tinggi)
+--
+-- ============================================================
+-- Pola umum ALTER TABLE:
+-- ------------------------------------------------------------
+--   ALTER TABLE "nama_tabel" ADD COLUMN IF NOT EXISTS "kolom" TYPE ...;
+--   ALTER TABLE "nama_tabel" ALTER COLUMN "kolom" TYPE ...;
+--   ALTER TABLE "nama_tabel" DROP COLUMN IF EXISTS "kolom";
+--   ALTER TABLE "nama_tabel" ADD CONSTRAINT IF NOT EXISTS ...;
+-- ============================================================

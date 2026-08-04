@@ -132,124 +132,147 @@ class Pengiriman_komponen_ke_product_release_model extends MY_Model {
 		}
 		if ($where === ""){return FALSE;}
 		$query = $this->db->query("
-		    SELECT DISTINCT 
-		        dtkldu.dtkldu_id,
-		        dtkldu.dtkldu_isreject,
-		        dtkldu.dtkldu_isperiksa,
-		        dtkldu.dtkldu_ket_reject,
-		        dtkldu.ref_alasan_rals_kode,
-		        dtkldu.dtkldu_kode_labu,
-		        dtkldu.ref_alasan_rals_kode_release,
-		        tpld.tpld_is_for_fractionation,
-		        dtkldu.dtkldu_insertdate,
-		        dtkldu.dtkldu_volume_verif,
-		        dtkldu.dtkldu_is_periksa_fisik,
-		        dtkldu.dtkldu_jenis_release,
-		        dtkldu.dtkldu_ket_release,
-		        dtkldu.dtkldu_user_release,
-		        dtkldu.dtkldu_user_cek,
-		        dtkldu.dtkldu_user_mutu,
-		        dtkldu.dtkldu_user_dokter,
-		        dtkldu.mst_pegawai_mpg_kode_dkt,
-		        dtkldu.dtkldu_isverif,
-		        tpld.tpld_kode_fisik,
-		        tpld2.tpld_durasi_aftap,
-		        TO_CHAR(tpld.tpld_tgl_status_release, 'DD-MM-YYYY HH24:MI') AS tgl_release,
-		        CASE 
-		            WHEN tpld.tpld_kode_labu_asal IS NOT NULL THEN
-		                CASE 
-		                    WHEN tpld2.tpld_tgl_aftaf_drh_luar_rs IS NOT NULL THEN 
-		                        TO_CHAR(tpld2.tpld_tgl_aftaf_drh_luar_rs, 'DD-MM-YYYY HH24:MI')
-		                    WHEN tpld2.tpld_tgl_aftaf_drh_luar_rs IS NULL THEN 
-		                        TO_CHAR(tpld.tpld_tgl_penerimaan, 'DD-MM-YYYY HH24:MI')
-		                    ELSE ''
-		                END
-		            WHEN tpld.tpld_tgl_aftaf_drh_luar_rs IS NOT NULL THEN 
-		                TO_CHAR(tpld.tpld_tgl_aftaf_drh_luar_rs, 'DD-MM-YYYY HH24:MI')
-		            ELSE TO_CHAR(tpld.tpld_tgl_penerimaan, 'DD-MM-YYYY HH24:MI')
-		        END AS tgl_penerimaan,
-		        TO_CHAR(tpld.tpld_tgl_olah, 'DD-MM-YYYY HH24:MI') AS tgl_olah_darah,
-		        rjd.rjdrh_nama,
-		        tpld.ref_jenis_darah_rjdrh_kode,
-		        CASE 
-		            WHEN tpld.tpld_status_penerimaan = '1' AND tpld.tpld_kode_labu_asal IS NULL THEN rgd.rgd_kode
-		            WHEN tpld.tpld_status_penerimaan = '2' AND tpld.tpld_kode_labu_asal IS NULL THEN rgd_inner.rgd_kode
-		            WHEN tpld.tpld_status_penerimaan = '1' AND tpld.tpld_kode_labu_asal IS NOT NULL THEN 
-		                CASE 
-		                    WHEN tpld2.tpld_status_penerimaan = '2' THEN rgd_inner2.rgd_kode 
-		                    ELSE rgd2.rgd_kode 
-		                END
-		            ELSE NULL
-		        END AS goldar_kode,
-		        CASE 
-		            WHEN tpld.tpld_status_penerimaan = '1' AND tpld.tpld_kode_labu_asal IS NULL THEN tmcp.tmcp_rhesus
-		            WHEN tpld.tpld_status_penerimaan = '2' AND tpld.tpld_kode_labu_asal IS NULL THEN tpld.tpld_rhesus
-		            WHEN tpld.tpld_status_penerimaan = '1' AND tpld.tpld_kode_labu_asal IS NOT NULL THEN 
-		                CASE 
-		                    WHEN tpld2.tpld_status_penerimaan = '2' THEN tpld2.tpld_rhesus
-		                    ELSE tmcp2.tmcp_rhesus 
-		                END
-		            ELSE NULL
-		        END AS rhesus_kode,
-		        CASE 
-		            WHEN tpld.tpld_status_penerimaan = '1' AND tpld.tpld_kode_labu_asal IS NULL THEN 
-		                CASE 
-		                    WHEN tmcp.tmcp_rhesus = '1' THEN rgd.rgd_nama || '(+)'  
-		                    WHEN tmcp.tmcp_rhesus = '2' THEN rgd.rgd_nama || '(-)' 
-		                    ELSE rgd.rgd_nama 
-		                END
-		            WHEN tpld.tpld_status_penerimaan = '2' AND tpld.tpld_kode_labu_asal IS NULL THEN 
-		                CASE 
-		                    WHEN tpld.tpld_rhesus = '1' THEN rgd_inner.rgd_nama || '(+)'  
-		                    WHEN tpld.tpld_rhesus = '2' THEN rgd_inner.rgd_nama || '(-)' 
-		                    ELSE rgd_inner.rgd_nama 
-		                END
-		            WHEN tpld.tpld_status_penerimaan = '1' AND tpld.tpld_kode_labu_asal IS NOT NULL THEN 
-		                CASE 
-		                    WHEN tpld2.tpld_status_penerimaan = '2' THEN
-		                        CASE 
-		                            WHEN tpld2.tpld_rhesus = '1' THEN rgd_inner2.rgd_nama || '(+)'  
-		                            WHEN tpld2.tpld_rhesus = '2' THEN rgd_inner2.rgd_nama || '(-)' 
-		                            ELSE rgd_inner2.rgd_nama 
-		                        END
-		                    ELSE
-		                        CASE 
-		                            WHEN tmcp2.tmcp_rhesus = '1' THEN rgd2.rgd_nama || '(+)'  
-		                            WHEN tmcp2.tmcp_rhesus = '2' THEN rgd2.rgd_nama || '(-)' 
-		                            ELSE rgd2.rgd_nama 
-		                        END
-		                END
-		            ELSE '-'
-		        END AS goldar_rhesus,
-		        CASE 
-		            WHEN dtkldu.dtkldu_isreject = '0' THEN 'Kirim'
-		            WHEN dtkldu.dtkldu_isreject = '1' THEN 'Reject'
-		            ELSE '-'
-		        END AS text_is_reject,
-		        CASE 
-		            WHEN dtkldu.dtkldu_isperiksa = '1' THEN 'Sudah Diperiksa'
-		            ELSE 'Belum Diperiksa'
-		        END AS text_is_periksa
-		    FROM det_tr_kirim_labu_darah_uptd dtkldu
-		    LEFT JOIN trans_penerimaan_labu_darah tpld ON tpld.tpld_kode_labu = dtkldu.dtkldu_kode_labu
-		    LEFT JOIN trans_penerimaan_labu_darah tpld2 ON tpld2.tpld_kode_labu = tpld.tpld_kode_labu_asal 
-		    LEFT JOIN trans_med_check_pendonor tmcp ON tmcp.tmcp_id = tpld.trans_med_checkup_tmcp_id
-		        AND COALESCE(tmcp.tmcp_isbatal, '0') = '0'
-		        AND COALESCE(tmcp.tmcp_status_diterima_labu, '0') = '1'
-		    LEFT JOIN ref_jenis_darah rjd ON rjd.rjdrh_kode = tpld.ref_jenis_darah_rjdrh_kode
-		    LEFT JOIN ref_goldar rgd ON rgd.rgd_kode = tmcp.ref_goldar_rgd_kode
-		    LEFT JOIN ref_goldar rgd_inner ON rgd_inner.rgd_kode = tpld.ref_goldar_rgd_kode
-		    LEFT JOIN trans_med_check_pendonor tmcp2 ON tmcp2.tmcp_id = tpld2.trans_med_checkup_tmcp_id
-		        AND COALESCE(tmcp2.tmcp_isbatal, '0') = '0'
-		        AND COALESCE(tmcp2.tmcp_status_diterima_labu, '0') = '1'
-		    LEFT JOIN mst_pendonor_darah mpd2 ON mpd2.mpd_no_kartu = tmcp2.mst_pend_drh_mpd_no_kartu
-		    LEFT JOIN ref_goldar rgd2 ON rgd2.rgd_kode = mpd2.ref_goldar_rgd_kode
-		    LEFT JOIN ref_goldar rgd_inner2 ON rgd_inner2.rgd_kode = tpld2.ref_goldar_rgd_kode
-		    LEFT JOIN ref_alasan ra ON ra.rals_kode = dtkldu.ref_alasan_rals_kode
-		    WHERE dtkldu_isbatal = '0' 
-		      AND dtkldu.ref_lok_proses_uptd_rlpu_kode = '12'
+		    select distinct
+    dtkldu.dtkldu_id as dtkldu_id,
+    dtkldu.dtkldu_isreject as dtkldu_isreject,
+    dtkldu.dtkldu_isperiksa as dtkldu_isperiksa,
+    dtkldu.dtkldu_ket_reject as dtkldu_ket_reject,
+    dtkldu.dtkldu_kode_labu as dtkldu_kode_labu,
+    dtkldu.dtkldu_insertdate as dtkldu_insertdate,
+    dtkldu.dtkldu_volume_verif as dtkldu_volume_verif,
+    dtkldu.dtkldu_is_periksa_fisik as dtkldu_is_periksa_fisik,
+    dtkldu.dtkldu_jenis_release as dtkldu_jenis_release,
+    case
+        when dtkldu.dtkldu_jenis_release = '1' then 'Released'
+        when dtkldu.dtkldu_jenis_release = '2' then 'Hold'
+        when dtkldu.dtkldu_jenis_release = '3' then 'Rejected'
+        else 'Belum Ditentukan'
+    end as jenis_release,
+    dtkldu.dtkldu_ket_release as dtkldu_ket_release,
+    dtkldu.ref_alasan_rals_kode_release as dtkldu_ref_alasan_rals_kode_release,
+    dtkldu.dtkldu_user_release as dtkldu_user_release,
+    dtkldu.dtkldu_user_cek as dtkldu_user_cek,
+    dtkldu.dtkldu_user_mutu as dtkldu_user_mutu,
+    dtkldu.dtkldu_user_dokter as dtkldu_user_dokter,
+    dtkldu.mst_pegawai_mpg_kode_dkt as dtkldu_mst_pegawai_mpg_kode_dkt,
+    dtkldu.dtkldu_isverif as dtkldu_isverif,
+    tpld.tpld_kode_fisik as tpld_kode_fisik,
+    tpld.tpld_is_for_fractionation as is_for_fractionation,
+    tpld2.tpld_durasi_aftap as tpld2_durasi_aftap,
+    case
+        when tpld.tpld_kode_labu_asal is not null then
+            case
+                when tpld3.tpld_tgl_aftaf_drh_luar_rs is not null then
+                    to_char(tpld3.tpld_tgl_aftaf_drh_luar_rs, 'DD-MM-YYYY HH24:MI')
+                when tpld3.tpld_tgl_aftaf_drh_luar_rs is null then
+                    to_char(tpld.tpld_tgl_penerimaan, 'DD-MM-YYYY HH24:MI')
+                else ''
+            end
+        when tpld.tpld_tgl_aftaf_drh_luar_rs is not null then
+            to_char(tpld.tpld_tgl_aftaf_drh_luar_rs, 'DD-MM-YYYY HH24:MI')
+        else
+            to_char(tpld.tpld_tgl_penerimaan, 'DD-MM-YYYY HH24:MI')
+    end as tgl_penerimaan,
+    to_char(tpld.tpld_tgl_olah, 'DD-MM-YYYY HH24:MI') as tgl_olah_darah,
+    to_char(tpld.tpld_tgl_status_release, 'DD-MM-YYYY HH24:MI') as tgl_release,
+    to_char(tpld.tpld_tgl_status_release, 'DD-MM-YYYY ') as tgl_status_release,
+    to_char(tpld.tpld_tgl_status_release, 'HH24:MI') as jam_status_release,
+    rjd.rjdrh_nama as rjd_rdrh_nama,
+    rjd.rjdrh_berat_jenis as berat_jenis_darah,
+    rjd.rjdrh_jenis as jenis_komp_berat_kantong,
+    case
+        when rjd.rjdrh_jenis = '1' then mkld.mkld_berat_komp_sel_drh_merah
+        when rjd.rjdrh_jenis = '2' then mkld.mkld_berat_komp_trombosit
+        when rjd.rjdrh_jenis = '3' then mkld.mkld_berat_komp_plasma
+        else null
+    end as berat_kantong,
+    tpld.ref_jenis_darah_rjdrh_kode as kode_jenis_darah,
+    tpld.det_mst_kant_labu_drh_dmkld_kd as kode_kantong_labu_drh,
+    rvld.rvlb_nama as rvld_rvlb_nama,
+    rg.rgd_nama ||
+        case
+            when tmcp.tmcp_rhesus = '1' then '(+)'
+            else '(-)'
+        end as goldar_rhesus,
+    case
+        when dtkldu.dtkldu_isreject = '0' then 'Kirim'
+        when dtkldu.dtkldu_isreject = '1' then 'Reject'
+        else '-'
+    end as text_is_reject,
+    case
+        when dtkldu.dtkldu_isperiksa = '1' then 'Sudah Diperiksa'
+        else 'Belum Diperiksa'
+    end as text_is_periksa,
+    rtrim(
+        ltrim(mp1.mpg_gelar_depan || ' ', ' ') ||
+        trim(mp1.mpg_nama) || ', ' ||
+        ltrim(mp1.mpg_gelar_belakang || ', ', ' ,'),
+        ' ,'
+    ) as pegawai_release,
+    rtrim(
+        ltrim(mp2.mpg_gelar_depan || ' ', ' ') ||
+        trim(mp2.mpg_nama) || ', ' ||
+        ltrim(mp2.mpg_gelar_belakang || ', ', ' ,'),
+        ' ,'
+    ) as pegawai_cek,
+    rtrim(
+        ltrim(mp3.mpg_gelar_depan || ' ', ' ') ||
+        trim(mp3.mpg_nama) || ', ' ||
+        ltrim(mp3.mpg_gelar_belakang || ', ', ' ,'),
+        ' ,'
+    ) as pegawai_dokter_pj
+from det_tr_kirim_labu_darah_uptd dtkldu
+left join trans_penerimaan_labu_darah tpld
+    on tpld.tpld_kode_labu = dtkldu.dtkldu_kode_labu
+left join det_mst_kantong_labu_darah dmkld
+    on dmkld.dmkld_kode = tpld.det_mst_kant_labu_drh_dmkld_kd
+left join mst_kantong_labu_darah mkld
+    on mkld.mkld_kode = dmkld.mst_kant_labu_darah_mkld_kd
+   and mkld.mkld_is_aktif = '1'
+left join (
+    select *
+    from (
+        select
+            tpl.tpld_kode_fisik,
+            tpl.tpld_durasi_aftap,
+            row_number() over (
+                partition by tpl.tpld_kode_fisik
+                order by tpl.tpld_durasi_aftap desc
+            ) as rn
+        from trans_penerimaan_labu_darah tpl
+        where tpl.tpld_durasi_aftap is not null
+    )
+    where rn = 1
+) tpld2
+    on tpld.tpld_kode_fisik = tpld2.tpld_kode_fisik
+left join trans_penerimaan_labu_darah tpld3
+    on tpld3.tpld_kode_labu = tpld.tpld_kode_labu_asal
+left join ref_volume_labu_darah rvld
+    on rvld.rvlb_kode = dtkldu.ref_volume_labu_drh_rvlb_kd
+left join trans_med_check_pendonor tmcp
+    on tmcp.tmcp_id = tpld.trans_med_checkup_tmcp_id
+   and coalesce(tmcp.tmcp_isbatal, '0') = '0'
+   and coalesce(tmcp.tmcp_status_diterima_labu, '0') = '1'
+left join ref_jenis_darah rjd
+    on rjd.rjdrh_kode = tpld.ref_jenis_darah_rjdrh_kode
+left join ref_goldar rg
+    on rg.rgd_kode = tmcp.ref_goldar_rgd_kode
+left join mst_pegawai mp1
+    on mp1.mpg_kode = dtkldu.dtkldu_user_release::text
+left join mst_pegawai mp2
+    on mp2.mpg_kode = dtkldu.dtkldu_user_cek::text
+left join mst_pegawai mp3
+    on mp3.mpg_kode = dtkldu.dtkldu_user_dokter::text
+left join ref_alasan ra
+    on ra.rals_kode = dtkldu.ref_alasan_rals_kode_release
+where dtkldu.dtkldu_isbatal = '0'
+  and dtkldu.dtkldu_isreject = '0'
+  and dtkldu.dtkldu_isperiksa = '1'
+  and dtkldu.ref_lok_proses_uptd_rlpu_kode = '12'
 		      $where
 		");
+
+
 
 		if ($query->num_rows() > 0) {
 			return $query;

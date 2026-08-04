@@ -227,9 +227,9 @@ a:hover, a:focus { color: #FFCB00; text-decoration: underline; }
                                     <div class="checkboxdiv"><input type="checkbox" id="check_all_O" class="big big-O check_all_modul" data-privileges="O"><label class="blank" title="Validate" for="check_all_O">&nbsp;</label></div>
                                     <div class="checkboxdiv"><input type="checkbox" id="check_all_N" class="big big-N check_all_modul" data-privileges="N"><label class="blank" title="Cancel Validation" for="check_all_N">&nbsp;</label></div>
                                 </div>
-                                <form id="modulPrivilegesForm">
+                                <div id="modulPrivilegesForm">
                                     <div id="modultree"></div>
-                                </form>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -273,6 +273,15 @@ a:hover, a:focus { color: #FFCB00; text-decoration: underline; }
 <script type="text/javascript" src="<?php echo base_url('assets/js/jquery.json-list.js') ?>"></script>
 
 <script type="text/javascript">
+    var privilegeSelection = {};
+
+    function initializePrivilegeSelection() {
+        privilegeSelection = {};
+        $('#modultree input[type="checkbox"][name]').each(function(){
+            privilegeSelection[this.name] = $(this).is(':checked');
+        });
+    }
+
     $(document).ready(function() {
 
         $('#tableGroup').dataTable({
@@ -292,10 +301,14 @@ a:hover, a:focus { color: #FFCB00; text-decoration: underline; }
         $('.check_all_modul').click(function(){
             var privileges = $(this).data('privileges');
             if($(this).is(':checked')){
-                $('.toggle-'+privileges).prop('checked',true);
+                $('#modultree .toggle-'+privileges).prop('checked',true).trigger('change');
             } else {
-                $('.toggle-'+privileges).prop('checked',false);
+                $('#modultree .toggle-'+privileges).prop('checked',false).trigger('change');
             }
+        });
+
+        $(document).on('change', '#modultree input[type="checkbox"][name]', function(){
+            privilegeSelection[this.name] = $(this).is(':checked');
         });
 
         window.setTimeout(function() {
@@ -597,17 +610,36 @@ a:hover, a:focus { color: #FFCB00; text-decoration: underline; }
 
     function savePrivileges(appid,newappid){
         $('#loading').modal('show');
+
+        // Kirim hanya hak akses dari tree aplikasi yang sedang aktif. Mengirim
+        // seluruh form juga membawa ratusan checkbox satker/unit yang tidak
+        // berkaitan dengan privileges dan menyulitkan verifikasi payload.
+        var privilegeData = [
+            {name: 'idGroup', value: $('#idGroup').val()},
+            {name: 'appid', value: appid},
+            {name: 'client_revision', value: 'privileges-state-v3'}
+        ];
+        Object.keys(privilegeSelection).sort().forEach(function(name){
+            if (privilegeSelection[name] === true) {
+                privilegeData.push({name: name, value: 'on'});
+            }
+        });
+
         $.ajax({
             url: "<?php echo site_url('administrasi/mst/save_privileges') ?>",
             type: 'POST',
             dataType: 'json',
-            data: $('#formGroup').serialize() + '&appid=' + appid,
+            data: $.param(privilegeData),
         })
         .done(function(respon) {
             if (respon.status === 1) {
                 if (typeof newappid !== 'undefined') {
                     loadModulTree(newappid);
-                };
+                } else {
+                    // Tampilkan kembali status yang sudah dibaca dari database,
+                    // bukan mempertahankan state checkbox lokal.
+                    loadModulTree(appid);
+                }
             } else {
                 $('tr.sidebar').removeClass('info');
                 var old_td = $("td[data-maid='"+appid+"']");
@@ -670,6 +702,7 @@ a:hover, a:focus { color: #FFCB00; text-decoration: underline; }
                     checkboxes: false,
                     handleDuplicateCheckboxes: true
                 });
+                initializePrivilegeSelection();
             };
         })
         .fail(function(jqXHR, textStatus) {

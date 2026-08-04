@@ -625,12 +625,12 @@
             $('#statusReject'+id+'').val(data.dtkldu_isreject).trigger('change');    
             $('#noKantong'+id+'').val(data.tpld_kode_fisik);    
             $('#tglAftap'+id+'').val(data.tgl_penerimaan);
-            if (data.tpld_durasi_aftap){
-                $('#durasiAftap'+id+'').val(data.tpld_durasi_aftap+' menit');
+            if (data.tpld2_durasi_aftap){
+                $('#durasiAftap'+id+'').val(data.tpld2_durasi_aftap+' menit');
             }        
             $('#tglOlah'+id+'').val(data.tgl_olah_darah);     
             $('#goldar'+id+'').val(data.goldar_rhesus);              
-            $('#kompDarah'+id+'').val(data.rjdrh_nama);
+            $('#kompDarah'+id+'').val(data.rjd_rdrh_nama);
             $('#kodegoldar'+id+'').val(data.goldar_kode);  
             $('#koderhesus'+id+'').val(data.rhesus_kode);  
             $('#kodekompDarah'+id+'').val(data.ref_jenis_darah_rjdrh_kode);

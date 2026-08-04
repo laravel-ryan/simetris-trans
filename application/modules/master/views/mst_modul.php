@@ -44,9 +44,9 @@ if (!empty($success)) {
 
 <h3>MANAJEMEN MASTER MODUL</h3>
 <div class="btn-group">
-    <button class="btn btn-primary" type="button" id="btn-tambah" <?php echo checkPriviledge('517','A'); ?> ><i class="icon-plus"></i> Tambah Baru</button>
-    <button class="btn btn-warning" type="button" id="btn-ubah" <?php echo checkPriviledge('517','E'); ?> ><i class="icon-edit"></i> Ubah</button>
-    <button class="btn btn-danger" type="button" id="btn-hapus" <?php echo checkPriviledge('517','D'); ?> ><i class="icon-trash"></i> Hapus</button>
+    <button class="btn btn-primary" type="button" id="btn-tambah" <?php echo check_priviledge('517','A'); ?> ><i class="icon-plus"></i> Tambah Baru</button>
+    <button class="btn btn-warning" type="button" id="btn-ubah" <?php echo check_priviledge('517','E'); ?> ><i class="icon-edit"></i> Ubah</button>
+    <button class="btn btn-danger" type="button" id="btn-hapus" <?php echo check_priviledge('517','D'); ?> ><i class="icon-trash"></i> Hapus</button>
 </div>
 <hr>
 <form class="well form-horizontal" method="post" id="formModul" action="<?php echo site_url('master/mst_modul/save'); ?>">
@@ -92,11 +92,11 @@ if (!empty($success)) {
                         <?php
                             echo '<option value="" selected>...</option>';
                             foreach ($parent as $row) {
-                                $nama = str_replace("*", "&nbsp;", $row->MM_NAMA);
-                                if($row->MM_ISAKTIF == '1') {
-                                    echo '<option value="' . $row->MM_MODULID . '">' . $nama . '</option>';
+                                $nama = str_replace("*", "&nbsp;", $row->mm_nama);
+                                if($row->mm_isaktif == '1') {
+                                    echo '<option value="' . $row->mm_modulid . '">' . $nama . '</option>';
                                 } else {
-                                    echo '<option value="' . $row->MM_MODULID . '" disabled="disabled">' . $nama . '</option>';
+                                    echo '<option value="' . $row->mm_modulid . '" disabled="disabled">' . $nama . '</option>';
                                 }
 
                         }
@@ -113,10 +113,10 @@ if (!empty($success)) {
                         <?php
                             echo '<option value="" selected>...</option>';
                             foreach ($ma as $row) {
-                                if($row->MA_ISAKTIF == '1') {
-                                    echo '<option value="' . $row->MA_ID . '">' . $row->MA_NAMA . '</option>';
+                                if($row->ma_isaktif == '1') {
+                                    echo '<option value="' . $row->ma_id . '">' . $row->ma_nama . '</option>';
                                 } else {
-                                    echo '<option value="' . $row->MA_ID . '" disabled="disabled">' . $row->MA_NAMA . '</option>';
+                                    echo '<option value="' . $row->ma_id . '" disabled="disabled">' . $row->ma_nama . '</option>';
                                 }
 
                             }
@@ -180,21 +180,21 @@ if (!empty($success)) {
         // for pagination
         var table = $('table#list-data').DataTable({
             responsive: true,
-            rowId: 'MM_MODULID',
+            rowId: 'mm_modulid',
             data: <?php echo $modul ?>,
             order: [[ 1, "asc" ]],
             columns: [
-                {name: 'MM_MODULID', data: 'MM_MODULID', title: 'Modul ID', visible: true},
-                {name: 'MM_NAMA', data: 'MM_NAMA', title: 'Nama ', visible: true},
-                {name: 'MM_LABEL', data: 'MM_LABEL', title: 'Label', visible: true},
-                {name: 'MM_KETERANGAN', data: 'MM_KETERANGAN', title: 'Keterangan', visible: true},
-                {name: 'MM_PARENT', data: 'MM_PARENT', title: 'Parent ', visible: true},
-                {name: 'MM_MA_ID', data: 'MM_MA_ID', title: 'Nama Aplikasi', visible: true},
-                {name: 'MM_JENIS_APLIKASI', data: 'MM_JENIS_APLIKASI', title: 'Jenis Aplikasi', visible: true},
-                {name: 'MM_ACTION', data: 'MM_ACTION', title: 'Action', visible: true},
-                {name: 'MM_URUTAN', data: 'MM_URUTAN', title: 'Urutan', visible: true},
-                {name: 'MM_ISALLOW_ONLINE', data: 'MM_ISALLOW_ONLINE', title: 'Allow Online', visible: true},
-                {name: 'MM_ISAKTIF', data: 'MM_ISAKTIF', title: 'Aktif', className: 'dt-center',
+                {name: 'mm_modulid', data: 'mm_modulid', title: 'Modul ID', visible: true},
+                {name: 'mm_nama', data: 'mm_nama', title: 'Nama ', visible: true},
+                {name: 'mm_label', data: 'mm_label', title: 'Label', visible: true},
+                {name: 'mm_keterangan', data: 'mm_keterangan', title: 'Keterangan', visible: true},
+                {name: 'mm_parent', data: 'mm_parent', title: 'Parent ', visible: true},
+                {name: 'mm_ma_id', data: 'mm_ma_id', title: 'Nama Aplikasi', visible: true},
+                {name: 'mm_jenis_aplikasi', data: 'mm_jenis_aplikasi', title: 'Jenis Aplikasi', visible: true},
+                {name: 'mm_action', data: 'mm_action', title: 'Action', visible: true},
+                {name: 'mm_urutan', data: 'mm_urutan', title: 'Urutan', visible: true},
+                {name: 'mm_isallow_online', data: 'mm_isallow_online', title: 'Allow Online', visible: true},
+                {name: 'mm_isaktif', data: 'mm_isaktif', title: 'Aktif', className: 'dt-center',
                     render: function (data, type, full, meta) {
                         var html = '';
                         if (data === '1') {

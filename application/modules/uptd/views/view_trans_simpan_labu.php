@@ -202,7 +202,7 @@
 
 <div class="row-fluid well">
     <div class="row-fluid">
-        <div class="span4">
+        <!-- <div class="span4">
             <legend>Form Simpan</legend>
             <form id="frmSimpanLabu" class="form-inline">
                 <div class="input-prepend">
@@ -222,7 +222,7 @@
                     <i class="fa fa-lg fa-save"></i> Simpan
                 </button>
             </form>
-        </div>
+        </div> -->
         <div class="span8">
             <legend>Form Pecarian</legend>
             <form id="frmFilter" class="form-inline">

@@ -587,37 +587,37 @@ if (!function_exists('auto_create_module_privileges')) {
 
 		for ($i = 0; $i < $count; $i++) {
 			$latestmpid++;
-			$check = $ci->db->select('mp_id')->from('mst_privileges')->where('mp_nama', 'a ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
+			$check = $ci->db->select('mp_id')->from('mst_privileges')->where("upper(substr(trim(mp_nama), 1, 1)) = 'A'", NULL, FALSE)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
 			if (empty($check)) {
 				$ci->db->insert('mst_privileges', array('mp_id' => $latestmpid, 'mp_nama' => 'a ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid, 'mst_modul_mm_id' => $modul[$i]->mm_modulid));
 				$latestmpid++;
 			}
-			$check = $ci->db->select('mp_id')->from('mst_privileges')->where('mp_nama', 'e ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
+			$check = $ci->db->select('mp_id')->from('mst_privileges')->where("upper(substr(trim(mp_nama), 1, 1)) = 'E'", NULL, FALSE)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
 			if (empty($check)) {
 				$ci->db->insert('mst_privileges', array('mp_id' => $latestmpid, 'mp_nama' => 'e ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid, 'mst_modul_mm_id' => $modul[$i]->mm_modulid));
 				$latestmpid++;
 			}
-			$check = $ci->db->select('mp_id')->from('mst_privileges')->where('mp_nama', 'd ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
+			$check = $ci->db->select('mp_id')->from('mst_privileges')->where("upper(substr(trim(mp_nama), 1, 1)) = 'D'", NULL, FALSE)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
 			if (empty($check)) {
 				$ci->db->insert('mst_privileges', array('mp_id' => $latestmpid, 'mp_nama' => 'd ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid, 'mst_modul_mm_id' => $modul[$i]->mm_modulid));
 				$latestmpid++;
 			}
-			$check = $ci->db->select('mp_id')->from('mst_privileges')->where('mp_nama', 'v ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
+			$check = $ci->db->select('mp_id')->from('mst_privileges')->where("upper(substr(trim(mp_nama), 1, 1)) = 'V'", NULL, FALSE)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
 			if (empty($check)) {
 				$ci->db->insert('mst_privileges', array('mp_id' => $latestmpid, 'mp_nama' => 'v ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid, 'mst_modul_mm_id' => $modul[$i]->mm_modulid));
 				$latestmpid++;
 			}
-			$check = $ci->db->select('mp_id')->from('mst_privileges')->where('mp_nama', 'p ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
+			$check = $ci->db->select('mp_id')->from('mst_privileges')->where("upper(substr(trim(mp_nama), 1, 1)) = 'P'", NULL, FALSE)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
 			if (empty($check)) {
 				$ci->db->insert('mst_privileges', array('mp_id' => $latestmpid, 'mp_nama' => 'p ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid, 'mst_modul_mm_id' => $modul[$i]->mm_modulid));
 				$latestmpid++;
 			}
-			$check = $ci->db->select('mp_id')->from('mst_privileges')->where('mp_nama', 'o ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
+			$check = $ci->db->select('mp_id')->from('mst_privileges')->where("upper(substr(trim(mp_nama), 1, 1)) = 'O'", NULL, FALSE)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
 			if (empty($check)) {
 				$ci->db->insert('mst_privileges', array('mp_id' => $latestmpid, 'mp_nama' => 'o ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid, 'mst_modul_mm_id' => $modul[$i]->mm_modulid));
 				$latestmpid++;
 			}
-			$check = $ci->db->select('mp_id')->from('mst_privileges')->where('mp_nama', 'n ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
+			$check = $ci->db->select('mp_id')->from('mst_privileges')->where("upper(substr(trim(mp_nama), 1, 1)) = 'N'", NULL, FALSE)->where('mst_modul_mm_id', $modul[$i]->mm_modulid)->get()->result();
 			if (empty($check)) {
 				$ci->db->insert('mst_privileges', array('mp_id' => $latestmpid, 'mp_nama' => 'n ' . $modul[$i]->mm_nama . '-' . $modul[$i]->mm_modulid, 'mst_modul_mm_id' => $modul[$i]->mm_modulid));
 				$latestmpid++;
@@ -717,44 +717,73 @@ if (!function_exists('get_list_sub_modul')) {
 }
 
 
-if (!function_exists('get_ora_error')) {
+if (!function_exists('get_postgre_error')) {
 
-	function get_ora_error($param) {
-		$error_message = '';
-		switch ($param) {
-			case 'ora-00001':
-				$error_message .= 'data belum disimpan: id sudah ada di dalam database. err_' . $param;
-				break;
+	function get_postgre_error($param) {
+		$code = '';
+		$message = '';
 
-			case 'ora-02292':
-				$error_message .= 'data ini sedang digunakan oleh data lain. err_' . $param;
-				break;
-
-			case 'ora-02291':
-				$error_message .= 'maaf terjadi kesalahan. id master data tidak ditemukan. err_' . $param;
-				break;
-
-			case 'ora-06592':
-				$error_message .= 'maaf terjadi kesalahan. case data tidak ditemukan. err_' . $param;
-				break;
-
-			case 'ora-12899':
-				$error_message .= 'maaf terjadi kesalahan. data melebihi batasan panjang field yang ditentukan. err_' . $param;
-				break;
-
-			case 'ora-01400':
-				$error_message .= 'maaf terjadi kesalahan. tidak dapat menyimpan data kosong ke dalam database. err_' . $param;
-				break;
-
-			case 'ora-01403':
-				$error_message .= 'maaf terjadi kesalahan. data tidak ditemukan. err_' . $param;
-				break;
-
-			default:
-				$error_message .= 'terjadi kesalahan. err_' . $param;
-				break;
+		if (is_array($param)) {
+			$code = isset($param['code']) ? strtoupper(trim((string) $param['code'])) : '';
+			$message = isset($param['message']) ? trim((string) $param['message']) : '';
+		} elseif (is_object($param)) {
+			$code = isset($param->code) ? strtoupper(trim((string) $param->code)) : '';
+			$message = isset($param->message) ? trim((string) $param->message) : '';
+		} else {
+			$message = trim((string) $param);
 		}
-		return $error_message;
+
+		if (empty($code) && preg_match('/SQLSTATE(?:\[|[^A-Z0-9]+)([A-Z0-9]{5})/i', $message, $matches)) {
+			$code = strtoupper($matches[1]);
+		}
+
+		$normalizedMessage = strtolower($message);
+		if (empty($code)) {
+			if (strpos($normalizedMessage, 'duplicate key value violates unique constraint') !== FALSE) {
+				$code = '23505';
+			} elseif (strpos($normalizedMessage, 'violates foreign key constraint') !== FALSE) {
+				$code = '23503';
+			} elseif (strpos($normalizedMessage, 'violates not-null constraint') !== FALSE) {
+				$code = '23502';
+			} elseif (strpos($normalizedMessage, 'violates check constraint') !== FALSE) {
+				$code = '23514';
+			} elseif (strpos($normalizedMessage, 'value too long for type') !== FALSE) {
+				$code = '22001';
+			} elseif (strpos($normalizedMessage, 'invalid input syntax') !== FALSE) {
+				$code = '22P02';
+			} elseif (strpos($normalizedMessage, 'deadlock detected') !== FALSE) {
+				$code = '40P01';
+			}
+		}
+
+		switch ($code) {
+			case '23505':
+				return 'Data belum disimpan karena kode atau data unik sudah digunakan. err_pg_' . $code;
+			case '23503':
+				return 'Data belum dapat diproses karena masih berhubungan dengan data lain. err_pg_' . $code;
+			case '23502':
+				return 'Data belum disimpan karena terdapat isian wajib yang kosong. err_pg_' . $code;
+			case '23514':
+				return 'Data belum disimpan karena tidak memenuhi ketentuan data. err_pg_' . $code;
+			case '22001':
+				return 'Data belum disimpan karena panjang isian melebihi batas yang ditentukan. err_pg_' . $code;
+			case '22P02':
+				return 'Data belum disimpan karena format isian tidak valid. err_pg_' . $code;
+			case '40001':
+				return 'Data gagal diproses karena terjadi konflik transaksi. Silakan ulangi proses. err_pg_' . $code;
+			case '40P01':
+				return 'Data gagal diproses karena terjadi deadlock. Silakan ulangi proses. err_pg_' . $code;
+			case '42501':
+				return 'Data gagal diproses karena pengguna tidak memiliki hak akses database. err_pg_' . $code;
+			case '42P01':
+				return 'Data gagal diproses karena tabel database tidak ditemukan. err_pg_' . $code;
+			case '42703':
+				return 'Data gagal diproses karena kolom database tidak ditemukan. err_pg_' . $code;
+			case '42883':
+				return 'Data gagal diproses karena fungsi database tidak ditemukan. err_pg_' . $code;
+			default:
+				return 'Terjadi kesalahan pada database PostgreSQL. err_pg_' . (!empty($code) ? $code : 'unknown');
+		}
 	}
 
 }

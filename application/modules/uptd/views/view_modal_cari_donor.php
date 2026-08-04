@@ -17,7 +17,7 @@
                         </div>
                     </div>
                     <div class="inputContainer">
-                        <input type="checkbox" id="cbCariNik" name="cbCariNik">
+                        <input type="checkbox" id="cb_cari_nik" name="cb_cari_nik">
                         <div class="input-prepend">
                             <span class="add-on left-col">
                                 <label for="inputCariNik">NIK</label>
@@ -26,7 +26,7 @@
                         </div>
                     </div>
                     <div class="inputContainer">
-                        <input type="checkbox" id="cbCariNamaDonor" name="cbCariNamaDonor" checked>
+                        <input type="checkbox" id="cb_cari_nama_donor" name="cb_cari_nama_donor" checked>
                         <div class="input-prepend">
                             <span class="add-on left-col">
                                 <label for="inputCariNamaDonor">Nama Donor</label>
@@ -38,10 +38,10 @@
                         <input type="checkbox" id="cb_cari_tgl_lahir_donor" name="cb_cari_tgl_lahir_donor">
                         <div class="input-prepend">
                             <span class="add-on left-col">
-                                <label for="inputCariTglLahirDonor">Tanggal Lahir</label>
+                                <label for="input_cari_tgl_lahir_donor">Tanggal Lahir</label>
                             </span>
                             <div id="dateCariTglLahirDonor" class="input-append date">
-                                <input type="text" id="inputCariTglLahirDonor" class="input-date date-masked" data-autoclose="true" data-format="dd-mm-yyyy" type="text" name="cariTglLahirDonor" data-placement="bottom">
+                                <input type="text" id="input_cari_tgl_lahir_donor" class="input-date date-masked" data-autoclose="true" data-format="dd-mm-yyyy" type="text" name="cari_tgl_lahir_donor" data-placement="bottom">
                                 <span class="add-on">
                                     <i data-time-icon="icon-time" data-date-icon="icon-calendar" class="icon-calendar"></i>
                                 </span>

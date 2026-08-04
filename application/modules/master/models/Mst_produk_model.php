@@ -10,12 +10,11 @@ class mst_produk_model extends MY_Model {
     }
 
     function get_produk() {
-        $this->db->select('MPRO_KODE, MPRO_NAMA, MPRO_PARENT, MPRO_ISAKTIF, MPRO_ISGENERAL, REF_KATEGORI_PLY_RKPL_KODE, RKPL_NAMA, MPRO_ISGROUP, REF_KLAS_TIND_RKTIND_KODE, RKTIND_NAMA');
-        $this->db->from('MST_PRODUK');
-        $this->db->join('REF_KATEGORI_PLY', 'MST_PRODUK.REF_KATEGORI_PLY_RKPL_KODE = REF_KATEGORI_PLY.RKPL_KODE', 'left');
-        $this->db->join('REF_KLASIFIKASI_TINDAKAN', 'MST_PRODUK.REF_KLAS_TIND_RKTIND_KODE = REF_KLASIFIKASI_TINDAKAN.RKTIND_KODE', 'left');
-        $this->db->order_by('MPRO_KODE', 'asc');
-        $qry = $this->db->get();
+        $sql = "SELECT mpro_kode, mpro_nama, mpro_parent, mpro_isaktif, mpro_isgeneral, ref_kategori_ply_rkpl_kode, rkpl_nama, mpro_isgroup, ref_klas_tind_rktind_kode, rktind_nama
+                FROM mst_produk
+                LEFT JOIN ref_kategori_ply ON mst_produk.ref_kategori_ply_rkpl_kode = ref_kategori_ply.rkpl_kode
+                ORDER BY mpro_kode ASC";
+        $qry = $this->db->query($sql);
         return $qry;
     }
 
@@ -125,11 +124,7 @@ class mst_produk_model extends MY_Model {
     }
 
     function getAllKategoriPelayanan() {
-        $this->db->select('RKPL_KODE, RKPL_NAMA, TO_NUMBER(RKPL_KODE) KODE', FALSE);
-        $this->db->from('REF_KATEGORI_PLY');
-        $this->db->where('RPKL_ISAKTIF', '1');
-        $this->db->order_by('KODE', 'ASC');
-        $qry = $this->db->get();
+        $qry = $this->db->query("SELECT rkpl_kode, rkpl_nama, rkpl_kode AS kode FROM ref_kategori_ply WHERE rpkl_isaktif = '1' ORDER BY kode ASC");
         return $qry;
     }
 

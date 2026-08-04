@@ -172,14 +172,14 @@
 				<table width="100%" id="tablePencarianDistribusi" data-pagination="true">
 					<thead>
 						<tr>
-							<th data-field="NO_DISTRIBUSI">NO DISTRIBUSI</th>
-							<th data-field="TGL_DISTRIBUSI">TGL DISTRIBUSI</th>
-							<th data-field="NORM">NO RM</th>
-							<th data-field="NOREG">NO REGISTRASI</th>
-							<th data-field="NAMA">NAMA PASIEN</th>
-							<th data-field="RUANG">RUANG</th>
-							<th data-field="KAMAR">KAMAR</th>
-							<th data-field="KELAS">KELAS</th>
+							<th data-field="no_distribusi">NO DISTRIBUSI</th>
+							<th data-field="tgl_distribusi">TGL DISTRIBUSI</th>
+							<th data-field="norm">NO RM</th>
+							<th data-field="noreg">NO REGISTRASI</th>
+							<th data-field="nama">NAMA PASIEN</th>
+							<!-- <th data-field="ruang">RUANG</th>
+							<th data-field="kamar">KAMAR</th>
+							<th data-field="kelas">KELAS</th> -->
 						</tr>
 					</thead>
 				</table>
@@ -277,22 +277,22 @@ var SearchDistribusi = function(){
 				$this.setInformasiDataPasien(row);
 				$this.modalPencarianDistribusi.modal("hide");
 				$this.setDataHasilDistribusi(row);
-				_transDistribusi.hiddenLoadFrom.val(row.PUTFROM);
-				_transDistribusi.hiddenCurrentStatus.val(row.STATUS_WO);
-				_transDistribusi.hiddenIdWo.val(row.ID_WO);
-				_transDistribusi.hiddenNomorWo.val(row.NOMOR_WO);
-				_transDistribusi.hiddenStatusWna.val(row.IS_WNA);
-				_transDistribusi.hiddenIdKelasRawat.val(row.KODE_KELAS);
-				_transDistribusi.hiddenIdRuangRawat.val(row.TRRWT_ID);
-				_transDistribusi.hiddenIdKunjungan.val(row.TKPAS_ID);
-				_transDistribusi.hiddenTglRegistrasi.val(row.TGL_REG);
+				_transDistribusi.hiddenLoadFrom.val(row.putfrom);
+				_transDistribusi.hiddenCurrentStatus.val(row.status_wo);
+				_transDistribusi.hiddenIdWo.val(row.id_wo);
+				_transDistribusi.hiddenNomorWo.val(row.nomor_wo);
+				_transDistribusi.hiddenStatusWna.val(row.is_wna);
+				_transDistribusi.hiddenIdKelasRawat.val(row.kode_kelas);
+				_transDistribusi.hiddenIdRuangRawat.val(row.trrwt_id);
+				_transDistribusi.hiddenIdKunjungan.val(row.tkpas_id);
+				_transDistribusi.hiddenTglRegistrasi.val(row.tgl_reg);
 
-				_transDistribusi.inputNoRegTujuan.val(row.NOREG);
-				_transDistribusi.inputRuanganPoliTujuan.val(row.RUANG);
-				_transDistribusi.inputTglRegistrasiTujuan.val(row.TGL_REG);
-				_transDistribusi.inputTkpasIdTujuan.val(row.TKPAS_ID);
+				_transDistribusi.inputNoRegTujuan.val(row.noreg);
+				_transDistribusi.inputRuanganPoliTujuan.val(row.ruang);
+				_transDistribusi.inputTglRegistrasiTujuan.val(row.tgl_reg);
+				_transDistribusi.inputTkpasIdTujuan.val(row.tkpas_id);
 
-				if(row.STATUS_WO == 'batal'){
+				if(row.status_wo == 'batal'){
 					_transDistribusi.btnUbahDistribusi.prop('disabled',true);
 					_transDistribusi.btnCetakPdfDistribusi.prop('disabled',true);
 				}else{
@@ -304,33 +304,33 @@ var SearchDistribusi = function(){
 	};
 
 	this.setInformasiDataPasien = function(data){
-		this.inputStatusWNA			.val( data.IS_WNA );
-		this.inputKodeKelas			.val( data.KODE_KELAS );
-		this.inputTglReg 			.val( data.TGL_REG );
-		this.inputNoWo				.val( data.NOMOR_WO );
-		this.noWo 					.val( data.NOMOR_WO );
-		this.inputTransRuangRawatId	.val( data.TRRWT_ID );
-		this.inputNoPermintaan		.val( data.NO_PERMINTAAN );
-		this.inputTglPermintaan		.val( data.TGL_WO );
-		this.inputJamPermintaan		.val( data.JAM_WO );
-		this.inputNoRm 				.val( data.NORM );
-		this.inputNamaPasien		.val( data.NAMA );
-		this.inputTglLahir			.val( data.TGL_LAHIR );
-		this.inputNoRegistrasi		.val( data.NOREG );
-		this.inputUmur				.val( data.UMUR );
-		this.inputAlamat			.val( data.ALAMAT );
-		this.inputNoDistribusi		.val( data.NO_DISTRIBUSI );
-		this.inputGolDarah			.val( data.GOLDAR );
-		this.inputRhesus			.val( data.RHESUS );
-		this.inputRuang				.val( data.RUANG_KODE );
-		this.inputDokter			.val( data.DOKTER );
-		this.inputNamaPengambil		.val( data.PENGAMBIL );
+		this.inputStatusWNA			.val( data.is_wna );
+		this.inputKodeKelas			.val( data.kode_kelas );
+		this.inputTglReg 			.val( data.tgl_reg );
+		this.inputNoWo				.val( data.nomor_wo );
+		this.noWo 					.val( data.nomor_wo );
+		this.inputTransRuangRawatId	.val( data.trrwt_id );
+		this.inputNoPermintaan		.val( data.no_permintaan );
+		this.inputTglPermintaan		.val( data.tgl_wo );
+		this.inputJamPermintaan		.val( data.jam_wo );
+		this.inputNoRm 				.val( data.norm );
+		this.inputNamaPasien		.val( data.nama );
+		this.inputTglLahir			.val( data.tgl_lahir );
+		this.inputNoRegistrasi		.val( data.noreg );
+		this.inputUmur				.val( data.umur );
+		this.inputAlamat			.val( data.alamat );
+		this.inputNoDistribusi		.val( data.no_distribusi );
+		this.inputGolDarah			.val( data.goldar );
+		this.inputRhesus			.val( data.rhesus );
+		this.inputRuang				.val( data.ruang_kode );
+		this.inputDokter			.val( data.dokter );
+		this.inputNamaPengambil		.val( data.pengambil );
 		this.currentAction			.val('2');
 	};
 
 	this.setDataHasilDistribusi = function(data){
-		this.loadDataLabuDarah(data.NOMOR_WO,data.ID_DISTRIBUSI);
-		_transDistribusi.loadInformasiDistribusi(data.NOMOR_WO,data.ID_DISTRIBUSI, true);
+		this.loadDataLabuDarah(data.nomor_wo,data.id_distribusi);
+		_transDistribusi.loadInformasiDistribusi(data.nomor_wo,data.id_distribusi, true);
 		_transDistribusi.loadInformasiKomponenDarahTerpenuhi();
 		//_transDistribusi.setDisableFormReaksi();
 		//_transDistribusi.setDisableFormBatal();

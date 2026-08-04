@@ -83,7 +83,7 @@
 	<footer class="footer">
 		
 		<div class="row-fluid">
-			<div class="left"><?php echo strtoupper(APP_NAME) ?>&trade;&nbsp;&copy;&nbsp;<b><?php echo APP_AUTHOR ?></b> <?php echo RS_NAMA ?></div> 
+			<div class="left"><?php echo strtoupper(APP_NAME) ?>&trade;&nbsp;&copy;&nbsp;<?php echo RS_NAMA ?></div>
 			<div class="scroller">
 				<marquee style="width:100%" behavior="scroll" direction="left" id="container-marquee">
 				</marquee>

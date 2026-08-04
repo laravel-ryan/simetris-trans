@@ -31,9 +31,9 @@ if (!empty($success)) {
     }
 </style>
 <div class="btn-group">
-    <button class="btn btn-primary" type="button" id="btn-tambah" <?php echo checkPriviledge('502', 'A'); ?> ><i class="icon-plus"></i> Tambah Baru</button>
-    <button class="btn btn-warning" type="button" id="btn-ubah" <?php echo checkPriviledge('502', 'E'); ?> ><i class="icon-edit"></i> Ubah</button>
-    <button class="btn btn-danger" type="button" id="btn-hapus" <?php echo checkPriviledge('502', 'D'); ?> ><i class="icon-trash"></i> Hapus</button>
+    <button class="btn btn-primary" type="button" id="btn-tambah" <?php echo check_priviledge('502', 'A'); ?> ><i class="icon-plus"></i> Tambah Baru</button>
+    <button class="btn btn-warning" type="button" id="btn-ubah" <?php echo check_priviledge('502', 'E'); ?> ><i class="icon-edit"></i> Ubah</button>
+    <button class="btn btn-danger" type="button" id="btn-hapus" <?php echo check_priviledge('502', 'D'); ?> ><i class="icon-trash"></i> Hapus</button>
 </div>
 
 <form class="well form-horizontal" name="produk" method="post" id="formProduk" action="<?php echo site_url('master/mst_produk/save'); ?>">

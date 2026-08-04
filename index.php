@@ -38,11 +38,11 @@
 
 define ('PHP_MIN_VERSION', '8.3.0');
 
-if (version_compare(PHP_VERSION, PHP_MIN_VERSION, '<')) {
-    header('HTTP/1.1 503 Service Unavailable', TRUE, 503);
-    echo 'PHP ' . PHP_MIN_VERSION . ' or higher is required. Your current version is ' . PHP_VERSION;
-    exit(1);
-}
+// if (version_compare(PHP_VERSION, PHP_MIN_VERSION, '<')) {
+//     header('HTTP/1.1 503 Service Unavailable', TRUE, 503);
+//     echo 'PHP ' . PHP_MIN_VERSION . ' or higher is required. Your current version is ' . PHP_VERSION;
+//     exit(1);
+// }
 
 $serverDomain = isset($_SERVER['SERVER_NAME'])?$_SERVER['SERVER_NAME']:'';
 if(empty($serverDomain)){

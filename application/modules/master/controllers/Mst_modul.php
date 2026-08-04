@@ -27,6 +27,8 @@ class Mst_modul extends MY_Controller {
     }
 
     public function save() {
+        $issukses = '0';
+
         // insert section
         if (!empty($_POST['isaktif'])) {
             $status = '1';
@@ -36,7 +38,7 @@ class Mst_modul extends MY_Controller {
 
         if (!empty($_POST['aksi']) && $_POST['aksi'] == 'create') {
 
-            $id = (int)$this->mst_modul_model->ora_get_sequence('SC_MST_MODUL');
+            $id = (int)$this->mst_modul_model->pg_get_sequence('sc_mst_modul');
 
             $data = array(
                 'mm_modulid' => $id,
@@ -58,7 +60,7 @@ class Mst_modul extends MY_Controller {
                 $issukses = '1';
                 $this->session->set_flashdata('success', 'Data modul berhasil disimpan');
             } else {
-                $error = getOraError($insert);
+                $error = get_postgre_error($insert);
                 $this->session->set_flashdata('error', $error);
             }
             $this->log_activity('tambah modul', serialize($id), $this->session->userdata('username'),
@@ -89,10 +91,10 @@ class Mst_modul extends MY_Controller {
                 $issukses = '1';
                 $this->session->set_flashdata('success', 'Data modul berhasil diubah');
             } else {
-                $error = getOraError($update);
+                $error = get_postgre_error($update);
                 $this->session->set_flashdata('error', $error);
             }
-            $this->log_activity('ubah modul', $_POST['kode'], $this->session->userdata('username'),
+            $this->log_activity('ubah modul', $id, $this->session->userdata('username'),
                 'master modul', 'master', $_SERVER['REMOTE_ADDR'], $issukses);
         }
         redirect('master/mst_modul');
@@ -102,15 +104,17 @@ class Mst_modul extends MY_Controller {
     public function delete() {
         if (!empty($_POST['id'])) {
             $id = $_POST['id'];
+            $issukses = '0';
             $delete = $this->mst_modul_model->delete($id);
             if ($delete == '1') {
+                $issukses = '1';
                 $this->session->set_flashdata('success', 'Data modul berhasil dihapus');
             } else {
-                $error = getOraError($delete);
+                $error = get_postgre_error($delete);
                 $this->session->set_flashdata('error', $error);
             }
-            $this->log_activity('hapus modul', $_POST['kode'], $this->session->userdata('username'),
-                'master modul', 'master', $_SERVER['REMOTE_ADDR'], $this->issukses);
+            $this->log_activity('hapus modul', $id, $this->session->userdata('username'),
+                'master modul', 'master', $_SERVER['REMOTE_ADDR'], $issukses);
         }
     }
 
@@ -123,17 +127,17 @@ class Mst_modul extends MY_Controller {
 
             foreach ($bank->result() as $row) {
                 $re_data = array(
-                    'id' => $row->MM_MODULID,
-                    'nama' => $row->MM_NAMA,
-                    'mmlabel' => $row->MM_LABEL,
-                    'keterangan' => $row->MM_KETERANGAN,
-                    'parent' => $row->MM_PARENT,
-                    'maid' => $row->MM_MA_ID,
-                    'isaktif' => $row->MM_ISAKTIF,
-                    'mmaction' => $row->MM_ACTION,
-                    'jenisaplikasi' => $row->MM_JENIS_APLIKASI,
-                    'urutan' => $row->MM_URUTAN,
-                    'allow_online' => $row->MM_ISALLOW_ONLINE
+                    'id' => $row->mm_modulid,
+                    'nama' => $row->mm_nama,
+                    'mmlabel' => $row->mm_label,
+                    'keterangan' => $row->mm_keterangan,
+                    'parent' => $row->mm_parent,
+                    'maid' => $row->mm_ma_id,
+                    'isaktif' => $row->mm_isaktif,
+                    'mmaction' => $row->mm_action,
+                    'jenisaplikasi' => $row->mm_jenis_aplikasi,
+                    'urutan' => $row->mm_urutan,
+                    'allow_online' => $row->mm_isallow_online
                 );
             }
             echo json_encode($re_data);

@@ -58,6 +58,10 @@ class Trans_permintaan extends MY_Controller {
 				'httpPass' => ''
 			);
 
+			if( !empty($post['inputCariNoRm'])){
+				$post['inputCariNoRm'] = str_replace(array('.','-'), '', $post['inputCariNoRm']);
+			}
+
 			$request = Requests::post($url,$headers,$post);
 			
 			if($request->success == 1)
@@ -269,49 +273,45 @@ class Trans_permintaan extends MY_Controller {
 					$noWoLabuTemp = $row->no_wo_labu;
 
 					$resp[] = array(
-							"idWo" => $row->tlabudrh_id,
-							"noWo" => $row->tlabudrh_no,
-							"tglReq" => $row->tgl_req,
-							"namaRuang" => $row->nama_ruang,
-							"kodeRuang" => $row->kode_ruang,
-							"namaDokter" => (!empty($row->nama_pegawai) ? $row->nama_pegawai : (!empty($row->nama_residen) ? $row->nama_residen : $row->nama_residen_manual)),
-							"noWoLabu" => $row->no_wo_labu,
-							"jenisDarah" => $jenisDarah,
-
-							"golDarahKode" => $row->ref_goldar_rgd_kode,
-							"golDarah" => $row->rgd_nama,
-							"rhesusKode" => $row->tlabudrh_rhesus,
+							"id_wo" => $row->tlabudrh_id,
+							"no_wo" => $row->tlabudrh_no,
+							"tgl_req" => $row->tgl_req,
+							"nama_ruang" => $row->nama_ruang,
+							"kode_ruang" => $row->kode_ruang,
+							"nama_dokter" => (!empty($row->nama_pegawai) ? $row->nama_pegawai : (!empty($row->nama_residen) ? $row->nama_residen : $row->nama_residen_manual)),
+							"no_wo_labu" => $row->no_wo_labu,
+							"jenis_darah" => $jenisDarah,
+							"gol_darah_kode" => $row->ref_goldar_rgd_kode,
+							"gol_darah" => $row->rgd_nama,
+							"rhesus_kode" => $row->tlabudrh_rhesus,
 							"rhesus" => $row->rhesus_nama,
-							"golDarahRhesus" => $row->rgd_nama." ".$row->rhesus_nama,
-
-							"golDarahKodeKonf" => $row->ref_goldar_rgd_kode_konf,
-							"golDarahKonf" => $row->rgd_nama_konf,
-							"rhesusKodeKonf" => $row->tlabudrh_rhesus_konf,
-							"rhesusKonf" => $row->rhesus_nama_konf,
-							"golDarahRhesusKonf" => $row->rgd_nama_konf." ".$row->rhesus_nama_konf,
-
-							"golDarahKodeMpas" => $row->ref_goldar_rgd_kode,
-							"golDarahMpas" => $row->rgd_nama_mpas,
-							"rhesusKodeMpas" => $row->mpas_rhesus,
-							"rhesusMpas" => $row->rhesus_nama_mpas,
-
-							"jumlahPermintaan" => $row->tlabudrh_jumlah_permintaan,
-							"noSampel" => $noSampel,
-							"idKunj" =>$row->trans_kunj_pasien_tkpas_id,
-							"noRegistrasi" =>$row->tkpas_noreg,
-							"tanggalRegistrasi" =>$row->tgl_reg,
-							"tanggaljamRegistrasi" =>$row->tgl_jam_reg,
-							"noRm" =>$row->tlabudrh_nomr,
-							"namaPasien" =>$row->mpas_nama,
-							"tanggalLahir" =>$row->tgl_lahir,
+							"gol_darah_rhesus" => $row->rgd_nama." ".$row->rhesus_nama,
+							"gol_darah_kode_konf" => $row->ref_goldar_rgd_kode_konf,
+							"gol_darah_konf" => $row->rgd_nama_konf,
+							"rhesus_kode_konf" => $row->tlabudrh_rhesus_konf,
+							"rhesus_konf" => $row->rhesus_nama_konf,
+							"gol_darah_rhesus_konf" => $row->rgd_nama_konf." ".$row->rhesus_nama_konf,
+							"gol_darah_kode_mpas" => $row->ref_goldar_rgd_kode,
+							"gol_darah_mpas" => $row->rgd_nama_mpas,
+							"rhesus_kode_mpas" => $row->mpas_rhesus,
+							"rhesus_mpas" => $row->rhesus_nama_mpas,
+							"jumlah_permintaan" => $row->tlabudrh_jumlah_permintaan,
+							"no_sampel" => $noSampel,
+							"id_kunj" =>$row->trans_kunj_pasien_tkpas_id,
+							"no_registrasi" =>$row->tkpas_noreg,
+							"tanggal_registrasi" =>$row->tgl_reg,
+							"tanggaljam_registrasi" =>$row->tgl_jam_reg,
+							"no_rm" =>$row->tlabudrh_nomr,
+							"nama_pasien" =>$row->mpas_nama,
+							"tanggal_lahir" =>$row->tgl_lahir,
 							"umur" =>$row->umur,
 							"alamat" =>$row->mpas_alamat,
-							"tanggalPakai" =>$row->tgl_pakai,
-							"jamPakai" =>$row->jam_pakai,
-							"jenisIndikasiTransfusi" => $row->jenis_indikasi_transfusi,
-							"kodeDokter" => $row->mst_pegawai_mpg_kode,
-							"caraBayar" => $row->cara_bayar,
-							"noTelp" => $row->no_telp
+							"tanggal_pakai" =>$row->tgl_pakai,
+							"jam_pakai" =>$row->jam_pakai,
+							"jenis_indikasi_transfusi" => $row->jenis_indikasi_transfusi,
+							"kode_dokter" => $row->mst_pegawai_mpg_kode,
+							"cara_bayar" => $row->cara_bayar,
+							"no_telp" => $row->no_telp
 						);
 				}
 
@@ -471,7 +471,7 @@ class Trans_permintaan extends MY_Controller {
 
 		$ip = $_SERVER['REMOTE_ADDR'];
 		$kodeCetak = 'CETAK_SAMPEL_PERMINTAAN_DARAH';
-		$printer = $this->getKodePrinterByKodeCetakDok($ip, $kodeCetak, true);
+		$printer = $this->get_kode_printer_by_kode_cetak_dok($ip, $kodeCetak, true);
 		if ($printer) {
 			if (empty($idLabuDarah)) {
 				$idLabuDarah = !empty($_POST['kode_labu_darah']) ? $_POST['kode_labu_darah'] : '';

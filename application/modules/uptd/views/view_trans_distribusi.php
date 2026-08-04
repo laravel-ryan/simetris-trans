@@ -454,7 +454,7 @@
 				<select id="inputAlasanReaksi" name="inputAlasanReaksi" disabled>
 					<option value="">...</option>
 					<?php foreach($alasanReaksi as $alasan): ?>
-						<option value="<?php echo $alasan->KODE; ?>"><?php echo $alasan->NAMA; ?></option>
+						<option value="<?php echo $alasan->kode; ?>"><?php echo $alasan->nama; ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
@@ -498,7 +498,7 @@
 				<select id="inputAlasanBatal" name="inputAlasanBatal" disabled>
 					<option value="">...</option>
 					<?php foreach($alasanBatal as $batal): ?>
-						<option value="<?php echo $batal->KODE; ?>"><?php echo $batal->NAMA; ?></option>
+						<option value="<?php echo $batal->kode; ?>"><?php echo $batal->nama; ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
@@ -772,9 +772,9 @@ var TransDistribusi = function(){
 				{data: "NOMOR_WO", className: 'col-center'},
 				{data: "NORM", className: 'col-center'},
 				{data: "NAMA"},
-				{data: "RUANG"},
-				{data: "KAMAR"},
-				{data: "KELAS"}
+				//{data: "RUANG"},
+				//{data: "KAMAR"},
+				//{data: "KELAS"}
 			],
 			rowCallback: function (row, data, index) {
 				var no = index + 1;
@@ -1075,10 +1075,10 @@ var TransDistribusi = function(){
 			var row = rowdata[i];
 
 			// 2412000210|664323|ABC123BBB|1|811|020102202400000075001|01.11.009|020102
-			var chbDistribusiValue = row['BARCODE']+'|'+row['RUANG_RAWAT_ID']+'|'+row['NO_KANTONG']+'|'+row['KODE_JENIS_DARAH']+'|'+row['ID_KUNJUNGAN']+'|'+row['NOREG']+'|'+row['KODE_PRODUK']+'|'+row['KODE_INSTALASI']+'"';
-			var chbReturValue = row['DETAIL_ID']+'|'+row['TPPAS_ID']+'|'+row['KODE_JENIS_DARAH']+'|'+row['NOREG']+'|'+row['KODE_PRODUK']+'|'+row['BARCODE'];
-			var statusDistribusi = ( row['IS_DISTRIBUSI'] == 1 ) ? ' disabled' : ' readonly';
-			switch(row['STATUS_AKHIR']){
+			var chbDistribusiValue = row['barcode']+'|'+row['ruang_rawat_id']+'|'+row['no_kantong']+'|'+row['kode_jenis_darah']+'|'+row['id_kunjungan']+'|'+row['noreg']+'|'+row['kode_produk']+'|'+row['kode_instalasi']+'"';
+			var chbReturValue = row['detail_id']+'|'+row['tppas_id']+'|'+row['kode_jenis_darah']+'|'+row['noreg']+'|'+row['kode_produk']+'|'+row['barcode'];
+			var statusDistribusi = ( row['is_distribusi'] == 1 ) ? ' disabled' : ' readonly';
+			switch(row['status_akhir']){
 				case '1': // Distribusi
 					var classTr = ' class="distribusi"';
 					var disRetur = '';
@@ -1103,21 +1103,21 @@ var TransDistribusi = function(){
 
 			}
 
-			var tglRetur = (row['TGL_RETUR'] == null) ? '-' : row['TGL_RETUR'];
-			var tglRencanaAmbil = (row['TAWLD_TGL_RENCANA_AMBIL'] == null) ? '-' : row['TAWLD_TGL_RENCANA_AMBIL'];
-			var pegawaiPengambil = (row['PEGAWAI_PENGAMBIL'] == null) ? '-' : row['PEGAWAI_PENGAMBIL'];
+			var tglRetur = (row['tgl_retur'] == null) ? '-' : row['tgl_retur'];
+			var tglRencanaAmbil = (row['tawld_tgl_rencana_ambil'] == null) ? '-' : row['tawld_tgl_rencana_ambil'];
+			var pegawaiPengambil = (row['pegawai_pengambil'] == null) ? '-' : row['pegawai_pengambil'];
 
 			html += '<tr' +classTr+ '>';
 			html += '<td class="centered" width="5%">' +(i+1)+ '</td>';
 			//html += '<td class="centered" width="5%"><input type="checkbox" name="data_distribusi[]" value="'+chbDistribusiValue+' onclick="return false;" onkeydown="return false;" '+statusDistribusi+' /></td>';
 			html += '<td class="centered" width="5%"><input type="checkbox" class="chb-distirbusi" name="data_distribusi[]" value="'+chbDistribusiValue+'" '+statusDistribusi+' /></td>';
 			html += '<td class="centered" width="5%"><input type="checkbox" class="toretur" name="data_retur[]" value="'+chbReturValue+'" onchange="disableReaksiNBatal(this)" '+disRetur+' /></td>';
-			html += '<td>' +row['BARCODE']+ '</td>';
-			html += '<td>' +row['JENIS_DARAH']+ '</td>';
-			html += '<td>' +row['NO_KANTONG']+ '</td>';
-			html += '<td>' +row['NAMA_GOLDAR']+''+row['RHESUS']+ '</td>';
-			html += '<td>' +row['STAT_CROSS']+ '</td>';
-			html += '<td>' +row['STAT_DIST']+ '</td>';
+			html += '<td>' +row['barcode']+ '</td>';
+			html += '<td>' +row['jenis_darah']+ '</td>';
+			html += '<td>' +row['no_kantong']+ '</td>';
+			html += '<td>' +row['nama_goldar']+''+row['rhesus']+ '</td>';
+			html += '<td>' +row['stat_cross']+ '</td>';
+			html += '<td>' +row['stat_dist']+ '</td>';
 			html += '<td>' +tglRetur+'</td>';
 			html += '<td>' +tglRencanaAmbil+ '</td>';
 			html += '<td>' +pegawaiPengambil+ '</td>';

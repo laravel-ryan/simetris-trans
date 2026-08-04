@@ -83,7 +83,7 @@ class Penerimaan_labu_darah extends MY_Controller {
 			$response = array();
 			if($dbResult->num_rows() > 0){
 				foreach($dbResult->result() as $i => $row){
-					$row->NO = ($i+1);
+					$row->no = ($i+1);
 					$response[] = $row;
 				}
 			}

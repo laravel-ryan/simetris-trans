@@ -661,7 +661,7 @@
 
         $('#selectPegawai').select2('val', '');
         $('#selectPegawai').select2('enable', true);
-
+        $('#frmRegDonor').find('select>option').prop('disabled',false)
         $('#aksi').val('create');
     }
 

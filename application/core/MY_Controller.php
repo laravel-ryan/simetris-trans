@@ -442,7 +442,7 @@ class MY_Controller extends CI_Controller {
 	}
 
 	public function log_activity($aksi = '', $data = '', $user = '', $modul = '', $aplikasi = '', $ip = '', $issukses = '', $return_id = '', $return_table = '') {
-		if (defined('activity_log_db') && activity_log_db === true || in_array(strtolower($aksi), activity_log_db_actions_forced)) {
+		if (defined('activity_log_db') && activity_log_db === true || in_array(strtolower($aksi), ACTIVITY_LOG_DB_ACTIONS_FORCED)) {
 			// code...
 		}
 		$params = array(
@@ -589,9 +589,12 @@ class MY_Controller extends CI_Controller {
 		return $valid_ip;
 	}
 
+	public function getKodePrinterByKodeCetakDok($ip_komputer_user, $kode_cetak_dok, $with_ip_printer = false, $jenis_kelamin = null, $usia = null){
+		$this->get_kode_printer_by_kode_cetak_dok($ip_komputer_user, $kode_cetak_dok, $with_ip_printer, $jenis_kelamin, $usia);
+	}
+
 	public function get_kode_printer_by_kode_cetak_dok($ip_komputer_user, $kode_cetak_dok, $with_ip_printer = false, $jenis_kelamin = null, $usia = null) {
 		$kode_printer = $this->activity_model->getKodePrinterByKodeCetakDok($ip_komputer_user, $kode_cetak_dok, $with_ip_printer, $jenis_kelamin, $usia);
-
 		return $kode_printer;
 	}
 

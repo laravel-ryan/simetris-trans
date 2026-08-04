@@ -327,9 +327,11 @@
                         <td>
                              <select id="inputDefaultAlatKonfDarah" name="inputDefaultAlatKonfDarah"  style="width: 210px;">
                                 <?php
+                                if($dropdown_alat_uptd != false):
                                 foreach ($dropdown_alat_uptd->result() as $row) {
                                     echo '<option value="'.$row->kode.'">'.$row->nama.'</option>';
                                 }
+                                endif;
                                 ?>
                             </select>
                         </td>
@@ -487,9 +489,11 @@
                         <td>
                              <select id="inputAlat" name="inputAlat"  class="input-medium" >
                                 <?php
+                                if($dropdown_alat_uptd != false):
                                 foreach ($dropdown_alat_uptd->result() as $row) {
                                     echo '<option value="'.$row->kode.'">'.$row->nama.'</option>';
                                 }
+                                endif;
                                 ?>
                             </select>
 

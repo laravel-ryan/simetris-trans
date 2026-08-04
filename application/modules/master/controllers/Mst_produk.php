@@ -18,7 +18,7 @@ class Mst_produk extends MY_Controller {
     //#INDEX
     public function index() {
         $this->menu['active'] = 3;
-        $data['kategoriPly'] = $this->mst_produk_model->getAllKategoriPelayanan();
+        //$data['kategoriPly'] = $this->mst_produk_model->getAllKategoriPelayanan();
         $data['produk'] = $this->mst_produk_model->get_produk();
         $this->log_activity('view master produk', '', $this->session->userdata('username'), 'master ruang', 'master', $_SERVER['REMOTE_ADDR'], '1');
         $this->render('master/master_produk', $data, $this->menu);

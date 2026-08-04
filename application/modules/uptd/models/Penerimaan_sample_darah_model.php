@@ -98,6 +98,7 @@ WHERE COALESCE(DTKSU.dtksu_isbatal::text,'0') = '0'
 	{$where}
 ORDER BY DTKSU.dtksu_id
 QUERY;
+
 $query = $this->db->query($sql);
 		return $query;
 	}

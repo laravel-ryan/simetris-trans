@@ -103,6 +103,7 @@ class Pengiriman_kantong_darah extends MY_Controller {
 			$item->is_final = isset($row->IS_FINAL) ? $row->IS_FINAL : (isset($row->is_final) ? $row->is_final : null);
 			$item->jml_labu = isset($row->JML_LABU) ? $row->JML_LABU : (isset($row->jml_labu) ? $row->jml_labu : null);
 			$item->jml_sample = isset($row->JML_SAMPLE) ? $row->JML_SAMPLE : (isset($row->jml_sample) ? $row->jml_sample : null);
+			$item->count_labu_diterima = isset($row->COUNT_LABU_DITERIMA) ? $row->COUNT_LABU_DITERIMA : (isset($row->count_labu_diterima) ? $row->count_labu_diterima : null);
 			
 			$data[] = $item;
 		}

@@ -434,7 +434,7 @@ class Main_model extends MY_Model {
 
         $menu_arr = explode('#', $priv_arr);
         $has_priv = false;
-        for ($i = 0; $i < size_of($menu_arr) - 1; $i++) {
+        for ($i = 0; $i < sizeof($menu_arr) - 1; $i++) {
             $act_arr = explode('_', $menu_arr[$i]);
             if ($act_arr[1] == $mm_id && strtolower($act_arr[2]) == strtolower($btn)) {
                 $has_priv = true;

@@ -1,0 +1,18 @@
+# Auto-deploy ke fe-prd saat push ke main.
+# Runner: fe-prd shell executor (gitlab-runner user, sudoers granted).
+
+stages:
+  - deploy
+
+deploy_production:
+  stage: deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - echo "Deploying commit $CI_COMMIT_SHORT_SHA on $CI_COMMIT_BRANCH"
+    - sudo -u farizal.rsupp /home/farizal.rsupp/docker/uptd-app/deploy.sh
+  environment:
+    name: production
+    url: http://192.168.67.25/sim-uptd/
+  tags:
+    - production

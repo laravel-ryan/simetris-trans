@@ -206,7 +206,7 @@
                 <img src="<?php echo base_url('assets/img/rs_32.png') ?>" alt="" class="simrs-symbol hide">
                 <span class="text-darker">&nbsp;&nbsp;<br/><?php echo APP_NAME_LONG ?> </span>
               </div>
-              <div><span class="text-darker"><?php echo RS_NAMA_CAPS ?></span> - <span class="text-darker"><?php echo APP_HEADER_SUB ?></span></div>
+              <div><span class="text-darker"><?php echo RS_NAMA_CAPS ?></span><?php echo RS_NAMA_CAPS ? ' - ' : '' ?><span class="text-darker"><?php echo APP_HEADER_SUB ?></span></div>
             </div>
           </div>
           <div class="span6 logo-header-container">

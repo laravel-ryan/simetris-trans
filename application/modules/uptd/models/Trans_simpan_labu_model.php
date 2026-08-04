@@ -393,6 +393,8 @@ class Trans_simpan_labu_model extends MY_Model {
 					group by sub_tsld.tsld_kode_labu
 				) tsld on tsld.tsld_kode_labu = tpld.tpld_kode_labu
 				left join trans_penerimaan_labu_darah tpld2 on tpld2.tpld_kode_labu = tpld.tpld_kode_labu_asal
+				inner join det_tr_kirim_labu_darah_uptd dtkldu on dtkldu.dtkldu_kode_labu = tpld.tpld_kode_labu
+					and dtkldu.ref_lok_proses_uptd_rlpu_kode = \'12\' -- harus yg sudah status release
 			';
 			$sql .= $clause;
 			$sql .= $orderBy;
@@ -487,6 +489,21 @@ class Trans_simpan_labu_model extends MY_Model {
 
 
 		return $update;
+	}
+
+	public function dbCekLokasiLabuDarah($barcodeKantongDarah) {
+		$query = $this->db
+			->select('tpld.tpld_kode_labu, dtkldu.ref_lok_proses_uptd_rlpu_kode, rlpu.rlpu_nama')
+			->from('trans_penerimaan_labu_darah tpld')
+			->join('det_tr_kirim_labu_darah_uptd dtkldu', 'dtkldu.dtkldu_kode_labu = tpld.tpld_kode_labu', 'INNER')
+			->join('ref_lokasi_proses_uptd rlpu', 'rlpu.rlpu_kode = dtkldu.ref_lok_proses_uptd_rlpu_kode', 'INNER')
+			->where("coalesce(tpld.tpld_is_batal,'0') = '0'")
+			->where("coalesce(dtkldu.dtkldu_isbatal,'0') = '0'")
+			->where('tpld.tpld_kode_labu', $barcodeKantongDarah)
+			->get();
+
+		return $query;
+
 	}
 }
 

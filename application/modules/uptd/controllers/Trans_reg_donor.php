@@ -205,7 +205,7 @@ class Trans_reg_donor extends MY_Controller {
 				$dataDonor = $this->trans_reg_donor_model->dbGetDataDonorById($noKartuDonor);
 				if ($dataDonor->num_rows() > 0) {
 					$arrDataDonor = $dataDonor->row_array();
-					if ($this->allowRegister($noKartuDonor)) {
+					if ($this->allow_register($noKartuDonor)) {
 						$arrDataDonor = array_merge($arrDataDonor, array('tglDaftar' => $post['tglDaftar']));
 						$arrDataDonor = array_merge($arrDataDonor, array('idRegisterOnline' => $idRegisterOnline, 'lokasiAgendaUPTD' => $lokasiAgendaUPTD, 'idAgendaDonor'=> $idAgendaDonor, 'idKelDonorDarah'=>$idKelDonorDarah));
 						$reg = $this->trans_reg_donor_model->dbInsertTransMedCheckPendonor($arrDataDonor);
@@ -335,7 +335,7 @@ class Trans_reg_donor extends MY_Controller {
 		try {
 			$post = $this->input->post();
 
-			if (!empty($post['cb_cari_tgl_reg_donor']) or ! empty($post['cb_cari_no_kartu_donor']) or ! empty($post['cb_cari_nama_donor']) or ! empty($post['cb_cari_alamat_donor']) or ! empty($post['cb_cari_tgl_lahir_donor']) or ! empty($post['cb_cari_no_kantong']) or ! empty($post['cb_cari_barcode_kantong']) or ! empty($post['cb_cari_rhesus']) or ! empty($post['cbCariNik'])) {
+			if (!empty($post['cb_cari_tgl_reg_donor']) or ! empty($post['cb_cari_no_kartu_donor']) or ! empty($post['cb_cari_nama_donor']) or ! empty($post['cb_cari_alamat_donor']) or ! empty($post['cb_cari_tgl_lahir_donor']) or ! empty($post['cb_cari_no_kantong']) or ! empty($post['cb_cari_barcode_kantong']) or ! empty($post['cb_cari_rhesus']) or ! empty($post['cb_cari_nik'])) {
 
 					// Validasi untuk pencarian berdasarkan tanggal registrasi
 					if (!empty($post['cb_cari_tgl_reg_donor'])) {

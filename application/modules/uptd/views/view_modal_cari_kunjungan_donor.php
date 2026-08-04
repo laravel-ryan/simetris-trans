@@ -157,6 +157,10 @@ if ($current_controller == 'trans_reg_donor') {
         // Get AJAX URL from modal data attribute (dynamic based on controller)
         var ajaxUrlKunjungan = $('#mdlCariKunjunganDonor').data('ajax-url');
 
+        // Only fill default date fields (Tanggal Registrasi range)
+            $('#inputCariTglRegDonor').val(getServerDate());
+            $('#inputCariTglRegDonorAkhir').val(getServerDate());
+
         // set to global variable
         window.$tblHasilCariKunjunganDonor = $('#tblHasilCariKunjunganDonor').DataTable({
             scrollY: "400px",

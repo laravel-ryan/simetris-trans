@@ -73,7 +73,7 @@ define('MA_ID_EWATCH', '23'); // tergantung database
 define('START_YEAR', '2014');
 define('APP_HEADER', 'SIMETRISS TRANS');
 define('APP_HEADER_ACCENT', '');
-define('APP_HEADER_SUB', 'Kementerian Kesehatan RI Ditjen Pelayanan Kesehatan');
+define('APP_HEADER_SUB', 'Kementerian Kesehatan RI');
 define('APP_HEADER_LOGO', 'RIGHT'); // LEFT|RIGHT|BOTH
 define('APP_NAME', 'SIMETRISS');
 define('APP_NAME_LONG', 'Sistem Informasi Pelayanan Labu Darah');
@@ -85,7 +85,7 @@ define('APP_FAVICON', 'favicon.ico'); // inside img folder
 define('APP_LOGO', 'logo_rs.png'); // inside img folder | logo utama
 define('APP_LOGO2', 'themes/2024/logo-main.png'); // inside img folder | logo sekunder
 define('APP_LOGO_QRCODE', 'qrcode-logo.png'); // inside img folder | logo sekunder
-define('APP_LOGO_HEADER_ALT', 'logo_rs.png'); // inside img folder | logo sekunder
+define('APP_LOGO_HEADER_ALT', 'logo-kemenkes-small.png'); // inside img folder | logo sekunder
 define('APP_LOGO_BSRE', true); 
 define('APP_LOGO_KARS', true); 
 define('WALLPAPER_IMG', 'themes/2024/wallpaper.jpg');
@@ -2478,6 +2478,10 @@ define('JENIS_DARAH_DEFAULT_AFTAP', '0');
 
 /* Jenis Prosedur Askep */
 define('JENIS_PROSEDUR_IRJ', 'PROSEDUR'); // PROSEDUR_ICD9, PROSEDUR
-define('URL_CARI_DATA_PASIEN', 'http://simetris.devs/api/document/cari_data_pasien');
+define('URL_CARI_DATA_PASIEN', 'http://10.100.254.153/api/document/cari_data_pasien');
+
+define('KIRIM_DRH_EXTERNAL_FROM', 'sardjito hospital blood establishment');
+define('KIRIM_DRH_EXTERNAL_ADDRESS', 'kesehatan street no. 1, sinduadi, mlati, sleman, daerah istimewa yogyakarta, 55281, indonesia');
+
 /* End of file constants.php */
 /* Location: ./application/config/constants.php */

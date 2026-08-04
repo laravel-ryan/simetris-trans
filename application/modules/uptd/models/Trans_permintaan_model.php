@@ -801,15 +801,17 @@ class Trans_permintaan_model extends MY_Model {
             $this->db->set('mpas_norm', $norm);
             $this->db->set('mpas_nama', isset($data['nama']) ? $data['nama'] : null);
             if (!empty($data['tglLahir'])) {
-                $this->db->set('mpas_tgl_lhr', "TO_DATE('" . $data['tglLahir'] . "','DD-MM-YYYY')", FALSE);
+                $this->db->set('mpas_tgl_lhr', "TO_DATE('" . $data['tgl_lahir'] . "','DD-MM-YYYY')", FALSE);
             } else {
                 $this->db->set('mpas_tgl_lhr', null);
             }
-            $this->db->set('mpas_alamat', isset($data['alamat']) ? $data['alamat'] : null);
+            $this->db->set('mpas_alamat', isset($data['alamat_lengkap']) ? $data['alamat_lengkap'] : null);
             $this->db->set('mpas_tgldaftar', 'NOW()', FALSE);
             $this->db->set('mpas_deposit', '0');
             $this->db->set('mpas_status_rm_pasien', '1');
             $this->db->set('mpas_is_meninggal', '0');
+            $this->db->set('ref_goldar_rgd_kode', isset($data['goldar']) ? $data['goldar'] : null);
+            $this->db->set('mpas_rhesus', isset($data['rhesus']) ? $data['rhesus'] : null);
 
             if ($this->db->insert('mst_pasien')) {
                 $response['pasien'] = array(
