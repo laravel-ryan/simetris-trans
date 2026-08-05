@@ -15,3 +15,7 @@ adminer-temp.php
 /*.py
 /database/*.ps1
 /test_structure.php
+/info.php
+/.env
+/.env.*
+!/.env.example

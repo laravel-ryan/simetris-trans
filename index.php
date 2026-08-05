@@ -109,8 +109,7 @@ if(RESTRICTED_DOMAIN == TRUE){
  *
  * NOTE: If you change these, also change the error_reporting() code below
  */
-	// define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development');
-define('ENVIRONMENT', 'development');
+define('ENVIRONMENT', ($_SERVER['CI_ENV'] ?? getenv('CI_ENV')) ?: 'development');
 /* CONSTANT SIMETRISS ONLINE */
 define('IS_SIMETRISS_ONLINE', FALSE);	
 define('IS_SIMETRISS_REGAPM', FALSE);	

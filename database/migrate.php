@@ -8,9 +8,9 @@
  * Menggunakan pg_query() PHP native (tidak perlu psql di PATH).
  *
  * Penggunaan:
- *   php migrate_v2.php
- *   php migrate_v2.php --host=localhost --port=5432 --database=sim_uptd --user=postgres
- *   php migrate_v2.php --host=localhost --port=5432 --database=sim_uptd --user=postgres --password=secret
+ *   php database/migrate.php
+ *   php database/migrate.php --host=localhost --port=5432 --database=sim_uptd --user=postgres
+ *   php database/migrate.php --host=localhost --port=5432 --database=sim_uptd --user=postgres --password=secret
  *
  * Struktur direktori:
  *   database/public/v2/tables/       — CREATE TABLE (DDL murni, tanpa constraint)
@@ -197,11 +197,11 @@ function runSqlFile(string $filePath): bool
         if ($result === false) {
             $error = pg_last_error($conn);
 
-            // Non-fatal: already exists, does not exist, duplicate key, column exists
+            // Non-fatal hanya untuk object yang sudah ada saat migrasi diulang.
+            // Missing object dan duplicate data tetap dianggap error agar fresh
+            // migration tidak memberikan hasil sukses palsu.
             $nonFatal = [
                 'already exists',
-                'does not exist',
-                'duplicate key value',
                 'multiple primary keys',
                 'relation .* already exists',
                 'constraint .* for relation .* already exists',
@@ -280,7 +280,7 @@ foreach ($phases as [$subDir, $label]) {
     $fileCount = count($files);
     $totalFiles += $fileCount;
 
-    echo "\n[FASE $phaseNum/5] $label ($fileCount file)\n";
+    echo "\n[FASE $phaseNum/6] $label ($fileCount file)\n";
     echo str_repeat('-', 60) . "\n";
 
     $current = 0;

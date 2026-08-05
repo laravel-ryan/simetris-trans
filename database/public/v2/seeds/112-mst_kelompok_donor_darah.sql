@@ -3,4 +3,16 @@
 -- Source: table-mst_kelompok_donor_darah.sql
 
 INSERT INTO "mst_kelompok_donor_darah" ("mkdd_kode", "mkdd_jenis_kdd", "mkdd_nama", "mkdd_alamat", "mkdd_notelp", "mkdd_cp", "ref_propinsi_rpr_kode", "ref_kotakab_rko_kode", "mkdd_isaktif", "mkdd_lastupdate", "mkdd_userupdate", "mkdd_is_internal_rs") VALUES ('1', '1', 'Civitas PSIK UGM', 'PSIK UGM', '-', '-', '34', '3471', '0', '2025-08-09 09:59:45', 2510, '0'),
-	('1', '1', 'Pendonor UPD RS Sardjito', 'UPTD RSUP Dr. Sardjito', '-', '-', '34', '3471', '1', '2025-08-09 08:19:23', 2510, '0');
+	('3', '1', 'Pendonor UPD RS Sardjito', 'UPTD RSUP Dr. Sardjito', '-', '-', '34', '3471', '1', '2025-08-09 08:19:23', 2510, '0')
+ON CONFLICT ("mkdd_kode") DO UPDATE SET
+	"mkdd_jenis_kdd" = EXCLUDED."mkdd_jenis_kdd",
+	"mkdd_nama" = EXCLUDED."mkdd_nama",
+	"mkdd_alamat" = EXCLUDED."mkdd_alamat",
+	"mkdd_notelp" = EXCLUDED."mkdd_notelp",
+	"mkdd_cp" = EXCLUDED."mkdd_cp",
+	"ref_propinsi_rpr_kode" = EXCLUDED."ref_propinsi_rpr_kode",
+	"ref_kotakab_rko_kode" = EXCLUDED."ref_kotakab_rko_kode",
+	"mkdd_isaktif" = EXCLUDED."mkdd_isaktif",
+	"mkdd_lastupdate" = EXCLUDED."mkdd_lastupdate",
+	"mkdd_userupdate" = EXCLUDED."mkdd_userupdate",
+	"mkdd_is_internal_rs" = EXCLUDED."mkdd_is_internal_rs";
