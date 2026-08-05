@@ -8,10 +8,10 @@ class Trans_kirim_eksternal_model extends MY_Model {
 	public function get_petugas() {
 		$query = $this->db->query("
 			select
-				mpg.mpg_kode \"kode\",
+				mpg.mpg_kode as kode,
 				case when (mpg.mpg_gelar_depan is not null and not mpg.mpg_gelar_depan = ' ' and not mpg.mpg_gelar_depan = '-') then mpg.mpg_gelar_depan || ' ' else '' end ||
 					initcap(mpg.mpg_nama) ||
-					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as \"nama\"
+					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as nama
 			from mst_pegawai mpg
 			order by mpg.mpg_nama asc
 		");
@@ -21,8 +21,8 @@ class Trans_kirim_eksternal_model extends MY_Model {
 	public function get_instansi_luar() {
 		$query = $this->db->query("
 			select
-				mil.mil_kode \"kode\",
-				mil.mil_nama \"nama\"
+				mil.mil_kode as kode,
+				mil.mil_nama as nama
 			from mst_instansi_luar mil
 			where mil.mil_isaktif = '1'
 				and mil.mst_application_ma_id = '31'
@@ -33,8 +33,8 @@ class Trans_kirim_eksternal_model extends MY_Model {
 	public function get_cara_bayar() {
 		$query = $this->db->query("
 			select
-				rcb.rcb_kode \"kode\",
-				rcb.rcb_kode  || ' - ' || rcb.rcb_nama \"nama\"
+				rcb.rcb_kode as kode,
+				rcb.rcb_kode  || ' - ' || rcb.rcb_nama as nama
 			from ref_cara_bayar rcb
 			where rcb.rcb_isaktif = '1'
 		");
@@ -141,19 +141,19 @@ class Trans_kirim_eksternal_model extends MY_Model {
 		}
 		$query = $this->db->query("
 			select distinct
-				tklde.tklde_nomor_bol \"no_bol\",
-				tklde.tklde_catatan \"catatan\",
-				to_char(tklde.tklde_tgl_kirim, 'dd-mm-yyyy hh24:mi:ss') \"tgl_kirim\",
-				to_char(tklde.tklde_tgl_kirim, 'yyyy-mm-dd hh24:mi:ss') \"tgl_kirim_sort\",
-				tklde.mst_pegawai_mpg_kode_kirim \"petugas_kode\",
+				tklde.tklde_nomor_bol as no_bol,
+				tklde.tklde_catatan as catatan,
+				to_char(tklde.tklde_tgl_kirim, 'dd-mm-yyyy hh24:mi:ss') as tgl_kirim,
+				to_char(tklde.tklde_tgl_kirim, 'yyyy-mm-dd hh24:mi:ss') as tgl_kirim_sort,
+				tklde.mst_pegawai_mpg_kode_kirim as petugas_kode,
 				case when (mpg.mpg_gelar_depan is not null and not mpg.mpg_gelar_depan = ' ' and not mpg.mpg_gelar_depan = '-') then mpg.mpg_gelar_depan || ' ' else '' end ||
 					initcap(mpg.mpg_nama) ||
-					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as \"petugas\",
-				tklde.mst_inst_luar_mil_kode \"dikirim_kepada_kode\",
-				mil.mil_nama \"dikirim_kepada\",
-				tklde.ref_cara_bayar_rcb_kode \"ditagihkan_kepada_kode\",
-				rcb.rcb_nama \"ditagihkan_kepada\",
-				tklde.tklde_is_kirim \"is_kirim\"
+					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as petugas,
+				tklde.mst_inst_luar_mil_kode as dikirim_kepada_kode,
+				mil.mil_nama as dikirim_kepada,
+				tklde.ref_cara_bayar_rcb_kode as ditagihkan_kepada_kode,
+				rcb.rcb_nama as ditagihkan_kepada,
+				tklde.tklde_is_kirim as is_kirim
 			from trans_kirim_labu_darah_ekst tklde
 			left join mst_pegawai mpg on mpg.mpg_kode = tklde.mst_pegawai_mpg_kode_kirim
 			left join mst_instansi_luar mil on mil.mil_kode = tklde.mst_inst_luar_mil_kode
@@ -172,19 +172,19 @@ class Trans_kirim_eksternal_model extends MY_Model {
 		}
 		$query = $this->db->query("
 			select distinct
-				tklde.tklde_nomor_bol \"no_bol\",
-				tklde.tklde_catatan \"catatan\",
-				to_char(tklde.tklde_tgl_kirim, 'dd-mm-yyyy hh24:mi:ss') \"tgl_kirim\",
-				to_char(tklde.tklde_tgl_kirim, 'yyyy-mm-dd hh24:mi:ss') \"tgl_kirim_sort\",
-				tklde.mst_pegawai_mpg_kode_kirim \"petugas_kode\",
+				tklde.tklde_nomor_bol as no_bol,
+				tklde.tklde_catatan as catatan,
+				to_char(tklde.tklde_tgl_kirim, 'dd-mm-yyyy hh24:mi:ss') as tgl_kirim,
+				to_char(tklde.tklde_tgl_kirim, 'yyyy-mm-dd hh24:mi:ss') as tgl_kirim_sort,
+				tklde.mst_pegawai_mpg_kode_kirim as petugas_kode,
 				case when (mpg.mpg_gelar_depan is not null and not mpg.mpg_gelar_depan = ' ' and not mpg.mpg_gelar_depan = '-') then mpg.mpg_gelar_depan || ' ' else '' end ||
 					initcap(mpg.mpg_nama) ||
-					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as \"petugas\",
-				tklde.mst_inst_luar_mil_kode \"dikirim_kepada_kode\",
-				mil.mil_nama \"dikirim_kepada\",
-				tklde.ref_cara_bayar_rcb_kode \"ditagihkan_kepada_kode\",
-				rcb.rcb_nama \"ditagihkan_kepada\",
-				tklde.tklde_is_kirim \"is_kirim\"
+					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as petugas,
+				tklde.mst_inst_luar_mil_kode as dikirim_kepada_kode,
+				mil.mil_nama as dikirim_kepada,
+				tklde.ref_cara_bayar_rcb_kode as ditagihkan_kepada_kode,
+				rcb.rcb_nama as ditagihkan_kepada,
+				tklde.tklde_is_kirim as is_kirim
 			from trans_kirim_labu_darah_ekst tklde
 			left join mst_pegawai mpg on mpg.mpg_kode = tklde.mst_pegawai_mpg_kode_kirim
 			left join mst_instansi_luar mil on mil.mil_kode = tklde.mst_inst_luar_mil_kode
@@ -202,29 +202,29 @@ class Trans_kirim_eksternal_model extends MY_Model {
 		}
 		$query = $this->db->query("
 			select
-				tklde.tklde_id \"id_distribusi\",
-				tklde.tklde_no_transaksi \"noreg_distribusi\",
-				to_char(tklde.tklde_tanggal, 'dd-mm-yyyy hh24:mi:ss') \"waktu_distribusi\",
-				to_char(tklde.tklde_tanggal, 'yyyy-mm-dd hh24:mi:ss') \"waktu_distribusi_sort\",
-				to_char(tklde.tklde_tanggal, 'dd-mm-yyyy') \"waktu_distribusi_tgl\",
-				to_char(tklde.tklde_tanggal, 'hh24:mi:ss') \"waktu_distribusi_jam\",
-				tklde.mst_pegawai_mpg_kode \"petugas_kode\",
+				tklde.tklde_id as id_distribusi,
+				tklde.tklde_no_transaksi as noreg_distribusi,
+				to_char(tklde.tklde_tanggal, 'dd-mm-yyyy hh24:mi:ss') as waktu_distribusi,
+				to_char(tklde.tklde_tanggal, 'yyyy-mm-dd hh24:mi:ss') as waktu_distribusi_sort,
+				to_char(tklde.tklde_tanggal, 'dd-mm-yyyy') as waktu_distribusi_tgl,
+				to_char(tklde.tklde_tanggal, 'hh24:mi:ss') as waktu_distribusi_jam,
+				tklde.mst_pegawai_mpg_kode as petugas_kode,
 				case when (mpg.mpg_gelar_depan is not null and not mpg.mpg_gelar_depan = ' ' and not mpg.mpg_gelar_depan = '-') then mpg.mpg_gelar_depan || ' ' else '' end ||
 					initcap(mpg.mpg_nama) ||
-					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as \"petugas\",
-				tklde.tklde_nomor_barcode \"box_barcode\",
+					case when (mpg.mpg_gelar_belakang is not null and not mpg.mpg_gelar_belakang = ' ' and not mpg.mpg_gelar_belakang = '-') then ', ' || mpg.mpg_gelar_belakang else '' end as petugas,
+				tklde.tklde_nomor_barcode as box_barcode,
 				(
 					select count(sub_dtdlde.dtdlde_id)
 					from det_trans_dist_labu_darah_ekst sub_dtdlde
 					where sub_dtdlde.tr_krm_labu_drh_ekst_tklde_id = tklde.tklde_id
 						and sub_dtdlde.dtdlde_is_batal = '0'
-				) \"jumlah\",
+				) as jumlah,
 				(
 					select count(sub_dtdlde.dtdlde_id)
 					from det_trans_dist_labu_darah_ekst sub_dtdlde
 					where sub_dtdlde.tr_krm_labu_drh_ekst_tklde_id = tklde.tklde_id
 						and sub_dtdlde.dtdlde_is_batal = '0'
-				) \"jumlah_kantong\",
+				) as jumlah_kantong,
 				(
 					select
 						sum(volume::integer)
@@ -249,8 +249,8 @@ class Trans_kirim_eksternal_model extends MY_Model {
 						  and sub_dtdlde.dtdlde_is_batal = '0'
 					) temp
 					where temp.rn = 1
-				) \"volume\",
-				tklde.tklde_nomor_bol \"no_bol\",
+				) as volume,
+				tklde.tklde_nomor_bol as no_bol,
 				(
 					select
 						to_char(min(
@@ -262,7 +262,7 @@ class Trans_kirim_eksternal_model extends MY_Model {
 					join trans_penerimaan_labu_darah sub_tpld on sub_tpld.tpld_id = sub_dtdlde.tr_pnrm_labu_darah_tpld_id
 					where sub_dtdlde.tr_krm_labu_drh_ekst_tklde_id = tklde.tklde_id
 						and sub_dtdlde.dtdlde_is_batal = '0'
-				) \"tgl_aftap_pertama\",
+				) as tgl_aftap_pertama,
 				(
 					select
 						to_char(min(
@@ -274,7 +274,7 @@ class Trans_kirim_eksternal_model extends MY_Model {
 					join trans_penerimaan_labu_darah sub_tpld on sub_tpld.tpld_id = sub_dtdlde.tr_pnrm_labu_darah_tpld_id
 					where sub_dtdlde.tr_krm_labu_drh_ekst_tklde_id = tklde.tklde_id
 						and sub_dtdlde.dtdlde_is_batal = '0'
-				) \"tgl_aftap_pertama_sort\",
+				) as tgl_aftap_pertama_sort,
 				(
 					select
 						to_char(max(
@@ -286,7 +286,7 @@ class Trans_kirim_eksternal_model extends MY_Model {
 					join trans_penerimaan_labu_darah sub_tpld on sub_tpld.tpld_id = sub_dtdlde.tr_pnrm_labu_darah_tpld_id
 					where sub_dtdlde.tr_krm_labu_drh_ekst_tklde_id = tklde.tklde_id
 						and sub_dtdlde.dtdlde_is_batal = '0'
-				) \"tgl_aftap_terakhir\",
+				) as tgl_aftap_terakhir,
 				(
 					select
 						to_char(max(
@@ -298,7 +298,7 @@ class Trans_kirim_eksternal_model extends MY_Model {
 					join trans_penerimaan_labu_darah sub_tpld on sub_tpld.tpld_id = sub_dtdlde.tr_pnrm_labu_darah_tpld_id
 					where sub_dtdlde.tr_krm_labu_drh_ekst_tklde_id = tklde.tklde_id
 						and sub_dtdlde.dtdlde_is_batal = '0'
-				) \"tgl_aftap_terakhir_sort\"
+				) as tgl_aftap_terakhir_sort
 			from trans_kirim_labu_darah_ekst tklde
 			left join mst_pegawai mpg on mpg.mpg_kode = tklde.mst_pegawai_mpg_kode
 			where tklde.tklde_is_batal = '0'
@@ -550,6 +550,7 @@ class Trans_kirim_eksternal_model extends MY_Model {
 			where tklde.tklde_is_batal = '0'
 				and tklde.tklde_nomor_barcode = '$box_barcode'
 		");
+
 		$result = $query->row_array();
 		return $result;
 	}
@@ -693,13 +694,13 @@ class Trans_kirim_eksternal_model extends MY_Model {
 		}
 		$query = $this->db->query("
 			select
-				tklde.tklde_nomor_bol \"no_bol\",
-				tklde.mst_inst_luar_mil_kode \"kode\",
-				mil.mil_nama \"nama\",
-				mil.mil_alamat \"alamat\",
-				'sardjito hospital blood establishment' \"dari\",
-				'kesehatan street no. 1, sinduadi, mlati, sleman, daerah istimewa yogyakarta, 55281, indonesia' \"dari_alamat\",
-				count(tklde.tklde_nomor_barcode) \"jumlah\"
+				tklde.tklde_nomor_bol as no_bol,
+				tklde.mst_inst_luar_mil_kode as kode,
+				mil.mil_nama as nama,
+				mil.mil_alamat as alamat,
+				'".KIRIM_DRH_EXTERNAL_FROM."' as dari,
+				'".KIRIM_DRH_EXTERNAL_ADDRESS."' as dari_alamat,
+				count(tklde.tklde_nomor_barcode) as jumlah
 			from trans_kirim_labu_darah_ekst tklde
 			join mst_instansi_luar mil on mil.mil_kode = tklde.mst_inst_luar_mil_kode
 			where tklde.tklde_nomor_bol = '$no_bol'

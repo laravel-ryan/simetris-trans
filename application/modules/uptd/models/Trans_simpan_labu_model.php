@@ -400,7 +400,7 @@ class Trans_simpan_labu_model extends MY_Model {
 			$sql .= $orderBy;
 			$sql .= $addLimitSelectTail;
 		}
-
+		die($sql);
 		$query = $this->db->query($sql);
 
 		return $query;

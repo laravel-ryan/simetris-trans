@@ -835,6 +835,7 @@
 				let id_distribusi = $(this).attr('id_distribusi');
 				let box_barcode = $(this).attr('box_barcode');
 				let noreg_distribusi = $(this).attr('noreg_distribusi');
+				console.log('delete',no_bol, id_distribusi, box_barcode, noreg_distribusi);
 				if (id_distribusi !== undefined && id_distribusi !== null && id_distribusi !== '' && box_barcode !== undefined && box_barcode !== null && box_barcode !== '' && noreg_distribusi !== undefined && noreg_distribusi !== null && noreg_distribusi !== '') {
 					data.list_distribusi_hapus.push({no_bol: no_bol, id_distribusi: id_distribusi, box_barcode: box_barcode, noreg_distribusi: noreg_distribusi});
 				}
@@ -843,6 +844,7 @@
 				let id_distribusi = $(this).attr('id_distribusi');
 				let box_barcode = $(this).attr('box_barcode');
 				let noreg_distribusi = $(this).attr('noreg_distribusi');
+				console.log('insert',no_bol, id_distribusi, box_barcode, noreg_distribusi);
 				if (id_distribusi !== undefined && id_distribusi !== null && id_distribusi !== '' && box_barcode !== undefined && box_barcode !== null && box_barcode !== '' && noreg_distribusi !== undefined && noreg_distribusi !== null && noreg_distribusi !== '') {
 					data.list_distribusi.push({no_bol: no_bol, id_distribusi: id_distribusi, box_barcode: box_barcode, noreg_distribusi: noreg_distribusi});
 				}
@@ -864,6 +866,8 @@
 		// 	bootbox.alert('Tertagih tidak boleh kosong.');
 		// 	return false;
 		// }
+
+		console.log(data);
 		$.ajax({
 			url: "<?php echo site_url('uptd/trans_kirim_eksternal/simpan_pengiriman'); ?>",
 			type: 'post',

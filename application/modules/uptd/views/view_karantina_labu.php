@@ -41,10 +41,10 @@ if (!empty($option_status_labu)) {
     .text-center{
         text-align: center !important;
     }
-    .reaktif{
+    #tableMonitoring tbody tr.reaktif > td{
         color: red !important; 
     }
-    .tidak-reaktif{
+    #tableMonitoring tbody tr.tidak-reaktif > td{
         color: green !important; 
     }
 
@@ -107,8 +107,8 @@ if (!empty($option_status_labu)) {
         <thead>
             <tr>
                 <th>No.</th>
-                <th>No. Barcode</th>
                 <th>No. Kantong</th>
+                <th>No. Selang</th>
                 <th>Tgl. Registrasi</th>
                 <th>Tgl. Penerimaan</th>
                 <th>Tgl. Skrining</th>

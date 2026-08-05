@@ -304,13 +304,13 @@
 
                 <div class="input-prepend">
                     <span class="add-on left-col">
-                        <label for="inputBarcodeKantongDarah">No. <i>Barcode</i></label>
+                        <label for="inputBarcodeKantongDarah">No. <i>Kantong</i></label>
                     </span>
                     <input id="inputBarcodeKantongDarah" type="text" name="barcodeKantongDarah" class="input-medium" readonly>
                 </div>                
                 <div class="input-prepend">
                     <span class="add-on left-col">
-                        <label for="inputNoKantongDarah">No. Kantong Darah</label>
+                        <label for="inputNoKantongDarah">No. Selang</label>
                     </span>
                     <input id="inputNoKantongDarah" type="text" name="noKantongDarah" class="input-medium input-uppercase" required>
                 </div>

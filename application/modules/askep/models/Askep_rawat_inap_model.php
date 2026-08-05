@@ -95,7 +95,7 @@ class askep_rawat_inap_model extends MY_Model {
                                     ELSE DATE_TRUNC('day', mapik.mik_tgl_akhir)
                                 END
                             )
-                        AND mkat.mst_tab_utm_mtu_kode = '$tabkode'
+                        AND mkat.mst_tab_utm_mtu_kode = '$tabKode'
 
                     order by mkat.mkemr_tingkat, mkemr_nourut, mapik.mik_nourut, mapij.mij_nourut
                 ");

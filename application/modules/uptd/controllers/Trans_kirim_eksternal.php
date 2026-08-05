@@ -79,8 +79,10 @@ class Trans_kirim_eksternal extends MY_Controller {
 				$response['status'] = TRUE;
 				$response['data'] = $data_distribusi;
 				$response['msg'] = '';
-			}
-			$response['msg'] = 'Transaksi distribusi dengan box barcode <b>' . $box_barcode . '</b> telah dikirim dengan No. BOL <b>' . $data_distribusi['no_bol'] . '</b>.';
+			}else{
+				$response['status'] = FALSE;
+				$response['msg'] = 'Transaksi distribusi dengan box barcode <b>' . $box_barcode . '</b> telah dikirim dengan No. BOL <b>' . $data_distribusi['no_bol'] . '</b>.';
+			}	
 		} else {
 			$response['msg'] = 'Data distribusi tidak ditemukan.';
 		}

@@ -397,8 +397,8 @@ var PengirimanKantongDarah = function(){
 			colHeaders: 
 			[
 				'NO',
-				'NO BARCODE',
 				'NO KANTONG',
+				'NO SELANG',
 				'GOLONGAN DARAH',
 				'JENIS KOMPONEN DARAH',
 				'JENIS KANTONG',
@@ -538,8 +538,8 @@ var PengirimanKantongDarah = function(){
 			colHeaders: 
 			[
 				'NO',
-				'NO BARCODE',
 				'NO KANTONG',
+				'NO SELANG',
 				'SAMPLE EDTA',
 				'VOLUME SAMPLE (3 ml)',
 				//'LOKASI KIRIM',

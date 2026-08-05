@@ -431,6 +431,7 @@ class Trans_aftap_model extends MY_Model {
 
 			$checkExist = $this->db->get();
 			if ($checkExist->num_rows() > 0) {
+				$this->db->trans_rollback();
 				$response['msg'] = "Nomor kantong darah <b>$noKantongDarah</b> sudah digunakan. Silakan gunakan nomor kantong darah yang lain.";
 				return $response;
 			}
@@ -862,7 +863,7 @@ class Trans_aftap_model extends MY_Model {
 			) tsld 
 			left join ref_skrining_tes_darah rstd on rstd.rstd_kode = tsld.ref_skrin_tes_drh_rstd_kode
 			where 	tsld.rn = '1'
-					and tsld.tsld_kode_labu = '$barcodekantongdarah'
+					and tsld.tsld_kode_labu = '$barcodeKantongDarah'
 			group by tsld.tsld_kode_labu
 		");
 

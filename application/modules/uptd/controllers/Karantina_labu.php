@@ -67,10 +67,13 @@ class karantina_labu extends MY_Controller {
 			$rows = array();
 			foreach ($dataResult->result_array() as $row) {
 				$upper = array_change_key_case($row, CASE_UPPER);
-				if (isset($row['dt_rowclass'])) {
-					$upper['DT_RowClass'] = $row['dt_rowclass'];
-					unset($upper['DT_ROWCLASS']);
+				$upper['DT_RowClass'] = '';
+				if ((int) $upper['IS_SKRINING'] === 1) {
+					$upper['DT_RowClass'] = (int) $upper['IS_REAKTIF'] === 1
+						? 'reaktif'
+						: 'tidak-reaktif';
 				}
+				unset($upper['DT_ROWCLASS']);
 				$rows[] = $upper;
 			}
 			$response['data'] = $rows;

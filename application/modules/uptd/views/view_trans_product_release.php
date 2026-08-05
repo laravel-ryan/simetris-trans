@@ -143,7 +143,7 @@
             <div class="span4">
                 <table>
                     <tr>
-                        <td><label >No. Barcode</label></td>
+                        <td><label >No. Kantong</label></td>
                         <td><input type="text" id="inputNoBarcode" name="inputNoBarcode" class="input-large"/></td>
                     </tr>
                 </table>
@@ -151,7 +151,7 @@
              <div class="span4">
                 <table>
                     <tr>
-                        <td><label >No.Kantong</label></td>
+                        <td><label >No.Selang</label></td>
                         <td><input type="text" id="inputNoKantong" name="inputNoKantong" class="input-large"/></td>
                     </tr>
 

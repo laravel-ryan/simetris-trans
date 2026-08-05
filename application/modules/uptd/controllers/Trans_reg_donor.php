@@ -177,6 +177,8 @@ class Trans_reg_donor extends MY_Controller {
 		);
 
 		$post = $this->input->post();
+		pr($_POST,false);
+		pr($_FILES);
 
 		// Validasi field selectpegawai (Nama Petugas)
 		if (empty($post['selectpegawai']) || $post['selectpegawai'] === '') {
@@ -210,6 +212,10 @@ class Trans_reg_donor extends MY_Controller {
 						$arrDataDonor = array_merge($arrDataDonor, array('idRegisterOnline' => $idRegisterOnline, 'lokasiAgendaUPTD' => $lokasiAgendaUPTD, 'idAgendaDonor'=> $idAgendaDonor, 'idKelDonorDarah'=>$idKelDonorDarah));
 						$reg = $this->trans_reg_donor_model->dbInsertTransMedCheckPendonor($arrDataDonor);
 						if ($reg) {
+							$data = $this->trans_reg_donor_model->dbGetDataDonorById($noKartuDonor);
+							if ($data->num_rows() > 0) {
+								$response['data'] = $data->row_array();
+							}
 							$response['status'] = TRUE;
 							$response['msg'] = 'Registrasi pendonor berhasil disimpan.';
 						} else {
@@ -513,18 +519,13 @@ class Trans_reg_donor extends MY_Controller {
 	}
 
     public function uploadfoto() {
-		if (!empty($_files['photo']['tmp_name'])) {
+		if (!empty($_FILES['photo']['tmp_name'])) {
 			$data_server = get_setting_file_sharing_server('upload_foto_pendonor');
-			// $data_server['sfsserv_lokasi_server'] = '10.100.254.70';
-			// $data_server['sfsserv_username'] = 'uptd';
-			// $data_server['sfsserv_password'] = 'uptd123';
-			// $data_server['sfsserv_port'] = '21';
-			// $data_server['sfsserv_folder'] = '';
 
-			$file = $_files['photo'];
+			$file = $_FILES['photo'];
 			$tmp_file = $file['tmp_name'];
 
-			$no_kartu = $_post['text_no_kartu_upload'];
+			$no_kartu = $_POST['text_no_kartu_upload'];
 			$no_time = round(microtime(true));
 			$file_type = $this->get_file_type($file['name']);
 
@@ -544,8 +545,8 @@ class Trans_reg_donor extends MY_Controller {
     }
 
     public function db_update_foto () {
-    	$no_kartu = $_post['no_kartu'];
-    	$file_name = $_post['file_name'];
+    	$no_kartu = $_POST['no_kartu'];
+    	$file_name = $_POST['file_name'];
     	$update = $this->trans_reg_donor_model->update_foto($no_kartu,$file_name);
     	echo json_encode($update);
     }
@@ -606,7 +607,7 @@ class Trans_reg_donor extends MY_Controller {
 		$data_server = get_setting_file_sharing_server('upload_foto_pendonor');
 		$alamat = 'ftp://' . $data_server['sfsserv_username'] . ':' . $data_server['sfsserv_password'] . '@' . $data_server['sfsserv_lokasi_server'] . '/' . $data_server['sfsserv_folder'] . '/';
     	// $alamat = 'ftp://uptd:uptd123@10.100.254.70/';
-    	$nama = $_post['namafoto'];
+    	$nama = $_POST['namafoto'];
     	if ($nama == null) {
     		$nama = 'default.png';
     	}
