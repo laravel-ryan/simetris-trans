@@ -494,8 +494,8 @@ var PenerimaanSampleDarah = function(){
 			colHeaders: 
 			[
 				'NO',
+				'NO BARCODE',
 				'NO KANTONG',
-				'NO SELANG',
 				'GOLONGAN DARAH',
 				'SAMPLE EDTA',
 				'VOLUME SAMPLE',

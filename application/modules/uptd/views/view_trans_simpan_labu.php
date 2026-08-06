@@ -279,7 +279,7 @@
                             <input type="checkbox" id="cbCariBarcodeKantongDarah" name="cbCariBarcodeKantongDarah" value="1">
                             <div class="input-prepend">
                                 <span class="add-on left-col">
-                                    <label for="inputCariBarcodeKantongDarah"><i>No</i> Kantong Darah</label>
+                                    <label for="inputCariBarcodeKantongDarah"><i>Barcode</i> Kantong Darah</label>
                                 </span>
                                 <input id="inputCariBarcodeKantongDarah" type="text" name="barcodeKantongDarah" class="input-medium">
                             </div>
@@ -288,7 +288,7 @@
                             <input type="checkbox" id="cbCariNoKantongDarah" name="cbCariNoKantongDarah">
                             <div class="input-prepend">
                                 <span class="add-on left-col">
-                                    <label for="inputCariNoKantongDarah">No. Selang</label>
+                                    <label for="inputCariNoKantongDarah">No. Kantong Darah</label>
                                 </span>
                                 <input id="inputCariNoKantongDarah" type="text" name="noKantongDarah" class="input-medium">
                             </div>
@@ -361,8 +361,8 @@
                 <thead>
                 <tr>
                     <th>No.</th>
-                    <th>No. Kantong</th>
-                    <th>No. Selang</th>
+                    <th>No. Barcode</th>
+                    <th>No. Kantong Darah</th>
                     <th>Golongan Darah</th>
                     <th>Jenis Darah</th>
                     <th>Tanggal Terima</th>
