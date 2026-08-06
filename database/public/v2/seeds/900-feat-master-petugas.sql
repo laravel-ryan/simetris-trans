@@ -1,8 +1,8 @@
 -- ============================================================
 -- FEATURE SEED: MASTER PETUGAS (UPTD)
 -- ------------------------------------------------------------
--- Mendaftarkan modul CRUD "MASTER PETUGAS" di bawah menu DATA MASTER
--- (mm_parent=500, aplikasi ADMINISTRASI mm_ma_id=8), berikut 7 privileges
+-- Mendaftarkan modul CRUD "MASTER PETUGAS" di bawah menu MASTER DAN SETTING
+-- UPTD (mm_parent=4801, aplikasi UPTD mm_ma_id=31), berikut 7 privileges
 -- (A/E/D/V/P/O/N) dan grant untuk grup ADMINISTRATOR (mg_id=116).
 --
 -- Controller : application/modules/uptd/controllers/Mst_petugas.php  (/uptd/mst_petugas)
@@ -10,7 +10,7 @@
 --
 -- Idempoten: aman dijalankan berulang (pakai WHERE NOT EXISTS).
 -- Prefix 900 agar dijalankan setelah seed dasar mst_modul/mst_privileges/trans_action.
--- mm_urutan=16 -> tampil tepat setelah MASTER KANTONG DARAH (urutan 15).
+-- mm_urutan=1 karena saat ini merupakan item pertama pada master UPTD.
 -- ============================================================
 
 -- 1) MENU -----------------------------------------------------
@@ -19,10 +19,23 @@ INSERT INTO "mst_modul"
      "mm_isaktif", "mm_lastupdate", "mm_userupdate", "mm_action", "mm_jenis_aplikasi",
      "mm_urutan", "mm_isallow_online", "mm_file_manual_aplikasi")
 SELECT 200002, 'MASTER PETUGAS', 'MASTER PETUGAS', 'MASTER PETUGAS UPTD (Dokter/Non-Dokter)',
-       500, 8, '1', '2026-08-06 09:29:00', 1, '/uptd/mst_petugas', '1', 16, '0', NULL
+       4801, 31, '1', '2026-08-06 09:29:00', 1, '/uptd/mst_petugas', '1', 1, '0', NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM "mst_modul" WHERE "mm_modulid" = 200002
 );
+
+-- Koreksi instalasi yang sudah menjalankan versi seed dengan parent/aplikasi lama.
+UPDATE "mst_modul"
+SET "mm_parent" = 4801,
+    "mm_ma_id" = 31,
+    "mm_isaktif" = '1',
+    "mm_urutan" = 1
+WHERE "mm_modulid" = 200002;
+
+-- Parent master UPTD pada seed lama masih nonaktif sehingga seluruh child tersembunyi.
+UPDATE "mst_modul"
+SET "mm_isaktif" = '1'
+WHERE "mm_modulid" = 4801;
 
 -- 2) PRIVILEGES ----------------------------------------------
 INSERT INTO "mst_privileges" ("mp_id", "mp_nama", "mst_modul_mm_id")

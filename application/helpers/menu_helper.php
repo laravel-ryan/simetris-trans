@@ -6,7 +6,7 @@ if (!function_exists('get_horizontal_menu_session')) {
         $ci = & get_instance();
 
         // Buang cache lama satu kali ketika struktur/filter menu berubah.
-        $menu_cache_version = 'privilege-menu-v2';
+        $menu_cache_version = 'privilege-menu-v3';
         if ($ci->session->userdata('menu_cache_version') !== $menu_cache_version) {
             $ci->session->unset_userdata('a_list');
             $ci->session->unset_userdata('ul_first');
