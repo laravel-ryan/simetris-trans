@@ -121,7 +121,7 @@
                     <input type="checkbox" id="cbxNoBarcode">
                     <div class="input-prepend">
                         <span class="add-on left-col">
-                            <label for="noBarcodeKirim">No. Kantong</label>
+                            <label for="noBarcodeKirim">No. Barcode Kantong</label>
                         </span>
                         <input id="noBarcodeKirim" type="text" name="noBarcodeKirim">
                     </div>
@@ -261,8 +261,8 @@
                 <thead style="width: 100%;">
                     <tr>
                     <th class="center" style=" width:50px;"><label >No</label></th>
+                    <th class="center" style="width: 120px;"><label >No Barcode</label></th>
                     <th class="center" style="width: 120px;"><label >No Kantong</label></th>
-                    <th class="center" style="width: 120px;"><label >No Selang</label></th>
                     <th class="center" style="width: 120px;"><label >Tgl & Jam Aftap</label></th>
                     <th class="center" style="width: 80px;"><label >Durasi Aftap</label></th>
                     <th class="center" style="width: 120px;"><label >Tgl & Jam Olah</label></th>

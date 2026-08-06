@@ -166,14 +166,14 @@
 
                 <div class="input-prepend">
                     <span class="add-on left-col">
-                        <label for="inputBarcodeKantongDarah">No. <i>Kantong</i></label>
+                        <label for="inputBarcodeKantongDarah">No. <i>Barcode</i></label>
                     </span>
                     <input id="inputBarcodeKantongDarah" type="text" name="barcodeKantongDarah" class="input-medium" required>
 					<input id="hiddenIsTambahKantong" type="hidden" name="isTambahKantong" class="input-medium" required>
                 </div>
                 <div class="input-prepend">
                     <span class="add-on left-col">
-                        <label for="inputNoKantongDarah">No. Selang</label>
+                        <label for="inputNoKantongDarah">No. Kantong</label>
                     </span>
                     <input id="inputNoKantongDarah" type="text" name="noKantongDarah" class="input-medium" readonly>
                 </div>
@@ -229,8 +229,8 @@
                     <thead>
                         <tr>
                             <th>No.</th>
-                            <th>No. <i>Kantong</i></th>
-                            <th>No. Selang</th>
+                            <th>No. <i>Barcode</i></th>
+                            <th>No. Kantong Darah</th>
                             <th>Jenis Komponen Darah</th>
                             <!-- <th>Volume Kantong</th> -->
                             <th>Status Pengolahan</th>

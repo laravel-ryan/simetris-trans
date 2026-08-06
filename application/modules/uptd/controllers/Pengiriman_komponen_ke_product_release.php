@@ -174,8 +174,8 @@ class pengiriman_komponen_ke_product_release extends MY_Controller {
 			if ($dataResult) {
 				foreach ($dataResult->result() as $row => $value) {
 					$durasi = '';
-					if($value->tpld_durasi_aftap){
-						$durasi = $value->tpld_durasi_aftap." menit";
+					if($value->TPLD_DURASI_AFTAP){
+						$durasi = $value->TPLD_DURASI_AFTAP." menit";
 					}
 					$response['data'][] = array(
 						($row + 1),
@@ -208,8 +208,8 @@ class pengiriman_komponen_ke_product_release extends MY_Controller {
 		$this->excel->getActiveSheet()->getStyle('A2')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 		$this->excel->setActiveSheetIndex(0)->mergeCells('A5:C5');
 		$this->excel->setActiveSheetIndex(0)->mergeCells('A6:C6');
-		$this->excel->getActiveSheet()->setCellValue('A3', "No. Registrasi Pengiriman : ". $response['header'][0]->no_dokumen_kirim."");
-		$this->excel->getActiveSheet()->setCellValue('A4', "Tanggal & Jam pengiriman : ".$response['header'][0]->tgl_dokumen_kirim."");
+		$this->excel->getActiveSheet()->setCellValue('A3', "No. Registrasi Pengiriman : ". $response['header'][0]->NO_DOKUMEN_KIRIM."");
+		$this->excel->getActiveSheet()->setCellValue('A4', "Tanggal & Jam pengiriman : ".$response['header'][0]->TGL_DOKUMEN_KIRIM."");
 		$this->excel->setActiveSheetIndex(0)->mergeCells('A3:K3');
 		$this->excel->setActiveSheetIndex(0)->mergeCells('A4:K4');
 		$this->excel->getActiveSheet()->getStyle('A3:K3')->getFont()->setBold(true);
@@ -218,8 +218,8 @@ class pengiriman_komponen_ke_product_release extends MY_Controller {
 		$this->excel->getActiveSheet()->getStyle('A4')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 		$this->excel->getActiveSheet()->setCellValue('A5', "Petugas Pengirim");
 		$this->excel->getActiveSheet()->setCellValue('A6', "Dicek Oleh");
-		$this->excel->getActiveSheet()->setCellValue('D5', $response['header'][0]->pegawai_kirim);
-		$this->excel->getActiveSheet()->setCellValue('D6', $response['header'][0]->pegawai_cek);
+		$this->excel->getActiveSheet()->setCellValue('D5', $response['header'][0]->PEGAWAI_KIRIM);
+		$this->excel->getActiveSheet()->setCellValue('D6', $response['header'][0]->PEGAWAI_CEK);
 
 		$this->excel->getActiveSheet()->getStyle('D4')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_LEFT);
 		$this->excel->getActiveSheet()->getStyle('D4')->getNumberFormat()->setFormatCode('0');

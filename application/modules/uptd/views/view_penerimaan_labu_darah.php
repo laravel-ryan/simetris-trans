@@ -480,8 +480,8 @@ var PenerimaanKantongDarah = function(){
 			colHeaders: 
 			[
 				'NO',
+				'NO BARCODE',
 				'NO KANTONG',
-				'NO SELANG',
 				'GOL DARAH',
 				'JENIS KOMPONEN DARAH',
 				'JENIS KANTONG',
