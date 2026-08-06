@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+.DS_Store
+.idea
+.vscode
+Dockerfile*
+compose*.yaml
+compose*.yml
+application/logs/*
+application/config/database.php
+logs/*
+tmp/*
+tmp_mount/*
+uploads/*
