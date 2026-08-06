@@ -1160,7 +1160,7 @@ class Trans_reg_donor_model extends MY_Model {
                 where mp.mst_smf_msmf_kode is null
                 $search_condition
                 order by mp.mpg_nama asc
-            )
+            )sub_mst_pegawai
         ";
         
         $query = $this->db->query($sql);
